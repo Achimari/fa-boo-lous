@@ -1,0 +1,380 @@
+
+{
+  "project": {
+    "name": "Fa-Boo-Lous Food Adventure",
+    "type": "Interactive Educational Web Game",
+    "description": "A Halloween-themed maths game where players help Hamish organise a monster party by solving food-planning challenges.",
+    "targetAudience": {
+      "ages": "8-16",
+      "schoolLevels": [
+        "Primary School",
+        "Secondary School"
+      ]
+    },
+    "primaryLanguage": "English",
+    "platform": "Responsive Web Application",
+    "designGoal": "Make maths engaging through storytelling, interactive challenges, animations, rewards and real-world problem solving."
+  },
+  "design": {
+    "theme": "Friendly Halloween Adventure",
+    "style": "Modern, playful, colourful, immersive",
+    "colors": {
+      "primary": "#7C3AED",
+      "secondary": "#A3E635",
+      "accent": "#FB923C",
+      "background": "#130F25",
+      "surface": "#241B3B",
+      "text": "#FFFFFF"
+    },
+    "visualElements": [
+      "Animated friendly ghosts",
+      "Cartoon monsters",
+      "Floating pumpkins",
+      "Interactive food illustrations",
+      "Halloween party decorations",
+      "Animated progress indicators",
+      "Celebration effects",
+      "Colourful achievement badges"
+    ],
+    "animations": {
+      "correctAnswer": "Celebration with stars",
+      "incorrectAnswer": "Gentle shake and helpful hint",
+      "levelCompletion": "Confetti animation",
+      "itemSelection": "Smooth scale animation",
+      "pageTransitions": "Smooth slide and fade"
+    },
+    "responsive": true,
+    "accessibility": {
+      "keyboardNavigation": true,
+      "screenReaderSupport": true,
+      "reducedMotion": true,
+      "highContrast": true,
+      "largeTouchTargets": true
+    }
+  },
+  "game": {
+    "story": "Hamish is preparing a huge Halloween party for his monster friends. Players must help him buy exactly the right amount of food before the guests arrive.",
+    "mainCharacter": "Hamish the Friendly Monster",
+    "goal": "Complete food-planning challenges and prepare the ultimate Halloween party.",
+    "difficultyLevels": {
+      "easy": {
+        "ageRange": "8-10",
+        "features": [
+          "Simple division",
+          "Multiplication",
+          "Visual counting",
+          "Guided hints"
+        ]
+      },
+      "medium": {
+        "ageRange": "11-13",
+        "features": [
+          "Multi-step problems",
+          "Rounding up",
+          "Remainders",
+          "Resource planning"
+        ]
+      },
+      "hard": {
+        "ageRange": "14-16",
+        "features": [
+          "Budget optimisation",
+          "Multi-step calculations",
+          "Time challenges",
+          "Food waste minimisation"
+        ]
+      }
+    },
+    "mechanics": {
+      "questionTypes": [
+        "Multiple choice",
+        "Numeric input",
+        "Drag and drop",
+        "Interactive shopping basket",
+        "Match items",
+        "Visual grouping",
+        "Multi-step challenges"
+      ],
+      "scoring": {
+        "correctFirstAttempt": 100,
+        "correctAfterHint": 60,
+        "correctAfterRetry": 40,
+        "bonusForNoHints": 20
+      },
+      "rewards": [
+        "Monster Coins",
+        "Achievement Badges",
+        "Party Decorations",
+        "New Levels",
+        "Character Reactions"
+      ],
+      "feedback": {
+        "correct": "Amazing! You solved it!",
+        "incorrect": "Not quite! Let's try another way.",
+        "hint": "Think about how many people one pack serves.",
+        "completion": "Fantastic! The monster party is ready!"
+      },
+      "rules": [
+        "Players can retry without penalties to their progress.",
+        "Hints explain the method rather than revealing the answer immediately.",
+        "The game explains rounding up when buying whole packs.",
+        "Players can review worked solutions after answering."
+      ]
+    }
+  },
+  "foodData": {
+    "pineappleCan": {
+      "chunks": 24
+    },
+    "fairyCakePack": {
+      "cakes": 12
+    },
+    "pizza": {
+      "slices": 8,
+      "flourGrams": 500,
+      "saltTeaspoons": 1,
+      "yeastTeaspoons": 0.5
+    },
+    "crispsPack": {
+      "servings": 8
+    },
+    "rollPack": {
+      "rolls": 6
+    },
+    "largeSausageRoll": {
+      "smallRolls": 4
+    },
+    "carrotPack": {
+      "servings": 7
+    },
+    "cheeseCube": {
+      "grams": 15
+    },
+    "breadLoaf": {
+      "sandwiches": 10
+    }
+  },
+  "levels": [
+    {
+      "id": 1,
+      "title": "The Cake Countdown",
+      "question": "How many packs of cakes are needed for 32 guests?",
+      "interaction": "Drag cake packs into a shopping basket.",
+      "correctAnswer": 3,
+      "unit": "packs",
+      "hint": "Each pack contains 12 cakes.",
+      "explanation": "32 divided by 12 is 2 remainder 8. You need 3 whole packs.",
+      "visualFeedback": "Three cake boxes appear on the party table."
+    },
+    {
+      "id": 2,
+      "title": "Sausage Roll Factory",
+      "question": "How many large sausage rolls make 36 smaller ones?",
+      "interaction": "Tap large sausage rolls to split each into four pieces.",
+      "correctAnswer": 9,
+      "unit": "large sausage rolls",
+      "hint": "One large sausage roll makes four smaller rolls.",
+      "explanation": "36 divided by 4 equals 9."
+    },
+    {
+      "id": 3,
+      "title": "Cheese Cube Challenge",
+      "question": "How many 15g cubes can you make from 300g of cheese?",
+      "interaction": "Divide a visual cheese block into cubes.",
+      "correctAnswer": 20,
+      "unit": "cubes",
+      "hint": "Each cube weighs 15 grams.",
+      "explanation": "300 divided by 15 equals 20."
+    },
+    {
+      "id": 4,
+      "title": "Crispy Calculations",
+      "question": "How many packs of crisps are needed for 24 guests?",
+      "interaction": "Select packs from a virtual shop.",
+      "correctAnswer": 3,
+      "unit": "packs",
+      "hint": "One pack serves eight people.",
+      "explanation": "24 divided by 8 equals 3."
+    },
+    {
+      "id": 5,
+      "title": "Sandwich Station",
+      "question": "How many loaves are needed for 30 sandwiches, and how many packs for 35 rolls?",
+      "interaction": "Two-part shopping basket challenge.",
+      "correctAnswer": {
+        "loaves": 3,
+        "rollPacks": 6,
+        "rollsLeftOver": 1
+      },
+      "hint": "A loaf makes 10 sandwiches. A pack contains 6 rolls.",
+      "explanation": "30 divided by 10 equals 3 loaves. Six packs contain 36 rolls, leaving one."
+    },
+    {
+      "id": 6,
+      "title": "Pineapple Power",
+      "question": "How many grams of cheese do you need for one can of pineapple?",
+      "interaction": "Match pineapple chunks with cheese cubes.",
+      "correctAnswer": 360,
+      "unit": "grams",
+      "hint": "There are 24 chunks and each needs 15g of cheese.",
+      "explanation": "24 multiplied by 15 equals 360 grams."
+    },
+    {
+      "id": 7,
+      "title": "Carrot Crisis",
+      "question": "Are four packs of carrots enough for 30 guests?",
+      "interaction": "Choose yes or no, then calculate how many packs are needed.",
+      "correctAnswer": {
+        "enough": false,
+        "guestsServed": 28,
+        "packsNeeded": 5
+      },
+      "hint": "Each carrot pack serves seven guests.",
+      "explanation": "Four packs serve 28 guests. Five packs are needed for 30."
+    },
+    {
+      "id": 8,
+      "title": "Pizza Party Panic",
+      "question": "Each guest wants two slices. How many pizzas are needed?",
+      "interaction": "Build pizzas and distribute slices to guests.",
+      "questions": [
+        {
+          "guests": 5,
+          "answer": 2
+        },
+        {
+          "guests": 8,
+          "answer": 2
+        },
+        {
+          "guests": 13,
+          "answer": 4
+        },
+        {
+          "guests": 21,
+          "answer": 6
+        }
+      ],
+      "hint": "One pizza contains eight slices.",
+      "explanation": "Multiply guests by two, divide by eight, and round up."
+    }
+  ],
+  "additionalFeatures": {
+    "virtualShopping": {
+      "enabled": true,
+      "description": "Players choose the correct food quantities and place them in a basket."
+    },
+    "practiceMode": {
+      "enabled": true,
+      "description": "Generate new questions with different numbers."
+    },
+    "teacherMode": {
+      "enabled": true,
+      "description": "Display scores, completed levels and learning outcomes without requiring student accounts."
+    },
+    "progressTracking": {
+      "enabled": true,
+      "storage": "Browser localStorage",
+      "data": [
+        "Completed levels",
+        "Score",
+        "Hints used",
+        "Attempts",
+        "Achievements"
+      ]
+    },
+    "soundEffects": {
+      "enabled": true,
+      "muteOption": true
+    },
+    "finalChallenge": {
+      "title": "The Ultimate Monster Party",
+      "description": "Plan a complete party with limited money, food quantities and guests.",
+      "features": [
+        "Buy food",
+        "Calculate total costs",
+        "Stay within budget",
+        "Avoid unnecessary leftovers",
+        "Keep every guest fed"
+      ],
+      "note": "Use clearly labelled fictional prices that are editable by the teacher."
+    }
+  },
+  "pages": [
+    {
+      "name": "Home",
+      "components": [
+        "Animated title",
+        "Hamish character",
+        "Start Game",
+        "How to Play",
+        "Difficulty Selector",
+        "Sound Toggle"
+      ]
+    },
+    {
+      "name": "Game",
+      "components": [
+        "Level title",
+        "Animated challenge",
+        "Interactive objects",
+        "Answer interface",
+        "Hint button",
+        "Progress bar",
+        "Score",
+        "Submit answer"
+      ]
+    },
+    {
+      "name": "Level Complete",
+      "components": [
+        "Earned stars",
+        "Explanation",
+        "Rewards",
+        "Next level button"
+      ]
+    },
+    {
+      "name": "Party Finale",
+      "components": [
+        "Completed party scene",
+        "Final score",
+        "Achievement badges",
+        "Restart",
+        "Play Again"
+      ]
+    },
+    {
+      "name": "Teacher Dashboard",
+      "components": [
+        "Learning objectives",
+        "Level overview",
+        "Editable difficulty",
+        "Question settings",
+        "Printable results"
+      ]
+    }
+  ],
+  "technicalRequirements": {
+    "framework": "React",
+    "language": "TypeScript",
+    "styling": "Tailwind CSS",
+    "animation": "Framer Motion",
+    "icons": "Lucide React",
+    "storage": "localStorage",
+    "backendRequired": false,
+    "mobileFriendly": true,
+    "tabletFriendly": true,
+    "desktopFriendly": true,
+    "requirements": [
+      "Fully functional interactions",
+      "Accurate maths validation",
+      "Reusable components",
+      "Persistent game progress",
+      "No account required",
+      "No external API required",
+      "Responsive navigation",
+      "Accessible input controls"
+    ]
+  }
+}
