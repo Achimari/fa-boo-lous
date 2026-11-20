@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" role="img" aria-labelledby="title desc">
+<title id="title">Practice weather forecast</title>
+<desc id="desc">Invented classroom data. Schematic, not to scale. Oslo: minus 2 degrees Celsius, snowy with a strong-wind warning. Riga: 5 degrees, light rain, west wind. London: 12 degrees, cloudy. Madrid: 18 degrees, sunny.</desc>
+<defs>
+ <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#c9e2ec" stroke-width="1"/></pattern>
+ <g id="cloud"><path d="M8 46C-5 44-2 23 13 22C15 3 45 0 53 22C74 16 84 46 62 48H8" fill="#90a6b7" stroke="#466277" stroke-width="2.5"/></g>
+ <g id="rain"><use href="#cloud"/><path d="M15 60l-6 12M37 60l-6 12M59 60l-6 12" stroke="#287cba" stroke-width="5" stroke-linecap="round"/></g>
+ <g id="sun" fill="none" stroke="#bf8614" stroke-width="4" stroke-linecap="round"><circle cx="36" cy="36" r="19" fill="#ffd367"/><path d="M36 1v7m0 56v7M1 36h7m56 0h7M11 11l5 5m40 40l5 5M11 61l5-5m40-40l5-5"/></g>
+ <g id="snow" stroke="#39839b" stroke-width="3.5" stroke-linecap="round"><path d="M36 2v68M7 19l58 34M7 53l58-34M27 9l9 8 9-8M27 63l9-8 9 8M8 29l13-3-3-12M55 58l-3-13 13-3M8 43l13 3-3 12M55 14l-3 13 13 3"/></g>
+</defs>
+<rect width="1100" height="470" rx="20" fill="#eaf4f8"/>
+<rect width="1100" height="470" rx="20" fill="url(#grid)"/>
+<path transform="translate(0 -15) scale(1 .74)" d="M399 614l-99-44-66-68 45-65 89-9 18-77 78-72 56 14 11-62 81-42 10-88 36-28 15 19-13 112 37 58 55-12 75 36 80 4 31 69-52 54 20 92-80 41-92-24-46 56-91-19-59 66-38-38-9 46z" fill="#d2e4dc" stroke="#a2beb2" stroke-width="3"/>
+<text x="38" y="44" font-family="Arial,sans-serif" font-weight="700" font-size="21" fill="#244656" letter-spacing="2">PRACTICE FORECAST</text>
+<text x="38" y="75" font-family="Arial,sans-serif" font-size="17" fill="#466277">Invented data · schematic map, not to scale</text>
+<g font-family="Arial,sans-serif" fill="#153b50">
+ <g transform="translate(510 75)"><rect width="310" height="150" rx="12" fill="#fff" stroke="#aec9d4" stroke-width="2"/><text x="20" y="34" font-size="24" font-weight="700">OSLO, NORWAY</text><use href="#snow" transform="translate(220 44) scale(.8)"/><text x="20" y="91" font-size="48" font-weight="700">−2°C</text><text x="20" y="121" font-size="23">Snowy</text><path d="M20 140l10-17 10 17z" fill="#ad471a"/><text x="46" y="142" font-size="18" fill="#963c16" font-weight="700">Strong-wind warning</text></g>
+ <g transform="translate(746 235)"><rect width="310" height="155" rx="12" fill="#fff" stroke="#aec9d4" stroke-width="2"/><text x="20" y="34" font-size="24" font-weight="700">RIGA, LATVIA</text><use href="#rain" transform="translate(222 50) scale(.8)"/><text x="20" y="91" font-size="48" font-weight="700">5°C</text><text x="20" y="121" font-size="23">Light rain</text><text x="20" y="145" font-size="18" fill="#466277">Wind from the west</text></g>
+ <g transform="translate(65 180)"><rect width="310" height="155" rx="12" fill="#fff" stroke="#aec9d4" stroke-width="2"/><text x="20" y="34" font-size="24" font-weight="700">LONDON, UK</text><use href="#cloud" transform="translate(222 57) scale(.8)"/><text x="20" y="91" font-size="48" font-weight="700">12°C</text><text x="20" y="127" font-size="23">Cloudy</text></g>
+ <g transform="translate(250 305)"><rect width="310" height="155" rx="12" fill="#fff" stroke="#aec9d4" stroke-width="2"/><text x="20" y="34" font-size="24" font-weight="700">MADRID, SPAIN</text><use href="#sun" transform="translate(220 53) scale(.85)"/><text x="20" y="91" font-size="48" font-weight="700">18°C</text><text x="20" y="127" font-size="23">Sunny</text></g>
+</g>
+<g stroke="#466277" stroke-width="3" fill="none"><path d="M1022 141V85m-9 13 9-13 9 13"/></g><text x="1013" y="71" font-family="Arial,sans-serif" font-size="23" fill="#244656" font-weight="700">N</text>
+<text x="1060" y="452" text-anchor="end" font-family="Arial,sans-serif" font-size="17" fill="#466277">Classroom examples · not an official forecast or alert</text>
+</svg>

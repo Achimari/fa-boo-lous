@@ -1,0 +1,1487 @@
+/*
+ * Presentation stage: the shared, full-screen deck for presentation, conversation and team quiz.
+ * Everything is scoped to .lx-stage (chrome) and .lx-sv (slide content, also used by the handout),
+ * so the combined student lesson (School Rock Band 2, .rs-*) and the rest of the site are unaffected.
+ */
+
+/* While presenting, the slide owns the screen: the site header and footer step aside. */
+html.lx-presenting .app > header,
+html.lx-presenting .app > footer {
+  display: none;
+}
+html.lx-presenting .app > main {
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+html.lx-presenting .app > main > div {
+  min-height: 0;
+}
+
+.lx-stage,
+.lx-sv {
+  --s-bg: #f6f6f3;
+  --s-surface: #ffffff;
+  --s-ink: #16191d;
+  --s-muted: #59616c;
+  --s-line: #dcdedf;
+  --s-chip: #ebece8;
+  --s-accent: var(--accent, #2952cc);
+  --s-accent-soft: color-mix(in srgb, var(--s-accent) 11%, white);
+  --s-ok: #17784a;
+  --s-ok-soft: #e3f2e9;
+  --s-bad: #b3261e;
+  --s-bad-soft: #fbe8e6;
+}
+
+/* ───────── Stage chrome ───────── */
+.lx-stage {
+  /* One unit drives every slide size: the smaller of width- and height-based scales. */
+  --u: clamp(15px, min(1.42vw, 2.5vh), 32px);
+  position: relative;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--s-bg);
+  color: var(--s-ink);
+  font-family: "DM Sans", sans-serif;
+  overflow: hidden;
+}
+.lx-stage:fullscreen {
+  height: 100vh;
+  width: 100vw;
+}
+.lx-stage :is(a, button, select, input, summary, textarea):focus-visible {
+  outline: 3px solid var(--s-accent);
+  outline-offset: 2px;
+}
+.lx-topbar {
+  position: relative;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+  padding: 0 clamp(12px, 2vw, 32px);
+  border-bottom: 1px solid var(--s-line);
+  font-size: 14px;
+}
+.lx-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--s-muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+.lx-home span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lx-home:hover {
+  color: var(--s-ink);
+}
+.lx-where {
+  color: var(--s-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.lx-where small {
+  font-size: 1em;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lx-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+}
+.lx-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--s-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+/* Neutralise the older deck button styles (they appear when a lesson theme defines --card). */
+.lx-stage .lx-tools .lx-tool {
+  min-height: 0;
+  border: 0;
+  background: none;
+}
+.lx-stage .lx-tools .lx-tool:hover:not(:disabled, [aria-pressed="true"], [aria-expanded="true"]) {
+  background: var(--s-chip);
+}
+.lx-stage .lx-tools .lx-tool[aria-pressed="true"],
+.lx-stage .lx-tools .lx-tool[aria-expanded="true"],
+.lx-stage .lx-more[open] > .lx-tool {
+  background: var(--s-ink);
+  color: white;
+}
+.lx-tool::-webkit-details-marker {
+  display: none;
+}
+.lx-tool:hover:not(:disabled, [aria-pressed="true"], [aria-expanded="true"]) {
+  background: var(--s-chip);
+  color: var(--s-ink);
+}
+.lx-tool[aria-pressed="true"],
+.lx-tool[aria-expanded="true"],
+.lx-more[open] > .lx-tool {
+  background: var(--s-ink);
+  color: white;
+}
+.lx-tool:disabled {
+  opacity: 0.35;
+}
+.lx-tool-note {
+  margin-right: 8px;
+  color: var(--s-muted);
+  font-size: 13px;
+}
+.lx-more {
+  position: relative;
+}
+.lx-menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  min-width: 240px;
+  padding: 6px;
+  background: var(--s-surface);
+  border: 1px solid var(--s-line);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgb(20 22 26 / 0.14);
+}
+.lx-menu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  color: var(--s-ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.lx-menu a:hover {
+  background: var(--s-bg);
+}
+.lx-canvas {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(14px, 3.2vh, 40px) clamp(20px, 4.6vw, 96px) clamp(10px, 2vh, 24px);
+  font-size: var(--u);
+}
+.lx-stage-warn {
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto 12px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #fff3d1;
+  color: #4d3a00;
+  font-size: 14px;
+}
+.lx-stage .lx-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  height: 66px;
+  color: var(--s-muted);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lx-progress {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--s-line);
+}
+.lx-progress i {
+  display: block;
+  height: 100%;
+  background: var(--s-accent);
+  transition: width 0.2s ease-out;
+}
+.lx-stage .lx-nav span {
+  min-width: 5.5em;
+  text-align: center;
+}
+.lx-stage .lx-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--s-ink);
+  color: white !important;
+}
+.lx-stage .lx-nav button:disabled {
+  background: #cfd2d4;
+  opacity: 1;
+}
+
+/* Overview and notes float over the slide; closed, they take no space at all. */
+.lx-stage .lx-overview {
+  position: absolute;
+  z-index: 20;
+  inset: 56px 0 0;
+  display: block;
+  overflow: auto;
+  padding: 22px clamp(20px, 4vw, 72px) 40px;
+  background: var(--s-bg);
+  border: 0;
+  border-radius: 0;
+  font-size: 15px;
+}
+.lx-stage .lx-overview-head,
+.lx-notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lx-overview-head {
+  margin-bottom: 16px;
+  font-size: 18px;
+}
+.lx-stage .lx-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 22px 32px;
+}
+.lx-stage .lx-overview-grid > div {
+  display: grid;
+  align-content: start;
+  gap: 1px;
+}
+.lx-stage .lx-overview-grid b {
+  margin-bottom: 6px;
+  color: var(--s-accent);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lx-stage .lx-overview-grid a {
+  display: flex;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--s-ink);
+  line-height: 1.3;
+  text-decoration: none;
+}
+.lx-stage .lx-overview-grid a span {
+  min-width: 1.7em;
+  color: var(--s-muted);
+  font-variant-numeric: tabular-nums;
+}
+.lx-stage .lx-overview-grid a small {
+  color: var(--s-muted);
+}
+.lx-stage .lx-overview-grid a:hover {
+  background: var(--s-chip);
+}
+.lx-stage .lx-overview-grid a[aria-current="true"],
+.lx-stage .lx-overview-grid a[aria-current="true"] :is(span, small) {
+  background: var(--s-ink);
+  color: white;
+}
+.lx-stage .lx-notes {
+  position: absolute;
+  z-index: 15;
+  right: clamp(12px, 2vw, 32px);
+  bottom: 78px;
+  width: min(560px, calc(100% - 24px));
+  max-height: 46%;
+  overflow: auto;
+  padding: 12px 18px 16px;
+  border-radius: 12px;
+  background: #1d2127;
+  color: #f2f3f5;
+  font-size: 15.5px;
+  line-height: 1.55;
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.28);
+}
+.lx-stage .lx-notes b {
+  margin: 0;
+  color: #ffd479;
+}
+.lx-stage .lx-notes p {
+  margin: 6px 0 0;
+  color: inherit;
+  line-height: 1.55;
+}
+.lx-notes .lx-tool {
+  height: 30px;
+  color: #c9ccd1;
+}
+.lx-notes .lx-tool:hover {
+  background: #343941;
+  color: white;
+}
+
+/* ───────── Slide layout ───────── */
+.lx-sv h1,
+.lx-sv h2,
+.lx-sv h3 {
+  margin: 0;
+}
+.lx-sv p {
+  color: inherit;
+  line-height: 1.45;
+}
+.lx-sv .lx-slide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 64px);
+  align-items: center;
+  width: 100%;
+  max-width: 1560px;
+  min-height: 0;
+  flex: 0 1 auto;
+  /* Auto margins centre short slides and top-align long ones (never cut off). */
+  margin: auto;
+  animation: lx-in 0.2s ease-out;
+}
+@keyframes lx-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.lx-sv .lx-main {
+  min-width: 0;
+}
+.lx-sv .lx-slide.lx-with-meme {
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 25%);
+}
+/* On task slides the meme is smaller, so it never competes with the question. */
+.lx-sv .lx-slide.lx-kind-question.lx-with-meme {
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 19%);
+}
+.lx-sv .lx-slide.lx-with-side {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 26%);
+  align-items: start;
+}
+.lx-sv .lx-kind-title.lx-with-meme,
+.lx-sv .lx-kind-meme.lx-with-meme {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+}
+
+/* ───────── Type ───────── */
+.lx-sv .lx-title {
+  max-width: 30ch;
+  margin-bottom: 0.6em;
+  color: var(--s-ink);
+  font-family: "Outfit", sans-serif;
+  font-size: 2.05em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+.lx-sv .lx-title-xl {
+  max-width: 16ch;
+  margin-bottom: 0.35em;
+  font-size: 3.3em;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.lx-sv .lx-label {
+  margin: 0 0 0.75em;
+  color: var(--s-accent);
+  font-size: 0.66em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.lx-sv .lx-lede {
+  max-width: 34ch;
+  color: var(--s-ink);
+  font-size: 1.4em;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.lx-sv .lx-kind-title .lx-lede {
+  color: var(--s-muted);
+  font-size: 1.55em;
+}
+.lx-sv .lx-instruction {
+  max-width: 62ch;
+  margin-bottom: 0.9em;
+  color: var(--s-muted);
+  font-size: 1.05em;
+}
+.lx-sv .lx-instruction b {
+  color: var(--s-ink);
+}
+.lx-sv .lx-aside {
+  max-width: 64ch;
+  margin-top: 1.3em;
+  color: var(--s-muted);
+  font-size: 0.88em;
+}
+.lx-sv .lx-points {
+  display: grid;
+  gap: 0.5em;
+  margin: 0.9em 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.15em;
+  line-height: 1.3;
+}
+.lx-sv .lx-points li {
+  position: relative;
+  padding-left: 1.05em;
+}
+.lx-sv .lx-points li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: var(--s-accent);
+  font-weight: 700;
+}
+.lx-sv .lx-lede + .lx-points {
+  margin-top: 1.2em;
+}
+.lx-sv .lx-kind-title .lx-points {
+  font-size: 1em;
+  color: var(--s-muted);
+}
+.lx-sv .lx-block {
+  margin-top: 1.6em;
+}
+.lx-sv .lx-credit {
+  color: var(--s-muted);
+  font-size: 12px;
+}
+
+/* ───────── Statement / facts / pictures ───────── */
+.lx-sv .lx-columns.lx-has-figure,
+.lx-sv .lx-investigate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(20px, 3.4vw, 72px);
+  align-items: center;
+}
+.lx-sv .lx-investigate {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.lx-sv .lx-figure {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  min-width: 0;
+}
+.lx-sv .lx-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 200px);
+  border-radius: 12px;
+  object-fit: contain;
+}
+.lx-sv .lx-columns.lx-has-figure .lx-title {
+  font-size: 2.2em;
+}
+.lx-sv .lx-facts {
+  display: grid;
+  gap: 0.7em;
+  margin: 1.1em 0 0;
+  font-size: 1em;
+}
+.lx-sv .lx-columns:not(.lx-has-figure) .lx-facts:has(> div:nth-child(4)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1em 2.6em;
+}
+.lx-sv .lx-facts dt {
+  color: var(--s-accent);
+  font-size: 0.66em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.lx-sv .lx-facts dd {
+  margin: 0.15em 0 0;
+  color: var(--s-ink);
+  line-height: 1.35;
+}
+.lx-sv .lx-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: 1.4em;
+  padding: 0.65em 1.15em;
+  border-radius: 10px;
+  background: var(--s-accent);
+  color: white !important;
+  font-size: 0.9em;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+/* ───────── Discussion ───────── */
+.lx-sv .lx-prompt,
+.lx-sv .lx-big {
+  max-width: 22ch;
+  color: var(--s-ink) !important;
+  font-family: "Outfit", sans-serif;
+  font-size: 2.6em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+.lx-sv .lx-prompt-list {
+  display: grid;
+  gap: 0.55em;
+  margin: 0;
+  padding-left: 1.2em;
+  font-family: "Outfit", sans-serif;
+  font-size: 1.55em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.lx-sv .lx-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lx-sv .lx-starters li {
+  padding: 0.35em 0.8em;
+  border: 0;
+  border-radius: 8px;
+  background: var(--s-accent-soft);
+  color: var(--s-ink);
+  font-size: 1.02em;
+  font-weight: 500;
+}
+.lx-sv .lx-followups {
+  display: grid;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--s-muted);
+  font-size: 1.05em;
+}
+.lx-sv .lx-talk {
+  display: flex;
+  gap: 0.6em;
+  margin-top: 1.4em;
+  padding-top: 1em;
+  border-top: 1px solid var(--s-line);
+  color: var(--s-ink) !important;
+  font-weight: 500;
+}
+.lx-sv .lx-talk svg {
+  margin-top: 0.2em;
+  color: var(--s-accent);
+}
+
+/* ───────── Vocabulary ───────── */
+.lx-sv .lx-words {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--s-line);
+}
+.lx-sv .lx-words > div {
+  display: grid;
+  grid-template-columns: minmax(7em, 30%) minmax(0, 1fr);
+  gap: 1.6em;
+  align-items: baseline;
+  padding: 0.8em 0;
+  border-bottom: 1px solid var(--s-line);
+}
+.lx-sv .lx-words dt {
+  color: var(--s-accent);
+  font-family: "Outfit", sans-serif;
+  font-size: 1.6em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.lx-sv .lx-words dd {
+  margin: 0;
+  font-size: 1.2em;
+  line-height: 1.35;
+}
+.lx-sv .lx-eg {
+  display: block;
+  margin-top: 0.25em;
+  color: var(--s-muted);
+  font-size: 0.85em;
+  font-style: italic;
+}
+
+/* ───────── Questions ───────── */
+.lx-sv .lx-q-text {
+  max-width: 34ch;
+  margin-bottom: 0.85em;
+  color: var(--s-ink) !important;
+  font-family: "Outfit", sans-serif;
+  font-size: 1.15em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.lx-sv h2.lx-q-text {
+  font-size: 1.85em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+}
+.lx-sv .lx-options {
+  display: grid;
+  gap: 0.6em;
+  max-width: 48em;
+}
+.lx-sv .lx-options-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lx-sv .lx-options button {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  width: 100%;
+  min-height: 2.9em;
+  padding: 0.65em 1em;
+  border: 2px solid var(--s-line);
+  border-radius: 12px;
+  background: var(--s-surface);
+  color: var(--s-ink);
+  font-size: 1.12em;
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.lx-sv .lx-options button:hover:not(.ok, .bad, .dim, .picked) {
+  border-color: #b9bdc2;
+}
+.lx-sv .lx-options button b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: 50%;
+  background: var(--s-chip);
+  color: var(--s-ink);
+  font-size: 0.78em;
+  font-weight: 700;
+}
+.lx-option-text {
+  flex: 1;
+  min-width: 0;
+}
+.lx-sv .lx-state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.3em;
+  margin-left: auto;
+  font-size: 0.66em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.lx-sv .lx-options button.picked {
+  border-color: var(--s-accent);
+  background: var(--s-accent-soft);
+}
+.lx-sv .lx-options button.picked b {
+  background: var(--s-accent);
+  color: white;
+}
+.lx-sv .lx-options button.picked .lx-state {
+  color: var(--s-accent);
+}
+.lx-sv .lx-options button.ok {
+  border-color: var(--s-ok);
+  background: var(--s-ok-soft);
+}
+.lx-sv .lx-options button.ok b {
+  background: var(--s-ok);
+  color: white;
+}
+.lx-sv .lx-options button.ok .lx-state {
+  color: var(--s-ok);
+}
+.lx-sv .lx-options button.bad {
+  border-color: var(--s-bad);
+  border-style: dashed;
+  background: var(--s-bad-soft);
+}
+.lx-sv .lx-options button.bad b {
+  background: var(--s-bad);
+  color: white;
+}
+.lx-sv .lx-options button.bad .lx-state {
+  color: var(--s-bad);
+}
+.lx-sv .lx-options button.dim {
+  opacity: 0.5;
+}
+.lx-sv .lx-why {
+  max-width: 48em;
+  margin-top: 1em;
+  padding: 0.7em 1em;
+  border-left: 4px solid var(--s-ok);
+  border-radius: 0 8px 8px 0;
+  background: var(--s-ok-soft);
+  color: var(--s-ink) !important;
+  font-size: 0.95em;
+}
+.lx-sv .lx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  margin-top: 1.2em;
+}
+.lx-sv .lx-reveal,
+.lx-stage .lx-award .lx-reveal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0.6em 1.1em;
+  border: 0;
+  border-radius: 10px;
+  background: var(--s-ink);
+  color: white !important;
+  font-size: 0.88em;
+  font-weight: 650;
+}
+.lx-sv .lx-reveal[aria-expanded="true"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--s-line);
+  color: var(--s-ink) !important;
+}
+.lx-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Matching: terms and dropdowns on the left, meanings on the right, row lines to compare. */
+.lx-sv .lx-match {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1em 2.4em;
+  align-items: start;
+  font-size: 1em;
+}
+.lx-sv .lx-match ol,
+.lx-sv .lx-meanings {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--s-line);
+}
+.lx-sv .lx-match li span {
+  display: inline;
+  min-width: 0;
+  font-weight: inherit;
+}
+.lx-sv .lx-match-items li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(2.6em, auto);
+  gap: 0.2em 0.8em;
+  align-items: center;
+  min-height: 2.4em;
+  padding: 0.3em 0;
+  border-bottom: 1px solid var(--s-line);
+}
+.lx-sv .lx-match li .lx-term {
+  font-size: 1.08em;
+  font-weight: 600;
+}
+.lx-sv .lx-match select {
+  min-width: 4.4em;
+  padding: 0.3em 0.55em;
+  border: 2px solid var(--s-line);
+  border-radius: 8px;
+  background: var(--s-surface);
+  color: var(--s-ink);
+  font: inherit;
+  font-size: 1em;
+  cursor: pointer;
+}
+.lx-sv .lx-match select:hover {
+  border-color: #b9bdc2;
+}
+.lx-sv .lx-match .ok,
+.lx-sv .lx-match .bad {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  margin: 0;
+  font-weight: 700;
+}
+.lx-sv .lx-match .ok {
+  color: var(--s-ok);
+}
+.lx-sv .lx-match .bad {
+  color: var(--s-bad);
+}
+.lx-sv .lx-match .ans {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  color: var(--s-muted);
+  font-weight: 700;
+}
+.lx-sv .lx-item-why {
+  grid-column: 1 / -1;
+  margin: 0 0 0.2em;
+  color: var(--s-muted);
+  font-size: 0.82em;
+}
+.lx-sv .lx-meanings li {
+  display: grid;
+  grid-template-columns: 1.7em minmax(0, 1fr);
+  gap: 0.3em;
+  align-items: baseline;
+  min-height: 2.4em;
+  padding: 0.45em 0;
+  border-bottom: 1px solid var(--s-line);
+  line-height: 1.3;
+}
+.lx-sv .lx-meanings b {
+  margin: 0;
+  color: var(--s-accent);
+}
+.lx-sv .lx-meanings li.used {
+  color: var(--s-muted);
+}
+.lx-sv .lx-match-pictures .lx-meanings span {
+  font-size: 1.15em;
+}
+.lx-sv .lx-match.lx-match-short {
+  grid-template-columns: minmax(0, 46em);
+}
+.lx-sv .lx-match-short select {
+  min-width: 9em;
+}
+
+/* ───────── Video ───────── */
+.lx-sv .lx-slide.lx-kind-video {
+  flex: 1;
+  align-items: stretch;
+  margin: 0 auto;
+}
+.lx-sv .lx-kind-video .lx-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.lx-sv .lx-video-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2em 1.2em;
+  margin-bottom: 0.7em;
+}
+.lx-sv .lx-video-head .lx-title {
+  max-width: none;
+  margin: 0;
+  font-size: 1.45em;
+}
+.lx-sv .lx-video-head .lx-instruction {
+  flex: 1 1 24em;
+  margin: 0;
+}
+.lx-sv .lx-player {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  container-type: size;
+}
+.lx-sv .lx-player .lx-video {
+  display: block;
+  width: min(100cqw, 100cqh * 16 / 9);
+  height: min(100cqh, 100cqw * 9 / 16);
+  margin: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #000;
+  aspect-ratio: auto;
+}
+.lx-sv .lx-fallback {
+  margin-top: 0.6em;
+  color: var(--s-muted);
+  font-size: max(13px, 0.68em);
+  text-align: center;
+}
+.lx-sv .lx-fallback a {
+  color: var(--s-accent);
+}
+.lx-sv .lx-fallback svg {
+  display: inline;
+  vertical-align: -2px;
+}
+
+/* ───────── Checkpoint (photo reveal + quick check) ───────── */
+.lx-sv .lx-check {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 60px);
+  align-items: start;
+}
+.lx-sv .lx-check-media {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  gap: 1.2em;
+  align-items: start;
+}
+.lx-sv .lx-check-media .lx-img {
+  max-height: calc(100dvh - 260px);
+}
+.lx-sv .lx-check .lx-reveal {
+  margin-top: 1em;
+}
+.lx-sv .lx-reveal-box h3 {
+  font-size: 1.35em;
+  line-height: 1.15;
+}
+.lx-sv .lx-reveal-box h3 small {
+  display: block;
+  margin-top: 0.2em;
+  color: var(--s-muted);
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.6em;
+  font-weight: 500;
+}
+.lx-sv .lx-reveal-box dl {
+  display: grid;
+  gap: 0.5em;
+  margin: 0.7em 0 0;
+  font-size: 0.85em;
+}
+.lx-sv .lx-reveal-box dt {
+  color: var(--s-accent);
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lx-sv .lx-reveal-box dd {
+  margin: 0;
+  line-height: 1.35;
+}
+.lx-sv .lx-quick {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1em;
+}
+.lx-sv .lx-quick .lx-options button {
+  min-height: 0;
+  font-size: 0.95em;
+}
+.lx-sv .lx-quick .lx-reveal {
+  margin-top: 0.9em;
+}
+
+/* ───────── Other slide kinds ───────── */
+.lx-sv .lx-poll {
+  display: grid;
+  gap: 0.6em;
+  max-width: 44em;
+}
+.lx-sv .lx-poll > button:not(.lx-text-btn) {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75em 1.1em;
+  border: 2px solid var(--s-line);
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--s-accent-soft) var(--w), var(--s-surface) var(--w));
+  color: var(--s-ink);
+  font-size: 1.12em;
+  font-weight: 600;
+  text-align: left;
+}
+.lx-sv .lx-text-btn {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px;
+  color: var(--s-muted);
+  font-size: 0.75em;
+}
+.lx-sv .lx-steps-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 1.4em;
+  margin: 0 0 1em;
+  padding: 0;
+  list-style: none;
+  counter-reset: s;
+  font-size: 0.95em;
+}
+.lx-sv .lx-steps-inline li {
+  counter-increment: s;
+}
+.lx-sv .lx-steps-inline li::before {
+  content: counter(s) ". ";
+  color: var(--s-accent);
+  font-weight: 700;
+}
+.lx-sv .lx-table {
+  background: var(--s-surface);
+  font-size: 0.92em;
+}
+.lx-sv .lx-table th,
+.lx-sv .lx-table td {
+  border-color: var(--s-line);
+}
+.lx-sv .lx-table thead th {
+  background: var(--s-chip);
+}
+.lx-sv .lx-map {
+  display: grid;
+  gap: 0.6em;
+}
+.lx-sv .lx-map-fig {
+  width: min(100%, calc((100dvh - 290px) * 2.19));
+}
+.lx-sv .lx-map-fig img {
+  border-radius: 10px;
+}
+.lx-sv .lx-legend {
+  font-size: 0.85em;
+}
+/* Practice exercises and teacher video settings, restyled to match the stage. */
+.lx-sv .lx-practice {
+  max-width: 56em;
+  font-size: 1em;
+}
+.lx-sv .lx-bank {
+  padding: 0.5em 0.9em;
+  border: 0;
+  border-radius: 8px;
+  background: var(--s-accent-soft);
+  line-height: 1.5;
+}
+.lx-sv .lx-gap-list {
+  gap: 0.35em;
+  margin: 0.8em 0 0;
+}
+.lx-sv .lx-gap-list li {
+  line-height: 1.9;
+}
+.lx-sv .lx-gap-list input,
+.lx-sv .lx-video-form input,
+.lx-sv .lx-practice textarea {
+  border: 2px solid var(--s-line);
+  border-radius: 8px;
+  background: var(--s-surface);
+  color: var(--s-ink);
+}
+.lx-sv :is(.lx-practice-actions, .lx-video-form) {
+  gap: 0.5em;
+  margin-top: 0.9em;
+}
+.lx-sv :is(.lx-practice-actions, .lx-video-form) button {
+  padding: 0.55em 1em;
+  border: 2px solid var(--s-line);
+  border-radius: 10px;
+  background: var(--s-surface);
+  color: var(--s-ink);
+  font-size: 0.85em;
+  font-weight: 600;
+}
+.lx-sv :is(.lx-practice-actions, .lx-video-form) .lx-reveal {
+  border-color: var(--s-ink);
+  background: var(--s-ink);
+  color: white !important;
+}
+.lx-sv .lx-practice [role="status"] {
+  margin-top: 0.6em;
+  color: var(--s-muted);
+  font-size: 0.8em;
+}
+.lx-sv .lx-config-video .lx-warn {
+  padding: 0.5em 0.9em;
+  border-radius: 8px;
+  font-size: 0.8em;
+}
+
+/* ───────── Memes: a supporting picture with a readable caption ───────── */
+.lx-sv .lx-meme {
+  display: grid;
+  gap: 0.6em;
+  align-self: center;
+  justify-items: start;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+.lx-sv .lx-meme img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 300px);
+  border-radius: 10px;
+  object-fit: contain;
+}
+.lx-sv .lx-meme figcaption {
+  margin: 0;
+  color: var(--s-ink);
+  font-family: "Outfit", sans-serif;
+  font-size: 0.95em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.lx-sv .lx-kind-title .lx-meme figcaption,
+.lx-sv .lx-kind-meme .lx-meme figcaption {
+  font-size: 1.25em;
+}
+.lx-sv .lx-kind-meme .lx-title {
+  font-size: 1.6em;
+  color: var(--s-muted);
+}
+
+/* ───────── Conversation and quiz ───────── */
+.lx-sv .lx-wordbank {
+  display: block;
+  align-self: start;
+  padding: 0 0 0 1.6em;
+  border-left: 1px solid var(--s-line);
+  border-radius: 0;
+  background: none;
+  font-size: 0.92em;
+}
+.lx-sv .lx-wordbank ul:not(.lx-starters) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em 1em;
+  margin: 0 0 1.4em;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+}
+.lx-sv .lx-wordbank .lx-starters li {
+  font-size: 0.9em;
+}
+.lx-stage .lx-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-self: center;
+  margin: 0 6px 0 0;
+}
+.lx-stage .lx-dots a {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--s-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.lx-stage .lx-dots a.done {
+  background: var(--s-ok-soft);
+  color: var(--s-ok);
+}
+.lx-stage .lx-dots a[aria-current="true"] {
+  background: var(--s-ink);
+  color: white;
+}
+.lx-sv .lx-side {
+  display: grid;
+  gap: 1.6em;
+  align-self: start;
+}
+.lx-sv .lx-board {
+  display: grid;
+  gap: 0.45em;
+  padding: 0 0 0 1.4em;
+  border: 0;
+  border-left: 1px solid var(--s-line);
+  border-radius: 0;
+  background: none;
+  font-size: 0.8em;
+}
+.lx-sv .lx-board label {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.lx-sv .lx-board input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.3em 0.2em;
+  border: 0;
+  border-bottom: 1px solid var(--s-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--s-ink);
+  font: inherit;
+}
+.lx-sv .lx-total {
+  min-width: 1.6em;
+  font-family: "Outfit", sans-serif;
+  font-size: 1.7em;
+  font-weight: 800;
+  text-align: right;
+}
+.lx-sv .lx-board-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 0.4em;
+}
+.lx-sv .lx-board-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  padding: 0.35em 0.6em;
+  border: 0;
+  border-radius: 6px;
+  background: var(--s-chip);
+  color: var(--s-ink);
+  font-size: 0.85em;
+  font-weight: 600;
+}
+.lx-sv .lx-board-tools .lx-danger {
+  background: var(--s-bad);
+  color: white;
+}
+.lx-sv .lx-board small {
+  color: var(--s-muted);
+}
+.lx-sv .lx-side .lx-meme img {
+  max-height: 30vh;
+}
+.lx-stage .lx-award {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: 1.4em;
+  color: var(--s-muted);
+  font-size: 0.85em;
+}
+.lx-stage .lx-award .lx-reveal {
+  margin-right: 0.8em;
+}
+.lx-stage .lx-award button:not(.lx-reveal) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 0;
+  padding: 0.5em 0.9em;
+  border: 2px solid var(--s-line);
+  border-radius: 10px;
+  background: var(--s-surface);
+  color: var(--s-ink);
+  font-size: 1em;
+  font-weight: 600;
+}
+.lx-stage .lx-award button[aria-pressed="true"] {
+  border-color: var(--s-ok);
+  background: var(--s-ok);
+  color: white;
+}
+.lx-sv .lx-podium {
+  display: grid;
+  gap: 0.45em;
+  margin: 0 0 1em;
+  padding-left: 1.3em;
+  font-family: "Outfit", sans-serif;
+  font-size: 1.6em;
+}
+.lx-sv .lx-podium li span {
+  display: inline-block;
+  min-width: 8em;
+}
+
+/* ───────── Phones: a readable stacked page, not a shrunken slide ───────── */
+@media (max-width: 760px) {
+  .lx-stage {
+    --u: 17px;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .lx-topbar {
+    position: sticky;
+    top: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: 52px;
+    background: var(--s-bg);
+  }
+  .lx-where,
+  .lx-tool span,
+  .lx-tool-note,
+  .lx-stage .lx-dots {
+    display: none;
+  }
+  .lx-canvas {
+    overflow: visible;
+    padding: 20px 16px 28px;
+  }
+  .lx-stage .lx-nav {
+    position: sticky;
+    z-index: 10;
+    bottom: 0;
+    background: var(--s-bg);
+  }
+  .lx-sv .lx-slide.lx-with-meme,
+  .lx-sv .lx-slide.lx-with-side,
+  .lx-sv .lx-kind-title.lx-with-meme,
+  .lx-sv .lx-kind-meme.lx-with-meme,
+  .lx-sv .lx-columns.lx-has-figure,
+  .lx-sv .lx-investigate,
+  .lx-sv .lx-check,
+  .lx-sv .lx-check-media,
+  .lx-sv .lx-match,
+  .lx-sv .lx-options-grid,
+  .lx-sv .lx-columns:not(.lx-has-figure) .lx-facts:has(> div:nth-child(4)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lx-sv .lx-slide {
+    margin: 0;
+    gap: 24px;
+  }
+  .lx-sv .lx-title-xl {
+    font-size: 2.3em;
+  }
+  .lx-sv .lx-prompt,
+  .lx-sv .lx-big {
+    font-size: 1.85em;
+  }
+  .lx-sv h2.lx-q-text {
+    font-size: 1.45em;
+  }
+  .lx-sv .lx-words > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2em;
+  }
+  .lx-sv .lx-img,
+  .lx-sv .lx-check-media .lx-img {
+    max-height: 62vh;
+  }
+  .lx-sv .lx-meme {
+    max-width: 420px;
+  }
+  .lx-sv .lx-meme img {
+    max-height: 50vh;
+  }
+  .lx-sv .lx-player {
+    min-height: 0;
+    container-type: normal;
+  }
+  .lx-sv .lx-player .lx-video {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .lx-sv .lx-map-fig {
+    width: 100%;
+  }
+  .lx-sv .lx-table {
+    table-layout: fixed;
+  }
+  .lx-sv .lx-table :is(th, td) {
+    padding: 0.4em;
+    overflow-wrap: anywhere;
+  }
+  .lx-sv .lx-wordbank,
+  .lx-sv .lx-board {
+    padding: 1.2em 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--s-line);
+  }
+  .lx-stage .lx-overview {
+    position: fixed;
+    inset: 52px 0 0;
+  }
+  .lx-stage .lx-notes {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 76px;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-sv .lx-slide {
+    animation: none;
+  }
+  .lx-stage *,
+  .lx-sv * {
+    transition: none !important;
+  }
+}
+
+/* Handout: the same slide styles on paper, at a fixed size. */
+.lx-sv.lx-handout-slide {
+  --u: 13px;
+  padding: 16px 20px;
+  background: white;
+  font-size: var(--u);
+}
+.lx-sv.lx-handout-slide .lx-slide {
+  margin: 0;
+  animation: none;
+}
+.lx-sv.lx-handout-slide :is(.lx-img, .lx-check-media .lx-img) {
+  max-height: 260px;
+}
+.lx-sv.lx-handout-slide .lx-map-fig {
+  width: 100%;
+}
+
+@media print {
+  .lx-topbar,
+  .lx-stage .lx-nav,
+  .lx-stage .lx-notes,
+  .lx-stage .lx-overview {
+    display: none !important;
+  }
+}

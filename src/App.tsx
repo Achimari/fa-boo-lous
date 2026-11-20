@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Lock,
   Map,
+  Presentation,
   Printer,
   RotateCcw,
   ShieldCheck,
@@ -22,6 +23,8 @@ import {
 } from "lucide-react";
 import { PartyScene, Hamish } from "./Scene";
 import Activity, { Stepper } from "./Activity";
+import EnglishQuiz from "./EnglishQuiz";
+import Lessons from "./LessonViews";
 import {
   levels,
   icons,
@@ -35,7 +38,17 @@ import {
   Progress,
   RecordResult,
 } from "./game";
-type Screen = "home" | "game" | "complete" | "finale" | "teacher" | "budget";
+type Screen =
+  | "home"
+  | "game"
+  | "complete"
+  | "finale"
+  | "teacher"
+  | "budget"
+  | "english"
+  | "lessons";
+/** Lessons own their URL (#/lessons/...), so links, refresh and Back/Forward work. */
+const inLessons = () => location.hash.startsWith("#/lessons");
 function DifficultySelect({
   value,
   onChange,
@@ -64,7 +77,7 @@ function DifficultySelect({
 }
 export default function App() {
   const [progress, setProgress] = useState<Progress>(load),
-    [screen, setScreen] = useState<Screen>("home"),
+    [screen, setScreen] = useState<Screen>(inLessons() ? "lessons" : "home"),
     [level, setLevel] = useState(0),
     [practice, setPractice] = useState(false),
     [n, setN] = useState(32),
@@ -89,6 +102,15 @@ export default function App() {
       setStorageError(true);
     }
   }, [progress]);
+  useEffect(() => {
+    const f = () => setScreen((s) => (inLessons() ? "lessons" : s === "lessons" ? "home" : s));
+    addEventListener("hashchange", f);
+    return () => removeEventListener("hashchange", f);
+  }, []);
+  useEffect(() => {
+    // Leaving the lessons screen drops its hash, so Back returns to the lesson.
+    if (screen !== "lessons" && inLessons()) history.pushState(null, "", location.pathname + location.search);
+  }, [screen]);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.querySelector<HTMLElement>("main")?.focus();
@@ -157,17 +179,17 @@ export default function App() {
   ];
   return (
     <MotionConfig reducedMotion="user">
-      <div className="app">
+      <div className={`app${screen === "lessons" ? " app-learning" : ""}`}>
         <header>
           <button
             className="brand"
-            onClick={() => setScreen("home")}
-            aria-label="Fa-Boo-Lous home"
+            onClick={() => screen === "lessons" ? (location.hash = "#/lessons") : setScreen("home")}
+            aria-label={screen === "lessons" ? "Classroom lesson library" : "Fa-Boo-Lous home"}
           >
-            <span className="brand-monster">👾</span>
+            <span className="brand-monster">{screen === "lessons" ? <BookOpen size={21} /> : "👾"}</span>
             <span>
-              fa-boo-lous<span className="brand-dot">.</span>
-              <small>A MONSTER MATHS ADVENTURE</small>
+              {screen === "lessons" ? "classroom" : "fa-boo-lous"}<span className="brand-dot">.</span>
+              <small>{screen === "lessons" ? "A LITTLE CURIOUS. A LOT OF LEARNING." : "A MONSTER MATHS ADVENTURE"}</small>
             </span>
           </button>
           <nav aria-label="Main navigation">
@@ -178,6 +200,22 @@ export default function App() {
             >
               <Map size={17} />
               <span>My adventure</span>
+            </button>
+            <button
+              aria-label="English quiz"
+              className={screen === "english" ? "nav-active" : ""}
+              onClick={() => setScreen("english")}
+            >
+              <BookOpen size={17} />
+              <span>English quiz</span>
+            </button>
+            <button
+              aria-label="Lessons"
+              className={screen === "lessons" ? "nav-active" : ""}
+              onClick={() => (location.hash = "#/lessons")}
+            >
+              <Presentation size={17} />
+              <span>Lessons</span>
             </button>
             <button
               aria-label="For teachers"
@@ -646,6 +684,10 @@ export default function App() {
                   onBack={() => setScreen("home")}
                 />
               )}
+              {screen === "lessons" && <Lessons />}
+              {screen === "english" && (
+                <EnglishQuiz onBack={() => setScreen("home")} onWin={sound} />
+              )}
               {screen === "finale" && (
                 <section className="finale">
                   <div className="eyebrow">
@@ -868,7 +910,7 @@ export default function App() {
         </main>
         <footer>
           <span className="footer-brand">
-            👾 A little spooky. A lot of learning.
+            {screen === "lessons" ? "classroom. Keep being curious." : "👾 A little spooky. A lot of learning."}
           </span>
           <span>Made for curious minds. No personal data collected.</span>
           <button onClick={() => setScreen("teacher")}>

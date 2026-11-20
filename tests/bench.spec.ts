@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+
+const B = "/#/lessons/kikoriki-the-bench";
+test("The Bench: all 15 student answers, controlled reveals and reset", async ({ page: p }) => {
+  const errors: string[] = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ body: "Video frame for offline UI check" }));
+  await p.goto("/#/lessons");
+  await p.getByRole("link", { name: /The Bench · KikoRiki Paint/ }).click();
+  await expect(p.getByRole("heading", { name: /The Bench · KikoRiki/ })).toBeVisible();
+  await p.getByRole("link", { name: "Interactive worksheet", exact: true }).click();
+  await expect(p.locator("iframe")).toHaveAttribute("src", /LAisXiVwJqM/);
+  const answers = [0, 2, 1, 0, 1, 2, 0, 1, 0];
+  for (let i = 0; i < answers.length; i++) await p.locator("fieldset").nth(i).getByRole("radio").nth(answers[i]).check();
+  const pairs = ["D", "F", "B", "E", "A", "C"];
+  for (let i = 0; i < pairs.length; i++) await p.locator(".eq-match select").nth(i).selectOption(pairs[i]);
+  await p.getByRole("button", { name: "Check my answers" }).click();
+  await expect(p.getByRole("status")).toContainText("Everything is correct");
+  await expect(p.locator(".eq-question .eq-why")).toHaveCount(0);
+  await p.getByRole("button", { name: "Show answers" }).click();
+  await expect(p.locator(".eq-question .eq-why")).toHaveCount(9);
+  await p.getByRole("button", { name: "Start again" }).click();
+  await expect(p.locator('input[type="radio"]:checked')).toHaveCount(0);
+  await expect(p.locator(".eq-question .eq-why")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("The Bench: direct links, conversation, team score, source notes and printable quiz", async ({ page: p }) => {
+  await p.goto(`${B}/presentation/intro`);
+  await p.reload();
+  await expect(p.locator(".lx-meme img")).toHaveJSProperty("complete", true);
+  expect(await p.locator(".lx-meme img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await p.screenshot({ path: "test-results/kikoriki-bench-desktop.png", fullPage: true });
+  await p.goto(`${B}/conversation`);
+  await expect(p.locator(".lx-big")).toContainText("made something you were proud of");
+  await p.goto(`${B}/quiz/s2q0`);
+  await expect(p.locator(".lx-why")).toHaveCount(0);
+  await p.getByRole("button", { name: "Reveal answer" }).click();
+  await expect(p.locator(".lx-why")).toContainText("somewhere to sit");
+  await p.locator(".lx-award").getByRole("button", { name: "Team A" }).click();
+  await p.reload();
+  await expect(p.locator(".lx-total").first()).toHaveText("1");
+  await p.goto("/#/lessons/kikoriki/quiz");
+  await expect(p.locator(".lx-total").first()).toHaveText("0");
+  await p.goto(`${B}/activity`);
+  await p.emulateMedia({ media: "print" });
+  await expect(p.locator(".lx-form-page")).toHaveCount(2);
+  await expect(p.getByText("15 points total.", { exact: false })).toBeVisible();
+  await expect(p.getByRole("button", { name: "Print", exact: true })).toBeHidden();
+  await p.goto(`${B}/key`);
+  await expect(p.locator(".lx-key").first().locator("li")).toHaveCount(10);
+  await expect(p.getByText(/4:15–4:28/).first()).toBeVisible();
+  await p.goto(`${B}/sources`);
+  await expect(p.getByText(/English automatic captions retrieved/)).toBeVisible();
+});
