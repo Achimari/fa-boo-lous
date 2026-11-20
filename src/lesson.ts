@@ -12,6 +12,7 @@ import { createPeppaLessons } from "./lessons/peppa";
 import { createBenchLesson } from "./lessons/bench";
 import ownership from "./lessons/ownership";
 import weather from "./lessons/weather";
+import beautyTwo from "./lessons/beauty-2";
 
 /** A picture with its credit. `src` is relative to public/. */
 export type Media = { src: string; alt: string; credit?: string; licence?: string; source?: string };
@@ -135,7 +136,7 @@ export function fromQuiz(quiz: Quiz): Lesson {
   };
 }
 
-export const lessons: Lesson[] = [weather, ownership, supermarket, createBenchLesson(fromQuiz), ...createPeppaLessons(fromQuiz), rockBand, climate, beauty, ...quizzes.map(fromQuiz)];
+export const lessons: Lesson[] = [beautyTwo, weather, ownership, supermarket, createBenchLesson(fromQuiz), ...createPeppaLessons(fromQuiz), rockBand, climate, beauty, ...quizzes.map(fromQuiz)];
 export const findLesson = (id?: string) => lessons.find((l) => l.id === id);
 
 /** Conversation prompts are derived from discuss steps, so there is one source of truth. */

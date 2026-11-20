@@ -8,7 +8,7 @@ import { quizzes } from "./quizzes";
 const beauty = findLesson("beauty-around-the-world")!;
 
 test("registry: new lessons plus all five existing lessons, unique ids", () => {
-  expect(lessons.map((l) => l.id)).toEqual(["final-weather-report", "psychology-of-ownership", "supermarket-challenge", "kikoriki-the-bench", "peppa-whistling", "peppa-potato-city", "school-rock-band-2", "understanding-climate", "beauty-around-the-world", "school-of-rock", "miss-rabbits-taxi", "amazon-tribes", "airbnb", "kikoriki"]);
+  expect(lessons.map((l) => l.id)).toEqual(["beauty-beyond-appearances", "final-weather-report", "psychology-of-ownership", "supermarket-challenge", "kikoriki-the-bench", "peppa-whistling", "peppa-potato-city", "school-rock-band-2", "understanding-climate", "beauty-around-the-world", "school-of-rock", "miss-rabbits-taxi", "amazon-tribes", "airbnb", "kikoriki"]);
   for (const l of lessons) expect(new Set(l.steps.map((s) => s.id)).size).toBe(l.steps.length);
 });
 
