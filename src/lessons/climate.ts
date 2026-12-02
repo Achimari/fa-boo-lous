@@ -470,7 +470,7 @@ const groupFacts = (temp: string, rain: string, seasons: string, examples: strin
 
 const climate: Lesson = {
   id: "understanding-climate", subject: "english",
-  icon: "🌦️",
+  icon: "🌦️", cover: { art: "climate" },
   kicker: "ENGLISH · SCIENCE · VIDEO LESSON",
   title: "Understanding Climate",
   subtitle: "Weather, climate zones and the Present Simple",

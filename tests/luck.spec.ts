@@ -90,7 +90,8 @@ test("voice memes: tapped words show their own captioned meme; mocked listening 
   await p.goto(`${B}/presentation/words`);
   await p.getByRole("button", { name: "perseverance" }).first().click();
   await expect(p.locator(".ll-word-card")).toContainText("PERSEVERANCE: attempt 7");
-  await p.getByRole("button", { name: "Voice memes" }).click();
+  await p.getByRole("button", { name: /^Tools/ }).click();
+  await p.getByRole("button", { name: /^Voice memes/ }).click();
   await p.getByRole("button", { name: /Turn the microphone on/ }).click();
   await expect(p.locator(".vm-pop")).toContainText("LUCK: the random number generator"); // mocked speech, not a real microphone
   await p.locator(".vm-words button", { hasText: "grateful" }).click();

@@ -1,3 +1,4 @@
+import type { Cover } from "./lesson";
 /** img: an emoji, or a path to a photo in public/ (e.g. "quiz/bee.jpg"). */
 export type Option = { text: string; img?: string };
 export type Section =
@@ -39,6 +40,7 @@ export type Section =
 export type Quiz = {
   id: string;
   icon: string;
+  cover?: Cover;
   kicker: string;
   title: string;
   subtitle: string;
@@ -59,7 +61,7 @@ export const quizzes: Quiz[] = [
   {
     id: "school-of-rock",
     series: { name: "School of Rock", part: 1 },
-    icon: "🎸",
+    icon: "🎸", cover: { art: "stage", prop: "drums", accent: "#6a48b0" },
     kicker: "ENGLISH · FILM SCENE QUIZ",
     title: "School of Rock",
     subtitle: "The Battle of the Bands",
@@ -149,7 +151,7 @@ export const quizzes: Quiz[] = [
   },
   {
     id: "miss-rabbits-taxi",
-    icon: "🚕",
+    icon: "🚕", cover: { art: "screen", prop: "taxi", accent: "#c2185b" },
     kicker: "ENGLISH · CARTOON QUIZ",
     title: "Peppa Pig",
     subtitle: "Miss Rabbit’s Taxi",
@@ -280,7 +282,7 @@ export const quizzes: Quiz[] = [
   },
   {
     id: "amazon-tribes",
-    icon: "🐜",
+    icon: "🐜", cover: { art: "jungle", accent: "#3b7a3c" },
     kicker: "ENGLISH · VIDEO LESSON QUIZ",
     title: "Indigenous Tribes",
     subtitle: "The Bullet Ant Ritual",
@@ -479,7 +481,7 @@ export const quizzes: Quiz[] = [
   },
   {
     id: "airbnb",
-    icon: "🏠",
+    icon: "🏠", cover: { art: "house", accent: "#c8434f" },
     kicker: "ENGLISH · BUSINESS CASE STUDY",
     title: "Airbnb",
     subtitle: "From Three Air Mattresses to a $25 Billion Business",
@@ -760,7 +762,7 @@ export const quizzes: Quiz[] = [
   },
   {
     id: "kikoriki",
-    icon: "🐰",
+    icon: "🐰", cover: { art: "screen", prop: "ears", accent: "#0b7285" },
     kicker: "ENGLISH · CARTOON QUIZ",
     title: "Kikoriki",
     subtitle: "Who’s who?",

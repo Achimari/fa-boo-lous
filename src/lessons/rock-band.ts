@@ -31,7 +31,7 @@ export const sixSeven: Meme = {
 export const sixSevenVideo: Media = { src: "lessons/rock-band/six-seven.webm", alt: "A performer makes the alternating six-seven hand gesture.", credit: "Kpubkalanami", licence: "CC0 1.0", source: "https://commons.wikimedia.org/wiki/File:67_Meme_Performance_(6-7,_6_7).webm" };
 
 const lesson: Lesson = {
-  id: "school-rock-band-2", subject: "english", series: { name: "School of Rock", part: 2 }, icon: "🎸", kicker: "ENGLISH · MUSIC & TEAMWORK", title: "School Rock Band 2", subtitle: "Finding Their Sound",
+  id: "school-rock-band-2", subject: "english", series: { name: "School of Rock", part: 2 }, icon: "🎸", cover: { art: "stage", prop: "guitar" }, kicker: "ENGLISH · MUSIC & TEAMWORK", title: "School Rock Band 2", subtitle: "Finding Their Sound",
   summary: "Six missing words, six quick choices and a few things to talk about. Get every answer right for the meme drop.",
   meta: "A2–B1 · 20–25 min · 2 tasks + conversation", theme: { "--accent": "#2856e8" }, steps: [], quiz, celebration: sixSeven,
   session: {

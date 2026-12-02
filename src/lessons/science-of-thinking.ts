@@ -167,7 +167,7 @@ const steps: Step[] = [
 
 const lesson: Lesson = {
   id: "science-of-thinking", subject: "english",
-  icon: "🧠",
+  icon: "🧠", cover: { art: "mind" },
   kicker: "English · Video lesson",
   title: "The Science of Thinking",
   subtitle: "Why does thinking feel like hard work?",

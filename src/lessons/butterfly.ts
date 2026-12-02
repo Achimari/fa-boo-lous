@@ -11,7 +11,7 @@ const tf = (q: string, answer: boolean, why: string) => ({ q, options: [{ text: 
 
 // Every assessed fact is said in the English captions of the linked upload; the wiki only confirms who says it.
 const quiz: Quiz = {
-  id: "kikoriki-the-butterfly", icon: "🦋", kicker: "ENGLISH · KIKORIKI", title: "The Butterfly · KikoRiki", subtitle: "Who are you really?",
+  id: "kikoriki-the-butterfly", icon: "🦋", cover: { art: "screen", prop: "butterfly" }, kicker: "ENGLISH · KIKORIKI", title: "The Butterfly · KikoRiki", subtitle: "Who are you really?",
   intro: "Watch Dokko, Barry, Olga and Wally. Follow the story, learn six new words and talk about being yourself.",
   sections: [
     { type: "discuss", title: "Warm-up. If I were an animal…", questions: ["If you could be any animal, what would you be? Why?", "What do butterflies look like? What do they eat?", "When you play, do you like pretending to be someone else?"], prompt: "I would be a… because… / Butterflies have… / I like pretending to be…" },

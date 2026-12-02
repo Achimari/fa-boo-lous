@@ -21,7 +21,7 @@ export const memes = {
 
 // Every assessed fact is in the film’s English subtitles; times are from the Netflix release (± a few seconds).
 const quiz: Quiz = {
-  id: "christmas-chronicles", icon: "🎅", kicker: "ENGLISH · MOVIE", title: "The Christmas Chronicles", subtitle: "First 20 minutes: a plan to catch Santa",
+  id: "christmas-chronicles", icon: "🎅", cover: { art: "night" }, kicker: "ENGLISH · MOVIE", title: "The Christmas Chronicles", subtitle: "First 20 minutes: a plan to catch Santa",
   intro: "Talk about Christmas, then watch the first 20 minutes of the film in three parts. Pause after each part, answer the questions with your partner and guess what happens next.",
   sections: [
     { type: "discuss", title: "Before watching. Christmas talk", questions: [

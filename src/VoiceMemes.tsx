@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, MicOff, X } from "lucide-react";
 import { parseRoute } from "./lesson";
+import { focusToolsTrigger, setTools, useTools } from "./TeachingTools";
 import { voiceGifs } from "./voice-gifs";
 import { heardWords, voiceMemes, type VoiceMeme } from "./voice-words";
 import "./voice-memes.css";
@@ -41,7 +42,9 @@ export default function VoiceMemes() {
 }
 
 function VoicePanel({ list }: { list: VoiceMeme[] }) {
-  const [open, setOpen] = useState(false), [listening, setListening] = useState(false);
+  const open = useTools().voice, [listening, setListening] = useState(false);
+  const close = () => { setListening(false); setTools({ voice: false }); focusToolsTrigger(); };
+  useEffect(() => { document.documentElement.classList.toggle("vm-on", open); return () => document.documentElement.classList.remove("vm-on"); }, [open]);
   const [heard, setHeard] = useState(""), [status, setStatus] = useState("");
   const [shown, setShown] = useState<{ meme: VoiceMeme; gif: Gif | null; n: number } | null>(null);
   const [caught, setCaught] = useState<string[]>([]);
@@ -95,10 +98,10 @@ function VoicePanel({ list }: { list: VoiceMeme[] }) {
       {shown.meme.image && <p className="vm-caption">{shown.meme.image.caption}</p>}
       <figcaption><b>{shown.meme.emoji} {shown.meme.word}</b>{shown.meme.image ? <a href={shown.meme.image.source} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Image credit</a> : shown.gif && <a href={`https://giphy.com/gifs/${shown.gif.id}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>via GIPHY{shown.gif.user && ` · @${shown.gif.user}`}</a>}</figcaption>
     </figure>}
-    {open && <aside className="vm-panel" aria-label="Voice memes">
-      <div className="vm-head"><b>🎤 Voice memes</b><button className="vm-icon" onClick={() => { setListening(false); setOpen(false); }} aria-label="Close voice memes"><X size={16} /></button></div>
+    {open && <aside className="vm-panel" aria-labelledby="vm-title" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } }}>
+      <div className="vm-head"><h2 id="vm-title"><span aria-hidden="true">🎤</span> Voice memes</h2><button className="vm-icon" onClick={close} aria-label="Close voice memes"><X size={16} aria-hidden="true" /></button></div>
       {SpeechAPI ? <button className={`vm-mic${listening ? " is-on" : ""}`} aria-pressed={listening} onClick={() => { setListening(!listening); setStatus(listening ? "Microphone off." : ""); }}>
-        {listening ? <><Mic size={18} /> Listening — tap to stop</> : <><MicOff size={18} /> Turn the microphone on</>}</button>
+        {listening ? <><Mic size={18} aria-hidden="true" /> Listening. Tap to stop</> : <><MicOff size={18} aria-hidden="true" /> Turn the microphone on</>}</button>
         : <p className="vm-note">This browser can’t listen. Use Chrome, Edge or Safari, or tap the words below.</p>}
       <p className="vm-status" role="status">{status}</p>
       {heard && <p className="vm-heard">Heard: “{heard}”</p>}
@@ -106,6 +109,5 @@ function VoicePanel({ list }: { list: VoiceMeme[] }) {
       <p className="vm-count">{caught.length} / {list.length} words caught</p>
       <p className="vm-note">Speech is turned into text by the browser (Chrome sends audio to Google to do this). Nothing is recorded or saved here. The memes are saved in the app, so no internet is needed for them.</p>
     </aside>}
-    {!open && <button className="vm-toggle" onClick={() => setOpen(true)}><Mic size={16} aria-hidden="true" /> <span className="vm-label">Voice memes</span></button>}
   </>;
 }

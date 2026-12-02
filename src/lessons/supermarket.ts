@@ -298,7 +298,7 @@ const steps: Step[] = [
 
 const supermarket: Lesson = {
   id: "supermarket-challenge", subject: "maths", series: { name: "Maths", part: 2 },
-  icon: "🛒",
+  icon: "🛒", cover: { art: "basket" },
   kicker: "MATHS · MONEY",
   title: "Supermarket Challenge",
   subtitle: "Fill your basket. Check the price. Make smart choices.",

@@ -9,7 +9,7 @@ const choice = (q: string, options: [string, string][], answer: number, why: str
 const tf = (q: string, answer: boolean, why: string) => ({ q, options: [{ text: "True", img: "👍" }, { text: "False", img: "👎" }], answer: answer ? 0 : 1, why });
 
 const quiz: Quiz = {
-  id: "kikoriki-the-bench", icon: "🪑", kicker: "ENGLISH · KIKORIKI", title: "The Bench · KikoRiki", subtitle: "Paint, poetry and friendship",
+  id: "kikoriki-the-bench", icon: "🪑", cover: { art: "screen", prop: "bench" }, kicker: "ENGLISH · KIKORIKI", title: "The Bench · KikoRiki", subtitle: "Paint, poetry and friendship",
   intro: "Watch Krash, Chiko and Wally. Follow the story, learn six new words and talk about being a good friend.",
   sections: [
     { type: "discuss", title: "Warm-up. Making something special", questions: ["Have you made something you were proud of?", "Do you find it easy or difficult to wait?", "What can friends make together?"], prompt: "I made… / Waiting is… because… / We can make…" },

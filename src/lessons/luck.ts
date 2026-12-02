@@ -153,7 +153,7 @@ const form: Form = {
 
 const lesson: Lesson = {
   id: "luck-and-success", subject: "english",
-  icon: "🎲",
+  icon: "🎲", cover: { art: "dice" },
   kicker: "English · Video discussion lesson",
   title: "Luck, Effort & the Success Myth",
   subtitle: "Is success luck or hard work?",

@@ -14,10 +14,14 @@ test("voice memes: a heard lesson word pops a saved GIPHY meme with no key or in
   });
   p.on("request", (r) => { if (r.url().includes("giphy.com")) outside.push(r.url()); });
 
+  // Classroom tools belong to learning views, not the overview; they open from the lesson's Tools menu.
   await p.goto("/#/lessons/peppa-pancakes");
-  await expect(p.getByRole("button", { name: "Voice memes" })).toBeVisible();
+  await expect(p.getByRole("button", { name: /^Tools/ })).toHaveCount(0);
   await p.goto("/#/lessons/peppa-mister-skinnylegs/presentation/intro");
-  await p.getByRole("button", { name: "Voice memes" }).click();
+  await p.getByRole("button", { name: /^Tools/ }).click();
+  await p.getByRole("button", { name: /^Voice memes/ }).click();
+  // Opening the panel never switches the microphone on; focus moves to the explicit switch.
+  await expect(p.getByRole("button", { name: /Turn the microphone on/ })).toBeFocused();
   await p.getByRole("button", { name: /Turn the microphone on/ }).click();
   const pop = p.locator(".vm-pop");
   await expect(pop).toContainText("spider");
@@ -30,7 +34,13 @@ test("voice memes: a heard lesson word pops a saved GIPHY meme with no key or in
   await p.getByRole("button", { name: /Listening/ }).click();
   await p.locator(".vm-words button", { hasText: "brave" }).click();
   await expect(pop).toContainText("brave");
-  await p.goto("/#/lessons/kikoriki-the-bench");
-  await expect(p.getByRole("button", { name: "Voice memes" })).toHaveCount(0);
+  // Closing returns focus to Tools; a lesson without voice words offers no voice memes.
+  await p.getByRole("button", { name: "Close voice memes" }).click();
+  await expect(p.locator(".vm-panel")).toHaveCount(0);
+  await expect(p.getByRole("button", { name: /^Tools/ })).toBeFocused();
+  await p.goto("/#/lessons/kikoriki-the-bench/presentation");
+  await p.getByRole("button", { name: /^Tools/ }).click();
+  await expect(p.getByRole("button", { name: /^Split screen/ })).toBeVisible();
+  await expect(p.getByRole("button", { name: /^Voice memes/ })).toHaveCount(0);
   expect(errors).toEqual([]);
 });

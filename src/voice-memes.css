@@ -1,32 +1,51 @@
-/* Voice memes: mic panel bottom-left, meme pop-up centred over the lesson (not over the split-screen video). */
-.vm-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 31; display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border: 0; border-radius: 999px; background: #ff2d55; color: white; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 20px #0003; }
-.vm-toggle:hover { background: #e0123f; }
-.vm-panel { position: fixed; left: 16px; bottom: 16px; z-index: 31; width: min(340px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: #111827; color: #f3f4f6; font: 13px/1.4 system-ui, sans-serif; box-shadow: 0 12px 40px #0005; }
-.vm-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
-.vm-icon { border: 0; background: #1f2937; color: #d1d5db; border-radius: 8px; padding: 6px; cursor: pointer; font: inherit; }
-.vm-mic { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border: 0; border-radius: 12px; background: #374151; color: white; font: 600 14px/1 system-ui, sans-serif; cursor: pointer; }
-.vm-mic.is-on { background: #ff2d55; animation: vm-pulse 1.4s ease-in-out infinite; }
-@keyframes vm-pulse { 50% { box-shadow: 0 0 0 8px #ff2d5533; } }
-.vm-status, .vm-heard, .vm-count, .vm-note { margin: 0; }
+/* Voice memes, opened from the lesson's Tools menu. The panel docks in its own column (desktop) or a bottom sheet
+   (phones) and the page makes room for it, so it never covers the task. The meme pop-up shows over the lesson only
+   for a few seconds and closes on tap. */
+:root { --vm-w: min(320px, 28vw); --vm-h: 40dvh; }
+html.vm-on .app-learning { margin-left: var(--vm-w); }
+.vm-panel { position: fixed; top: 0; left: 0; bottom: 0; z-index: 45; width: var(--vm-w); overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 16px 16px max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); border-right: 1px solid #dcd7c9; background: #fff; color: #172c29; font: 14px/1.45 "DM Sans", system-ui, sans-serif; }
+.vm-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.vm-head h2 { margin: 0; color: #172c29; font: 600 18px/1.2 "Outfit", system-ui, sans-serif; letter-spacing: 0; }
+.vm-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 8px; background: #eeeadf; color: #172c29; cursor: pointer; }
+.vm-icon:hover { background: #dcd7c9; }
+.vm-mic { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: #12634a; color: #fff; font: 700 15px/1.2 "DM Sans", system-ui, sans-serif; cursor: pointer; transition: background-color 160ms ease, transform 120ms cubic-bezier(.23, 1, .32, 1); }
+.vm-mic:hover { background: #0d4d39; }
+.vm-mic:active { transform: scale(.97); }
+/* Listening is a different state, not just a different colour: label, icon and a live ring. */
+.vm-mic.is-on { background: #a3261d; animation: vm-pulse 1.4s ease-in-out infinite; }
+.vm-mic.is-on:hover { background: #861e17; }
+@keyframes vm-pulse { 50% { box-shadow: 0 0 0 6px #a3261d33; } }
+.vm-status, .vm-heard, .vm-count, .vm-note { margin: 0; color: #55645c; }
+.vm-status { color: #172c29; font-weight: 600; }
 .vm-status:empty { display: none; }
-.vm-heard { color: #9ca3af; font-style: italic; overflow-wrap: anywhere; }
-.vm-note { color: #9ca3af; font-size: 11px; }
-.vm-count { color: #d1d5db; font-size: 12px; }
+.vm-heard { font-style: italic; overflow-wrap: anywhere; }
+.vm-note { font-size: 12.5px; }
+.vm-count { font-size: 13px; font-variant-numeric: tabular-nums; }
 .vm-words { display: flex; flex-wrap: wrap; gap: 6px; }
-.vm-words button { border: 1px solid #374151; background: #1f2937; color: #e5e7eb; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; }
-.vm-words button.is-caught { background: #fde68a; color: #422006; border-color: #fde68a; }
-.vm-panel :is(button, input):focus-visible, .vm-toggle:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.vm-pop { position: fixed; top: 90px; left: 0; right: 0; margin: 0 auto; z-index: 50; width: min(440px, 86vw); padding: 10px; border-radius: 20px; background: white; box-shadow: 0 20px 60px #0006; cursor: pointer; animation: vm-in 280ms cubic-bezier(.2, 1.4, .4, 1); }
+.vm-words button { min-height: 36px; padding: 0 12px; border: 1px solid #dcd7c9; border-radius: 8px; background: #f6f3ea; color: #172c29; font: 600 13px/1.2 "DM Sans", system-ui, sans-serif; cursor: pointer; }
+.vm-words button:hover { background: #eeeadf; }
+.vm-words button.is-caught { background: #fcefd8; border-color: #e0b15e; }
+.vm-words button.is-caught::after { content: " ✓"; }
+.vm-panel :is(button, a):focus-visible { outline: 3px solid #2954cd; outline-offset: 2px; }
+.vm-pop { position: fixed; top: 90px; left: 0; right: 0; margin: 0 auto; z-index: 50; width: min(440px, 86vw); padding: 10px; border-radius: 20px; background: white; box-shadow: 0 20px 60px #0006; cursor: pointer; animation: vm-in 220ms cubic-bezier(.23, 1, .32, 1); }
 html.split-on .vm-pop { right: var(--split-w); }
+html.vm-on .vm-pop { left: var(--vm-w); }
 .vm-pop img { display: block; width: 100%; max-height: 52dvh; object-fit: contain; border-radius: 12px; background: #f3f4f6; }
 .vm-emoji { display: grid; place-items: center; height: 220px; font-size: 150px; border-radius: 12px; background: #fff7ed; }
 .vm-caption { margin: 12px 6px 4px; color: #111827; font: 750 clamp(17px, 2vw, 25px)/1.25 system-ui, sans-serif; }
 .vm-pop figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 6px 2px; color: #111827; }
 .vm-pop figcaption b { font: 800 26px/1.1 system-ui, sans-serif; }
-.vm-pop figcaption a { color: #6b7280; font-size: 11px; white-space: nowrap; }
-@keyframes vm-in { from { transform: scale(.6) rotate(-4deg); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .vm-pop, .vm-mic.is-on { animation: none; } }
-@media (max-width: 800px) { html.split-on :is(.vm-toggle, .vm-panel) { bottom: calc(42dvh + 12px); } html.split-on .vm-pop { right: 0; } .vm-pop { top: 70px; } }
-/* On phones the pill covered the Previous-slide button: it becomes a round icon, like Split screen. */
-@media (max-width: 760px) { .vm-toggle { left: 10px; bottom: 11px; width: 44px; height: 44px; padding: 0; justify-content: center; } .vm-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-@media print { .vm-toggle, .vm-panel, .vm-pop { display: none !important; } }
+.vm-pop figcaption a { color: #4b5563; font-size: 12px; white-space: nowrap; }
+@keyframes vm-in { from { transform: scale(.94); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vm-pop, .vm-mic.is-on { animation: none; } .vm-mic.is-on { box-shadow: 0 0 0 3px #a3261d55; } }
+@media (max-width: 800px) {
+  html.vm-on .app-learning { margin-left: 0; padding-bottom: var(--vm-h); }
+  .vm-panel { top: auto; right: 0; width: auto; height: var(--vm-h); border-right: 0; border-top: 1px solid #dcd7c9; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 30px rgb(23 44 41 / .12); padding-right: 16px; }
+  /* Both tools open on a phone: voice sits above the split-screen clip, and the page makes room for both. */
+  html.split-on.vm-on .vm-panel { bottom: 42dvh; height: 34dvh; }
+  html.split-on.vm-on .app-learning { padding-bottom: calc(42dvh + 34dvh); }
+  html.vm-on .vm-pop { left: 0; }
+  html.split-on .vm-pop { right: 0; }
+  .vm-pop { top: 70px; }
+}
+@media print { .vm-panel, .vm-pop { display: none !important; } }

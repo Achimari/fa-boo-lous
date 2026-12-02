@@ -171,7 +171,7 @@ const form: Form = {
 };
 const lesson: Lesson = {
   id: "beauty-beyond-appearances", subject: "english",
-  icon: "🪞",
+  icon: "🪞", cover: { art: "camera" },
   kicker: "English · Beauty, Part 2",
   title: "Beauty, Part 2: Beyond Appearances",
   subtitle: "The Photo Day Mystery",

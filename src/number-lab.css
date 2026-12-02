@@ -168,10 +168,30 @@
   padding: 14px 0;
 }
 .nl-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   min-height: 3em;
   margin: 18px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
   color: #294c39 !important;
   font-weight: 600;
+}
+.nl-feedback svg {
+  flex: none;
+  margin-top: 0.2em;
+}
+/* Right: green panel with a tick. Not yet: amber panel with a retry arrow and "Not yet"/"Try again" wording. */
+.nl-feedback.is-ok {
+  background: #e2f1e7;
+  color: #17643f !important;
+  box-shadow: inset 4px 0 0 #17643f;
+}
+.nl-feedback.is-retry {
+  background: #fcefd8;
+  color: #6b3f05 !important;
+  box-shadow: inset 4px 0 0 #b77213;
 }
 .nl-talk {
   border-left: 4px solid #b88232;

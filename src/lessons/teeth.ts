@@ -13,7 +13,7 @@ const tf = (q: string, answer: boolean, why: string) => ({ q, options: [{ text: 
 
 // Every assessed fact is in the English captions of the linked upload; the episode guide only confirms who says it.
 const quiz: Quiz = {
-  id: "kikoriki-krashs-new-teeth", icon: "🦷", kicker: "ENGLISH · KIKORIKI", title: "Krash’s New Teeth · KikoRiki", subtitle: "A loose tooth and a big fear",
+  id: "kikoriki-krashs-new-teeth", icon: "🦷", cover: { art: "screen", prop: "tooth" }, kicker: "ENGLISH · KIKORIKI", title: "Krash’s New Teeth · KikoRiki", subtitle: "A loose tooth and a big fear",
   intro: "Watch Krash, Chiko, Pin and Olga. Follow the story, learn six new words and talk about being brave at the dentist.",
   sections: [
     { type: "discuss", title: "Warm-up. Teeth talk", questions: ["Have you ever had a loose tooth? What happened?", "How do you feel about going to the dentist?", "What do you do to keep your teeth healthy?"], prompt: "When I was little, my tooth… / I feel… at the dentist. / I brush my teeth… times a day." },

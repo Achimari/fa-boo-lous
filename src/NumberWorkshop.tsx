@@ -22,10 +22,17 @@ import {
 import "./number-lab.css";
 type Complete = (id: string) => void;
 const equation = (a: number, b: number, op: Op = "+") => `${a} ${op} ${b}`;
-function Response({ text }: { text: string }) {
+/** Feedback: "ok" = the step is right, "retry" = have another go. Wording and icon differ, not only colour. */
+type Say = { text: string; tone?: "ok" | "retry" } | null;
+const okSay = (text: string): Say => ({ text, tone: "ok" });
+const retry = (text: string): Say => ({ text, tone: "retry" });
+const info = (text: string): Say => ({ text });
+function Response({ say }: { say: Say }) {
   return (
-    <p className="nl-feedback" role="status">
-      {text || "Try it, then explain your thinking to a partner."}
+    <p className={`nl-feedback${say?.tone ? ` is-${say.tone}` : ""}`} role="status">
+      {say?.tone === "ok" && <Check size={18} aria-hidden="true" />}
+      {say?.tone === "retry" && <RotateCcw size={18} aria-hidden="true" />}
+      <span>{say?.text || "Try it, then explain your thinking to a partner."}</span>
     </p>
   );
 }
@@ -78,7 +85,7 @@ function Count({ done, onDone }: { done: string[]; onDone: Complete }) {
   ];
   const [mode, setMode] = useState(0),
     [index, setIndex] = useState(0),
-    [message, setMessage] = useState("");
+    [message, setMessage] = useState<Say>(null);
   const task = modes[mode],
     finished = index === task.numbers.length;
   return (
@@ -96,7 +103,7 @@ function Count({ done, onDone }: { done: string[]; onDone: Complete }) {
             onClick={() => {
               setMode(i);
               setIndex(0);
-              setMessage("");
+              setMessage(null);
             }}
           >
             {m.label}
@@ -115,22 +122,22 @@ function Count({ done, onDone }: { done: string[]; onDone: Complete }) {
             onClick={() => {
               if (n === task.numbers[index]) {
                 setIndex(index + 1);
-                setMessage(
+                setMessage(okSay(
                   `${n}! ${index + 1 === task.numbers.length ? "Sequence complete. Try another counting pattern." : "Keep going."}`,
-                );
+                ));
                 if (index + 1 === task.numbers.length)
                   onDone("count-" + task.id);
               } else
-                setMessage(
+                setMessage(retry(
                   "Try again. Say the number after the last one. For twos, skip one number.",
-                );
+                ));
             }}
           >
             {n}
           </button>
         ))}
       </div>
-      <Response text={message} />
+      <Response say={message} />
       <div className="nl-talk">
         <b>Partner challenge</b> Choose any number from 0–19. Ask: “What is one
         more?” Then swap.
@@ -142,11 +149,11 @@ function Counters({ onDone }: { onDone: Complete }) {
   const [task, setTask] = useState(MODELS[0]),
     [cells, setCells] = useState<number[]>(Array(20).fill(0)),
     [colour, setColour] = useState(1),
-    [message, setMessage] = useState("");
+    [message, setMessage] = useState<Say>(null);
   const reset = (a: number, b: number) => {
     setTask({ a, b });
     setCells(Array(20).fill(0));
-    setMessage("");
+    setMessage(null);
   };
   const a = cells.filter((v) => v === 1).length,
     b = cells.filter((v) => v === 2).length;
@@ -191,7 +198,7 @@ function Counters({ onDone }: { onDone: Complete }) {
             setCells(
               Array.from({ length: 20 }, (_, i) => (i < task.a ? 1 : 0)),
             );
-            setMessage("The first group is ready. Add the orange group.");
+            setMessage(info("The first group is ready. Add the orange group."));
           }}
         >
           Build the first group for me
@@ -217,7 +224,7 @@ function Counters({ onDone }: { onDone: Complete }) {
                         k === i ? (v === colour ? 0 : colour) : v,
                       ),
                     );
-                    setMessage("");
+                    setMessage(null);
                   }}
                 >
                   <span />
@@ -234,19 +241,19 @@ function Counters({ onDone }: { onDone: Complete }) {
         className="nl-primary"
         onClick={() => {
           if (a === task.a && b === task.b) {
-            setMessage(
+            setMessage(okSay(
               `Yes! ${task.a} plus ${task.b} equals ${task.a + task.b}. There are ${task.a + task.b} altogether.`,
-            );
+            ));
             onDone("counters");
           } else
-            setMessage(
-              `Check your groups: you need ${task.a} blue and ${task.b} orange. You have ${a} blue and ${b} orange.`,
-            );
+            setMessage(retry(
+              `Not yet. Check your groups: you need ${task.a} blue and ${task.b} orange. You have ${a} blue and ${b} orange.`,
+            ));
         }}
       >
         Check my model
       </button>
-      <Response text={message} />
+      <Response say={message} />
       <div className="nl-talk">
         <b>Make ten</b>{" "}
         {makeTen(task.a, task.b)
@@ -265,7 +272,7 @@ function JumpLine({ onDone }: { onDone: Complete }) {
   ];
   const [t, setT] = useState(0),
     [step, setStep] = useState(0),
-    [message, setMessage] = useState("");
+    [message, setMessage] = useState<Say>(null);
   const task = tasks[t],
     path = jumps(task.a, task.b, task.op),
     finished = step === task.b;
@@ -287,7 +294,7 @@ function JumpLine({ onDone }: { onDone: Complete }) {
             onClick={() => {
               setT(i);
               setStep(0);
-              setMessage("");
+              setMessage(null);
             }}
           >
             {equation(v.a, v.b, v.op)}
@@ -321,16 +328,16 @@ function JumpLine({ onDone }: { onDone: Complete }) {
               onClick={() => {
                 if (n === path[step + 1]) {
                   setStep(step + 1);
-                  setMessage(
+                  setMessage(okSay(
                     step + 1 === task.b
                       ? `You landed on ${n}. ${equation(task.a, task.b, task.op)} = ${n}.`
                       : `Jump ${step + 1} lands on ${n}.`,
-                  );
+                  ));
                   if (step + 1 === task.b) onDone("line");
                 } else
-                  setMessage(
+                  setMessage(retry(
                     `One step ${task.op === "+" ? "forward" : "backward"} from ${path[step]}. The starting number is not a jump.`,
-                  );
+                  ));
               }}
             >
               {n}
@@ -347,7 +354,7 @@ function JumpLine({ onDone }: { onDone: Complete }) {
           </span>
         ))}
       </p>
-      <Response text={message} />
+      <Response say={message} />
       <div className="nl-talk">
         <b>Move and explain</b> Make a floor number line with number cards. One
         partner is the frog; the other counts jumps. Say “I start at… I jump… I
@@ -365,7 +372,7 @@ function StoryQuestion({
   index: number;
   onCorrect: () => void;
 }) {
-  const [message, setMessage] = useState(""),
+  const [message, setMessage] = useState<Say>(null),
     [hint, setHint] = useState(false),
     [correct, setCorrect] = useState(false);
   return (
@@ -377,10 +384,8 @@ function StoryQuestion({
           setCorrect(ok);
           setMessage(
             ok
-              ? `✓ Correct. ${equation(q.a, q.b, q.op)} = ${n}. Explain how you know.`
-              : n === null
-                ? "Enter a whole number first."
-                : "Try a model or the hint, then check again.",
+              ? okSay(`Correct. ${equation(q.a, q.b, q.op)} = ${n}. Explain how you know.`)
+              : retry(n === null ? "Enter a whole number first." : "Not yet. Try a model or the hint, then check again."),
           );
           if (ok) onCorrect();
         }}
@@ -393,7 +398,7 @@ function StoryQuestion({
         {hint ? "Hide hint" : "Give me a hint"}
       </button>
       {hint && <p className="nl-hint">{q.hint}</p>}
-      <Response text={message} />
+      <Response say={message} />
       {correct && <span className="nl-solved">Solved</span>}
     </section>
   );
@@ -480,7 +485,7 @@ function Stories({ done, onDone }: { done: string[]; onDone: Complete }) {
 function Maze({ done, onDone }: { done: string[]; onDone: Complete }) {
   const [pick, setPick] = useState(0),
     [step, setStep] = useState(0),
-    [message, setMessage] = useState("");
+    [message, setMessage] = useState<Say>(null);
   const maze = MAZES[pick],
     { cells, route } = maze;
   const finished = step === cells.length,
@@ -510,7 +515,7 @@ function Maze({ done, onDone }: { done: string[]; onDone: Complete }) {
   const choose = (i: number) => {
     setPick(i);
     setStep(0);
-    setMessage("");
+    setMessage(null);
   };
   return (
     <>
@@ -605,14 +610,14 @@ function Maze({ done, onDone }: { done: string[]; onDone: Complete }) {
               onClick={() => {
                 const s = mazeMove(step, value, cells);
                 if (s === step)
-                  setMessage(
+                  setMessage(retry(
                     "That path does not match the answer. Count or use a ten frame, then try again.",
-                  );
+                  ));
                 else {
                   setStep(s);
-                  setMessage(
+                  setMessage(okSay(
                     `${equation(q.a, q.b, q.op)} = ${value}. ${s === cells.length ? "Treasure found!" : "A new clearing! Keep going."}`,
-                  );
+                  ));
                   if (s === cells.length) {
                     onDone("maze");
                     onDone("maze-" + maze.id);
@@ -628,7 +633,7 @@ function Maze({ done, onDone }: { done: string[]; onDone: Complete }) {
       <p className="nl-maze-progress">
         {step} / {cells.length} clearings solved
       </p>
-      <Response text={message} />
+      <Response say={message} />
       <button className="nl-text-button" onClick={() => choose(pick)}>
         Try this maze again
       </button>

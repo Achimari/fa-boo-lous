@@ -82,7 +82,7 @@ button {
   border: 0;
   background: none;
 }
-header {
+.app > header {
   height: 98px;
   border-bottom: 1px solid #312838;
   max-width: 1392px;
@@ -175,13 +175,13 @@ nav button.nav-active {
   min-height: 26px;
   font-size: 13px;
 }
-main {
+.app > main {
   max-width: 1392px;
   padding: 0 48px;
   margin: auto;
   outline: none;
 }
-main > div {
+.app > main > div {
   min-height: 65vh;
 }
 .hero {
@@ -805,7 +805,7 @@ main > div {
   color: #c1b0ce;
   align-items: center;
 }
-footer {
+.app > footer {
   max-width: 1296px;
   padding: 23px 0 30px;
   border-top: 1px solid #312638;
@@ -821,7 +821,7 @@ footer {
   font-size: 10px;
   color: #b4a1c2;
 }
-footer button {
+.app > footer button {
   display: flex;
   gap: 7px;
   align-items: center;
@@ -1735,10 +1735,10 @@ td small {
   }
 }
 @media (min-width: 1500px) {
-  header {
+  .app > header {
     max-width: 1440px;
   }
-  main {
+  .app > main {
     max-width: 1440px;
   }
   .hero {
@@ -1767,8 +1767,8 @@ td small {
   }
 }
 @media (max-width: 1150px) {
-  header,
-  main {
+  .app > header,
+  .app > main {
     padding-left: 30px;
     padding-right: 30px;
   }
@@ -1830,7 +1830,7 @@ td small {
   .hero-detail {
     max-width: 350px;
   }
-  footer {
+  .app > footer {
     margin: 0 30px;
   }
   .game-layout {
@@ -1857,7 +1857,7 @@ td small {
   }
 }
 @media (max-width: 800px) {
-  header {
+  .app > header {
     height: 85px;
     gap: 10px;
     padding: 0 20px;
@@ -1891,7 +1891,7 @@ td small {
   .help-button {
     display: none;
   }
-  main {
+  .app > main {
     padding: 0 22px;
   }
   .hero {
@@ -2042,7 +2042,7 @@ td small {
   .budget-products p {
     font-size: 10px;
   }
-  footer > span:nth-child(2) {
+  .app > footer > span:nth-child(2) {
     display: none;
   }
   .teacher-heading .secondary {
@@ -2051,7 +2051,7 @@ td small {
   }
 }
 @media (max-width: 580px) {
-  header {
+  .app > header {
     height: 78px;
     padding: 0 15px;
   }
@@ -2090,7 +2090,7 @@ td small {
   .coin-pill svg {
     width: 14px;
   }
-  main {
+  .app > main {
     padding: 0 18px;
   }
   .hero {
@@ -2571,7 +2571,7 @@ td small {
   .modal .center-actions > button {
     width: 100%;
   }
-  footer {
+  .app > footer {
     margin: 0 18px;
     padding: 14px 0 20px;
     font-size: 8px;
@@ -2580,7 +2580,7 @@ td small {
   .footer-brand {
     font-size: 9px;
   }
-  footer button {
+  .app > footer button {
     font-size: 8px;
     gap: 4px;
   }
@@ -4217,7 +4217,7 @@ td small {
 }
 .lx-rcards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 14px;
 }
 .lx-rcard {
@@ -4265,6 +4265,9 @@ ol.lx-rsrc {
   .lx-fline,
   .lx-finline label {
     flex-wrap: wrap;
+    white-space: normal;
+  }
+  .lx-fline span {
     white-space: normal;
   }
   .lx-ftable th {

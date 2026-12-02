@@ -18,20 +18,23 @@ for (const l of lessons) {
     await p.goto("/#/lessons");
     const card = p.locator(".lx-card").filter({ has: p.locator(`a[href="#/lessons/${l.id}"]`) });
     await expect(card).toHaveCount(1);
+    // One destination per card, named by the lesson title and announced as a heading.
+    await expect(card.getByRole("link")).toHaveCount(1);
+    await expect(card.getByRole("heading", { level: 3 })).toHaveText(l.title);
     await expect(card.locator(".lx-chip").first()).toHaveText(l.subject === "maths" ? "Maths" : "English");
-    await card.getByRole("link", { name: "Open lesson" }).click();
+    await card.getByRole("link", { name: l.title, exact: true }).click();
     await expect(p).toHaveURL(new RegExp(`#/lessons/${l.id}$`));
     await expect(p.locator("h1")).toContainText(l.title);
     const start = p.getByRole("link", { name: "Start lesson" });
     await expect(start).toHaveCount(1);
-    const tools = await p.locator(".lx-ov-group .lx-modes-big a").evaluateAll((as) => as.map((a) => [a.textContent!.trim(), a.getAttribute("href")!, a.getAttribute("target")]));
+    const tools = await p.locator(".cp-ov-modes a, .cp-ov-teacher a").evaluateAll((as) => as.map((a) => [a.getAttribute("aria-label") ?? a.textContent!.trim(), a.getAttribute("href")!, a.getAttribute("target")]));
     await start.click();
     await expect(p.locator(engine(l)).first()).toBeVisible();
     await expect(p.getByRole("heading", { name: "Not found" })).toHaveCount(0);
     // Back to the overview from the learning view, then to the library.
     await p.locator(".lx-bar-overview, .lx-home").first().click();
     await expect(p).toHaveURL(new RegExp(`#/lessons/${l.id}$`));
-    await p.getByRole("link", { name: "← All lessons" }).click();
+    await p.getByRole("link", { name: "All lessons", exact: true }).click();
     await expect(p.getByRole("heading", { name: "Open a lesson. Open a world.", level: 1 })).toBeVisible();
     for (const [name, href, target] of tools) {
       if (target === "_blank") {
@@ -53,7 +56,7 @@ test("filters and search share one registry; empty results recover; All shows ev
   const subjects = p.getByRole("group", { name: "Subject" });
   await subjects.getByRole("button", { name: /^Maths/ }).click();
   await expect(p).toHaveURL(/\?subject=maths$/);
-  const titles = await p.locator(".lx-card b").allTextContents();
+  const titles = await p.locator(".lx-card h3").allTextContents();
   expect(titles.sort()).toEqual(["Maths Part 1: Fa-Boo-Lous Food Adventure", "Maths Part 3: Number Explorers", "Supermarket Challenge", "The Multiplication Heist"]);
   await p.getByLabel("Search lessons").fill("peppa");
   await expect(p.locator(".lx-card")).toHaveCount(0);
@@ -61,12 +64,12 @@ test("filters and search share one registry; empty results recover; All shows ev
   await subjects.getByRole("button", { name: /^English/ }).click();
   await expect(p.locator(".lx-card")).toHaveCount(7);
   // Open a lesson and come back: the filter and search survive Back and the "All lessons" link.
-  await p.locator(".lx-card").first().getByRole("link", { name: "Open lesson" }).click();
+  await p.locator(".lx-card").first().getByRole("link").click();
   await p.goBack();
   await expect(p.getByLabel("Search lessons")).toHaveValue("peppa");
   await expect(subjects.getByRole("button", { name: /^English/ })).toHaveAttribute("aria-pressed", "true");
-  await p.locator(".lx-card").first().getByRole("link", { name: "Open lesson" }).click();
-  await p.getByRole("link", { name: "← All lessons" }).click();
+  await p.locator(".lx-card").first().getByRole("link").click();
+  await p.getByRole("link", { name: "All lessons", exact: true }).click();
   await expect(p).toHaveURL(/subject=english&q=peppa$/);
   await expect(p.locator(".lx-card")).toHaveCount(7);
   await p.getByLabel("Search lessons").fill("zzzz");
@@ -93,7 +96,7 @@ test("School of Rock 1: library → English → overview → slides → workshee
   await quietVideos(p);
   await p.goto("/");
   await p.getByRole("group", { name: "Subject" }).getByRole("button", { name: /^English/ }).click();
-  await p.locator('.lx-card:has(a[href="#/lessons/school-of-rock"])').getByRole("link", { name: "Open lesson" }).click();
+  await p.locator('.lx-card:has(a[href="#/lessons/school-of-rock"])').getByRole("link").click();
   await expect(p.getByRole("navigation", { name: "School of Rock series" })).toContainText("School of Rock 3");
   await p.getByRole("link", { name: "Start lesson" }).click();
   await expect(p).toHaveURL(/school-of-rock\/presentation$/);

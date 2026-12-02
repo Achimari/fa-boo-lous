@@ -6,6 +6,7 @@ import Lessons, { TeacherArea } from "./LessonViews";
 import { findLesson, libraryHref, parseRoute, TEACHERS } from "./lesson";
 import { BRAND, COPY, pageTitle } from "./brand";
 import { Wordmark } from "./Logo";
+import { setTools } from "./TeachingTools";
 import "./curioport.css";
 
 const isTeachers = () => location.hash.split("?")[0] === TEACHERS;
@@ -36,13 +37,29 @@ function useLocation() {
 export default function App() {
   const hash = useLocation();
   const teachers = isTeachers();
-  const lesson = findLesson(parseRoute(hash)?.id);
+  const route = parseRoute(hash);
+  const lesson = findLesson(route?.id);
+  // A learning view (not the library, an overview or the teacher area): classroom tools are available here.
+  const workspace = !!(lesson && route?.mode);
   useEffect(() => {
     document.title = teachers ? pageTitle(COPY.forTeachers) : lesson ? pageTitle(lesson.title) : pageTitle();
   }, [teachers, lesson]);
+  // The voice panel belongs to one lesson's words; it never follows the teacher to another lesson.
+  useEffect(() => setTools({ voice: false }), [lesson?.id]);
   return (
     <MotionConfig reducedMotion="user">
-      <div className="app app-learning">
+      <div className={`app app-learning${workspace ? " cp-workspace" : ""}`}>
+        <a
+          className="cp-skip"
+          href="#main"
+          onClick={(e) => {
+            // Routing uses the hash, so move focus without changing it.
+            e.preventDefault();
+            document.getElementById("main")?.focus();
+          }}
+        >
+          Skip to main content
+        </a>
         <header className="cp-header">
           <a className="brand" href={libraryHref()} aria-label={`${BRAND.name}: lesson library`}>
             <Wordmark />
@@ -56,11 +73,11 @@ export default function App() {
             </a>
           </nav>
         </header>
-        <main tabIndex={-1}>
+        <main id="main" tabIndex={-1}>
           <div>{teachers ? <TeacherArea /> : <Lessons />}</div>
         </main>
-        <SplitScreen />
-        <VoiceMemes />
+        {workspace && <SplitScreen />}
+        {workspace && <VoiceMemes />}
         <footer className="cp-footer">
           <span className="footer-brand">
             {BRAND.wordmark} · {BRAND.footer}

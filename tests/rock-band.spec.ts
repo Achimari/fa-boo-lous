@@ -16,7 +16,7 @@ test("one lesson, two tasks, conversation breaks and links to part one", async (
   await p.goto('/#/lessons');
   await p.getByLabel("Search lessons").fill('School Rock');
   await expect(p.locator('.lx-card')).toHaveCount(1);
-  await p.getByRole('link', {name:/School Rock Band 2 Finding Their Sound/}).click();
+  await p.getByRole('link', {name:'School Rock Band 2', exact:true}).click();
   await expect(p).toHaveURL(/school-rock-band-2$/);
   // The overview names its place in the series and offers no conversation view (the session has its own talk breaks).
   await expect(p.getByRole('navigation', {name:'School of Rock series'})).toContainText('School of Rock 3');

@@ -7,7 +7,7 @@ const lesson: Lesson = {
   id: "food-adventure",
   subject: "maths",
   series: { name: "Maths", part: 1 },
-  icon: "👾",
+  icon: "👾", cover: { art: "party", accent: "#7a52b3" },
   kicker: "Maths · Part 1",
   title: "Maths Part 1: Fa-Boo-Lous Food Adventure",
   subtitle: "Big party. Little monsters. Brilliant maths.",

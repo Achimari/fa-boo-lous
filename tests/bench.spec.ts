@@ -6,7 +6,7 @@ test("The Bench: all 15 student answers, controlled reveals and reset", async ({
   p.on("pageerror", (e) => errors.push(e.message));
   await p.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ body: "Video frame for offline UI check" }));
   await p.goto("/#/lessons");
-  await p.getByRole("link", { name: /The Bench · KikoRiki Paint/ }).click();
+  await p.locator(".lx-card").getByRole("link", { name: "The Bench · KikoRiki", exact: true }).click();
   await expect(p.getByRole("heading", { name: /The Bench · KikoRiki/ })).toBeVisible();
   await p.getByRole("link", { name: "Worksheet", exact: true }).click();
   await expect(p.locator("iframe")).toHaveAttribute("src", /LAisXiVwJqM/);

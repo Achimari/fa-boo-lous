@@ -97,7 +97,7 @@ const steps: Step[] = [
 ];
 
 const lesson: Lesson = {
-  id: "psychology-of-ownership", subject: "english", icon: "☕", kicker: "ENGLISH · BUSINESS & PSYCHOLOGY", title: "The Psychology of Ownership", subtitle: "The Endowment Effect", summary: "Books, games, plants and free trials: explore why everyday things can feel worth more once they’re yours.", meta: "B1–B2 · 50–60 min · pair investigation", steps, quiz, form,
+  id: "psychology-of-ownership", subject: "english", icon: "☕", cover: { art: "mug", accent: "#8a5a32" }, kicker: "ENGLISH · BUSINESS & PSYCHOLOGY", title: "The Psychology of Ownership", subtitle: "The Endowment Effect", summary: "Books, games, plants and free trials: explore why everyday things can feel worth more once they’re yours.", meta: "B1–B2 · 50–60 min · pair investigation", steps, quiz, form,
   related: [{ id: "airbnb", label: "Previous lesson: Airbnb" }],
   investigation: { instructions: "Look through the cases with a partner. Which three would work best on you? Pick them, put them in order and explain your choices. It’s fine to disagree—tell each other why.", cases },
   sources: [

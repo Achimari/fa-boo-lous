@@ -51,7 +51,7 @@ test("Christmas Chronicles: all 18 answers correct, memes, quiz and print views"
   expect(errors).toEqual([]);
 });
 
-test("phones: Next is never covered by the Split screen button; worksheet buttons are readable", async ({ page: p }) => {
+test("phones: Next is never covered by classroom tools; worksheet buttons are readable", async ({ page: p }) => {
   await p.setViewportSize({ width: 320, height: 640 });
   await p.goto(`${B}/presentation/s1q0`);
   await expect(p.locator(".lx-options-tiles")).toBeVisible();
@@ -59,7 +59,15 @@ test("phones: Next is never covered by the Split screen button; worksheet button
   const box = (await next.boundingBox())!;
   const hit = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("button")?.getAttribute("aria-label"), [box.x + box.width / 2, box.y + box.height / 2]);
   expect(hit).toBe("Next slide");
-  await expect(p.getByRole("button", { name: "Split screen" })).toBeVisible();
+  // Split screen opens from Tools and docks below the slide: Next stays uncovered.
+  await p.getByRole("button", { name: /^Tools/ }).click();
+  await p.getByRole("button", { name: /^Split screen/ }).click();
+  await expect(p.locator(".split-panel")).toBeVisible();
+  await next.scrollIntoViewIfNeeded();
+  const box2 = (await next.boundingBox())!;
+  const hit2 = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("button")?.getAttribute("aria-label"), [box2.x + box2.width / 2, box2.y + box2.height / 2]);
+  expect(hit2).toBe("Next slide");
+  await p.getByRole("button", { name: "Close split screen" }).click();
   await p.setViewportSize({ width: 1366, height: 768 });
   await p.goto(`${B}/worksheet`);
   for (const name of ["Start again", "Show answers", "Check my answers"]) {

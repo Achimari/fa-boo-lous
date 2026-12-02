@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, Smartphone, X } from "lucide-react";
+import { Pause, Play, X } from "lucide-react";
 import { load, save } from "./lesson";
+import { focusToolsTrigger, setTools, SPLIT_KEY, useTools } from "./TeachingTools";
 import { youtubeId } from "./practice";
 import "./split-screen.css";
 
@@ -10,7 +11,6 @@ import "./split-screen.css";
  * TikTok/YouTube link (muted embed) or a video file from their computer (never uploaded).
  */
 type Source = "runner" | "soap" | "sand" | "link" | "file";
-const KEY = "faboolous-split-v1";
 const SOURCES: { id: Source; label: string }[] = [
   { id: "runner", label: "🏃 Runner" }, { id: "soap", label: "🧼 Soap" }, { id: "sand", label: "🏖️ Sand" }, { id: "link", label: "🔗 Link" }, { id: "file", label: "📁 File" },
 ];
@@ -24,26 +24,28 @@ export function embedUrl(input: string): string | null {
 }
 
 export default function SplitScreen() {
-  const [s, setRaw] = useState<{ on: boolean; source: Source; link: string }>(() => {
-    const d = load(KEY, { on: false, source: "runner" as Source, link: "" });
+  const on = useTools().split;
+  const [s, setRaw] = useState<{ source: Source; link: string }>(() => {
+    const d = load(SPLIT_KEY, { source: "runner" as Source, link: "" });
     const source: Source = SOURCES.some((x) => x.id === d.source) && d.source !== "file" ? d.source : "runner";
-    return { on: d.on === true, source, link: typeof d.link === "string" ? d.link : "" };
+    return { source, link: typeof d.link === "string" ? d.link : "" };
   });
   // Saved only when the teacher uses it, so lessons that never open it store nothing.
-  const setS = (next: typeof s) => { setRaw(next); save(KEY, next); };
+  const setS = (next: typeof s) => { setRaw(next); save(SPLIT_KEY, { ...next, on }); };
   const [paused, setPaused] = useState(false), [file, setFile] = useState(""), [draft, setDraft] = useState(s.link), [error, setError] = useState("");
-  useEffect(() => { document.documentElement.classList.toggle("split-on", s.on); }, [s.on]);
+  useEffect(() => { document.documentElement.classList.toggle("split-on", on); }, [on]);
   useEffect(() => () => { document.documentElement.classList.remove("split-on"); }, []);
   useEffect(() => () => { if (file) URL.revokeObjectURL(file); }, [file]);
+  const close = () => { setTools({ split: false }); focusToolsTrigger(); };
 
-  if (!s.on) return <button className="split-toggle" aria-label="Split screen" onClick={() => setS({ ...s, on: true })}><Smartphone size={16} aria-hidden="true" /><span className="split-label">Split screen</span></button>;
+  if (!on) return null;
   const embed = s.source === "link" ? embedUrl(s.link) : null;
   const clip = s.source === "runner" || s.source === "soap" || s.source === "sand";
-  return <aside className="split-panel" aria-label="Split-screen video">
+  return <aside className="split-panel" aria-label="Split-screen video" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } }}>
     <div className="split-bar">
       <div className="split-tabs" role="group" aria-label="Video">{SOURCES.map((x) => <button key={x.id} aria-pressed={s.source === x.id} onClick={() => { setS({ ...s, source: x.id }); setPaused(false); }}>{x.label}</button>)}</div>
       {(clip || s.source === "file") && <button className="split-icon" onClick={() => setPaused(!paused)} aria-label={paused ? "Play video" : "Pause video"}>{paused ? <Play size={16} /> : <Pause size={16} />}</button>}
-      <button className="split-icon" onClick={() => setS({ ...s, on: false })} aria-label="Close split screen"><X size={16} /></button>
+      <button className="split-icon" onClick={close} aria-label="Close split screen"><X size={16} aria-hidden="true" /></button>
     </div>
     <div className="split-screen">
       {clip && <SatisfyingClip kind={s.source as "runner" | "soap" | "sand"} paused={paused} />}

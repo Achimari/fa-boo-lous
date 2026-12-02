@@ -26,7 +26,8 @@ test("a spoken vocabulary word shows its local meme, caption and word; manual ta
     };
   });
   await page.goto(`${base}/presentation/word-invent`);
-  await page.getByRole("button", { name: "Voice memes", exact: true }).click();
+  await page.getByRole("button", { name: /^Tools/ }).click();
+  await page.getByRole("button", { name: /^Voice memes/ }).click();
   await page.getByRole("button", { name: /Turn the microphone on/ }).click();
   await expect(page.locator(".vm-pop")).toContainText("invent");
   await expect(page.locator(".vm-pop")).toContainText("NEW idea");

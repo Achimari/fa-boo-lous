@@ -13,7 +13,7 @@ const choice = (q: string, options: [string, string][], answer: number, why: str
 const tf = (q: string, answer: boolean, why: string) => ({ q, options: [{ text: "True", img: "👍" }, { text: "False", img: "👎" }], answer: answer ? 0 : 1, why });
 
 const whistling: Quiz = {
-  id: "peppa-whistling", icon: "🎵", kicker: "ENGLISH · PEPPA PIG", title: "Peppa Pig: Whistling", subtitle: "Keep trying!",
+  id: "peppa-whistling", icon: "🎵", cover: { art: "screen", prop: "whistle" }, kicker: "ENGLISH · PEPPA PIG", title: "Peppa Pig: Whistling", subtitle: "Keep trying!",
   intro: "Watch Whistling, then answer. Practise can / can’t and talk about learning something new.",
   sections: [
     { type: "discuss", title: "Warm-up. What can you do?", questions: ["Can you whistle?", "What can you do well?", "What would you like to learn?"], prompt: "I can… / I can’t… yet. / I want to learn… You can answer without demonstrating." },
@@ -40,7 +40,7 @@ const whistling: Quiz = {
 };
 
 const potato: Quiz = {
-  id: "peppa-potato-city", icon: "🥔", kicker: "ENGLISH · PEPPA PIG", title: "Peppa Pig: Potato City", subtitle: "A day at the theme park",
+  id: "peppa-potato-city", icon: "🥔", cover: { art: "screen", prop: "coaster" }, kicker: "ENGLISH · PEPPA PIG", title: "Peppa Pig: Potato City", subtitle: "A day at the theme park",
   intro: "Watch Potato City, then answer. Learn words for a day out and talk about what you like.",
   sections: [
     { type: "discuss", title: "Warm-up. Plan a day out.", questions: ["Do you like theme parks?", "Which ride would you choose?", "What vegetables can you name?"], prompt: "I like… / I would choose… / I know carrots, …" },
@@ -67,7 +67,7 @@ const potato: Quiz = {
 };
 
 const skinnylegs: Quiz = {
-  id: "peppa-mister-skinnylegs", icon: "🕷️", kicker: "ENGLISH · PEPPA PIG", title: "Peppa Pig: Mister Skinnylegs", subtitle: "Who’s afraid of a spider?",
+  id: "peppa-mister-skinnylegs", icon: "🕷️", cover: { art: "screen", prop: "spider" }, kicker: "ENGLISH · PEPPA PIG", title: "Peppa Pig: Mister Skinnylegs", subtitle: "Who’s afraid of a spider?",
   intro: "Watch Mister Skinnylegs, then answer. Practise scared of / afraid of and invite a friend to a tea party.",
   sections: [
     { type: "discuss", title: "Warm-up. Spiders and tea parties.", questions: ["Do you like spiders?", "What are you scared of? What are you not scared of?", "What do you eat and drink at a tea party?"], prompt: "I like… / I’m scared of… / I’m not scared of… / At a tea party we have… You can say “I don’t want to say.”" },
@@ -94,7 +94,7 @@ const skinnylegs: Quiz = {
 };
 
 const pancakes: Quiz = {
-  id: "peppa-pancakes", icon: "🥞", kicker: "ENGLISH · PEPPA PIG", title: "Peppa Pig: Pancakes", subtitle: "1, 2, 3, hoopla!",
+  id: "peppa-pancakes", icon: "🥞", cover: { art: "screen", prop: "pancakes" }, kicker: "ENGLISH · PEPPA PIG", title: "Peppa Pig: Pancakes", subtitle: "1, 2, 3, hoopla!",
   intro: "Watch Pancakes, then answer. Learn kitchen words, say the steps of a recipe and offer food politely.",
   sections: [
     { type: "discuss", title: "Warm-up. Pancake time.", questions: ["Do you like pancakes?", "What do you put on your pancakes?", "Can you cook anything?"], prompt: "I like… / I put… on my pancakes. / I can make…" },
@@ -121,7 +121,7 @@ const pancakes: Quiz = {
 };
 
 const puddles: Quiz = {
-  id: "peppa-muddy-puddles", icon: "🌧️", kicker: "ENGLISH · PEPPA PIG", title: "Peppa Pig: Muddy Puddles", subtitle: "Boots on, jump in!",
+  id: "peppa-muddy-puddles", icon: "🌧️", cover: { art: "screen", prop: "puddle" }, kicker: "ENGLISH · PEPPA PIG", title: "Peppa Pig: Muddy Puddles", subtitle: "Boots on, jump in!",
   intro: "Watch Muddy Puddles, then answer. Learn weather and clothes words, make rules with must, and talk about playing outside.",
   sections: [
     { type: "discuss", title: "Warm-up. Rainy days.", questions: ["What’s the weather like today?", "What do you like doing on a rainy day?", "Do you like jumping in puddles?"], prompt: "It’s sunny / raining / cloudy… / On a rainy day I… / Yes, I do! / No, I don’t." },
@@ -148,7 +148,7 @@ const puddles: Quiz = {
 };
 
 const glasses: Quiz = {
-  id: "peppa-daddy-loses-his-glasses", icon: "👓", kicker: "ENGLISH · PEPPA PIG", title: "Peppa Pig: Daddy Loses His Glasses", subtitle: "Where are they?",
+  id: "peppa-daddy-loses-his-glasses", icon: "👓", cover: { art: "screen", prop: "glasses" }, kicker: "ENGLISH · PEPPA PIG", title: "Peppa Pig: Daddy Loses His Glasses", subtitle: "Where are they?",
   intro: "Watch Daddy Loses His Glasses, then answer. Practise in / on / under and talk about looking for lost things.",
   sections: [
     { type: "discuss", title: "Warm-up. Lost and found.", questions: ["Who wears glasses in your family?", "What do you sometimes lose?", "Where do you look for lost things?"], prompt: "My… wears glasses. / I sometimes lose my… / I look under / in / on…" },

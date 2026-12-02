@@ -6,7 +6,7 @@ test("ownership lesson connects to Airbnb, presents the supplied video and check
   p.on("pageerror", (e) => errors.push(e.message));
   await p.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ body: "Video placeholder for local UI test" }));
   await p.goto("/#/lessons");
-  await p.getByRole("link", { name: /The Psychology of Ownership The Endowment Effect/ }).click();
+  await p.locator(".lx-card").getByRole("link", { name: "The Psychology of Ownership", exact: true }).click();
   await expect(p.getByRole("link", { name: "Pair investigation", exact: true })).toBeVisible();
   await p.getByRole("link", { name: /Previous lesson: Airbnb/ }).click();
   await expect(p.getByRole("heading", { name: /Airbnb From Three/ })).toBeVisible();

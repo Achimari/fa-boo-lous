@@ -36,7 +36,7 @@ test("For teachers lists every lesson's teacher resources from the same registry
   const nav = p.getByRole("navigation", { name: "Main navigation" });
   await expect(nav.getByRole("link", { name: "For teachers" })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "Lessons" })).not.toHaveAttribute("aria-current", "page");
-  const rows = p.locator(".cp-resources li");
+  const rows = p.locator(".cp-resources tbody tr");
   await expect(rows).toHaveCount(lessons.length);
   for (const l of lessons) {
     const row = rows.filter({ has: p.locator(`a.cp-res-title[href="#/lessons/${l.id}"]`) });
@@ -78,10 +78,10 @@ const contrastOf = (p: Page, selector: string) =>
 
 test("rendered text meets contrast: actions, labels, muted copy, navigation", async ({ page: p }) => {
   await p.goto("/");
-  for (const s of [".cp-intro p", ".lx-chip-english", ".lx-chip-maths", ".cp-open", ".lx-meta", ".cp-header nav a[aria-current]", ".cp-header nav a:not([aria-current])", ".lx-subjects button[aria-pressed='false']", "footer"])
+  for (const s of [".cp-intro p", ".lx-chip-english", ".lx-chip-maths", ".lx-card-sub", ".lx-card-meta", ".cp-shelf-head p", ".cp-header nav a[aria-current]", ".cp-header nav a:not([aria-current])", ".lx-subjects button[aria-pressed='false']", "footer"])
     expect(await contrastOf(p, s), s).toBeGreaterThanOrEqual(4.5);
   await p.goto("/#/lessons/school-of-rock");
-  for (const s of [".lx-start", ".lx-modes a", ".cp-next small", ".back-link"]) expect(await contrastOf(p, s), s).toBeGreaterThanOrEqual(4.5);
+  for (const s of [".lx-start", ".cp-ov-modes b", ".cp-ov-modes small", ".cp-ov-res a", ".lx-series a small", ".back-link"]) expect(await contrastOf(p, s), s).toBeGreaterThanOrEqual(4.5);
   // Focus is visible in the focus colour.
   await p.locator(".lx-start").focus();
   await p.keyboard.press("Shift+Tab");

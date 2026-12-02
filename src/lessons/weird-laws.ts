@@ -134,7 +134,7 @@ const sources: Source[] = [
   { label: "Local asset and licence manifest", url: "lessons/weird-laws/asset-manifest.json", supports: "Source pages, creators, licence URLs, local files and acquisition status. Photos and memes work locally; YouTube and automatic speech services may need internet." },
 ];
 const lesson: Lesson = {
-  id: "weird-american-laws", subject: "english", icon: "⚖️", kicker: "CULTURE · VIDEO · DISCUSSION", title: "Weird American Laws", subtitle: "Animals, food & suspicious stories", summary: "Ten photo predictions, fifteen short video checkpoints and a mini council: decide what sounds plausible, then examine the evidence.", meta: "B1–B2 · teens 13+ (assumed) · 55 min + optional quiz", steps, quiz, form, sources, celebration: memes.done,
+  id: "weird-american-laws", subject: "english", icon: "⚖️", cover: { art: "gavel" }, kicker: "CULTURE · VIDEO · DISCUSSION", title: "Weird American Laws", subtitle: "Animals, food & suspicious stories", summary: "Ten photo predictions, fifteen short video checkpoints and a mini council: decide what sounds plausible, then examine the evidence.", meta: "B1–B2 · teens 13+ (assumed) · 55 min + optional quiz", steps, quiz, form, sources, celebration: memes.done,
   related: [{ id: "beauty-around-the-world", label: "Previous topic: Beauty Around the World" }, { id: "beauty-beyond-appearances", label: "Other beauty lesson: Beyond Appearances" }],
   theme: { "--accent": "#a44726", "--accent-dark": "#793019", "--paper": "#fffaf0" },
 };

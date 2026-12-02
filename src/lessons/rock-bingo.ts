@@ -72,7 +72,7 @@ const talks = [
 ];
 
 const lesson: Lesson = {
-  id: "school-of-rock-3", subject: "english", series: { name: "School of Rock", part: 3 }, icon: "🎤", kicker: "ENGLISH · FILM · BACKSTAGE MISSION", title: "School of Rock 3", subtitle: "Backstage: Save the Show",
+  id: "school-of-rock-3", subject: "english", series: { name: "School of Rock", part: 3 }, icon: "🎤", cover: { art: "stage", prop: "mic" }, kicker: "ENGLISH · FILM · BACKSTAGE MISSION", title: "School of Rock 3", subtitle: "Backstage: Save the Show",
   summary: "The show starts soon, the set list is missing and the band disagrees. Share secret role cards, trade off a set list, judge a fraud-or-hero case, negotiate fair deals and pitch your band — using the 20 bingo words in real situations.",
   meta: "A2–B1 (B1–B2 extensions) · 50–55 min · groups of 4 + pairs", theme: { "--accent": "#e2572b" }, quiz, steps: [], studio: backstage, review,
   related: [{ id: "school-rock-band-2", label: "School Rock Band 2 · Finding Their Sound" }],

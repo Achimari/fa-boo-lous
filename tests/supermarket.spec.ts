@@ -20,7 +20,7 @@ test("library entry, direct links, journey and unknown step", async ({ page: p }
   await p.getByLabel("Search lessons").fill("supermarket");
   await expect(p.locator(".lx-card")).toHaveCount(1);
   await expect(p.locator(".lx-card")).toContainText("Maths");
-  await p.getByRole("link", { name: "Open lesson" }).click();
+  await p.locator(".lx-card").getByRole("link").click();
   await expect(p).toHaveURL(/lessons\/supermarket-challenge$/);
   // Shared overview: series place, real tools only (no team quiz: this lesson has no quiz questions).
   await expect(p.getByRole("navigation", { name: "Maths series" })).toContainText("Maths Part 1: Fa-Boo-Lous Food Adventure");

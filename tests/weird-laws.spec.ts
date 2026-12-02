@@ -40,7 +40,8 @@ test("evidence checks explain the conflict; worksheet saves work; vocabulary mem
   await page.getByLabel("Our proposed rule", { exact: true }).fill("No surprise tests on Mondays.");
   await page.reload();
   await expect(page.getByLabel("Our proposed rule", { exact: true })).toHaveValue("No surprise tests on Mondays.");
-  await page.getByRole("button", { name: "Voice memes", exact: true }).click();
+  await page.getByRole("button", { name: /^Tools/ }).click();
+  await page.getByRole("button", { name: /^Voice memes/ }).click();
   await page.locator(".vm-words button").filter({ hasText: "evidence" }).click();
   await expect(page.locator(".vm-pop")).toContainText("trust me, bro");
   await expect(page.locator(".vm-pop img")).toHaveJSProperty("complete", true);

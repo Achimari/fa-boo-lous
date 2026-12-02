@@ -2,7 +2,7 @@
 import { expect, test } from "vitest";
 import { answerKey } from "./EnglishQuiz";
 import { answerText, viewsOf } from "./LessonViews";
-import { conversationOf, findLesson, freshQuiz, lessons, libraryQuery, loadQuiz, Media, parseRoute, saveQuiz, seriesOf, storageKey, SUBJECTS, toggleAward, totals } from "./lesson";
+import { conversationOf, findLesson, freshQuiz, lessons, libraryQuery, loadQuiz, Media, parseRoute, saveQuiz, seriesOf, shelfOrder, storageKey, SUBJECTS, toggleAward, totals } from "./lesson";
 import { quizzes } from "./quizzes";
 
 const beauty = findLesson("beauty-around-the-world")!;
@@ -130,4 +130,16 @@ test("media: every image exists, 16 distinct memes, none on documentary slides",
   for (const src of [...memes, ...all.map((m) => m.src)]) expect(files, src).toContain(src);
   // Alt text must not reveal the community before the checkpoint.
   for (const s of beauty.steps) if (s.kind === "photo") expect(s.photo.alt).not.toMatch(/Afar|Apatani|Bodi|Dayak|Himba/);
+});
+
+test("library shelf: each series sits together in part order, every lesson exactly once", () => {
+  const shelf = shelfOrder(lessons);
+  expect(new Set(shelf.map((l) => l.id)).size).toBe(lessons.length);
+  for (const name of new Set(lessons.flatMap((l) => (l.series ? [l.series.name] : [])))) {
+    const at = shelf.flatMap((l, i) => (l.series?.name === name ? [i] : []));
+    expect(at[at.length - 1] - at[0], name).toBe(at.length - 1);
+    expect(at.map((i) => shelf[i].series!.part), name).toEqual([...at.map((i) => shelf[i].series!.part)].sort((a, b) => a - b));
+  }
+  // Every lesson names its own cover scene: no shared fallback in the current library.
+  expect(lessons.filter((l) => !l.cover).map((l) => l.id)).toEqual([]);
 });

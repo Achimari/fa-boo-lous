@@ -203,7 +203,7 @@ const quiz: Question[] = [
 
 const beauty: Lesson = {
   id: "beauty-around-the-world", subject: "english",
-  icon: "🌍",
+  icon: "🌍", cover: { art: "mirror", accent: "#9a5a2a" },
   kicker: "ENGLISH · VIDEO LESSON",
   title: "Beauty Around the World",
   subtitle: "Who Decides What's Beautiful?",

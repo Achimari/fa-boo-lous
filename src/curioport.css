@@ -1,20 +1,49 @@
-/* Curioport: the shared shell (header, library, lesson overviews, lesson bar, teacher area, print header).
-   Lesson engines keep their own looks inside it. Tokens: see docs/brand.md. Loaded after the engine styles. */
+/* Curioport: the shared shell (header, library, lesson overviews, lesson bar, tools, teacher area, print header).
+   Cascade contract (src/main.tsx): style.css (legacy base) → engine styles → this file. Lesson engines keep their
+   own looks inside it. Shared defaults use :where() (zero specificity), so an engine's own rule always wins. */
 .app-learning {
-  --cp-paper: #f7f5ee;
+  /* Surfaces */
+  --cp-paper: #f6f3ea;
   --cp-surface: #ffffff;
+  --cp-sunk: #eeeadf;
+  --cp-line: #dcd7c9;
+  --cp-line-strong: #b9b3a2;
+  /* Text */
   --cp-ink: #172c29;
-  --cp-muted: #59685f;
+  --cp-muted: #55645c;
+  /* Brand and actions (white on --cp-action: 7.1:1; on hover 9.6:1) */
   --cp-action: #12634a;
   --cp-action-hover: #0d4d39;
+  --cp-action-press: #0a3d2d;
+  --cp-on-action: #ffffff;
   --cp-gold: #f2bf5e;
   --cp-sage: #e7eee5;
-  --cp-line: #d9ded4;
+  /* Focus: two-tone ring, visible on light and dark lesson themes */
   --cp-focus: #2954cd;
+  --cp-focus-ring: 0 0 0 2px #ffffff, 0 0 0 5px var(--cp-focus);
+  /* Feedback */
+  --cp-ok: #17643f;
+  --cp-ok-bg: #e2f1e7;
+  --cp-retry: #7d4a06;
+  --cp-retry-bg: #fcefd8;
+  --cp-error: #a3261d;
+  --cp-error-bg: #fbe8e5;
+  /* Subjects */
   --cp-en-ink: #1d52a6;
   --cp-en-bg: #eaf1fe;
   --cp-ma-ink: #73521c;
   --cp-ma-bg: #fff0d6;
+  /* Type, shape, motion, layers */
+  --cp-display: "Outfit", system-ui, sans-serif;
+  --cp-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cp-r-sm: 8px;
+  --cp-r: 12px;
+  --cp-r-lg: 18px;
+  --cp-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --cp-z-bar: 30;
+  --cp-z-menu: 40;
+  --cp-z-tools: 45;
+  --cp-z-skip: 60;
   /* Older shared rules read these names. */
   --lime: var(--cp-focus);
   --muted: var(--cp-muted);
@@ -23,30 +52,129 @@
   min-height: 100dvh;
   background: var(--cp-paper);
   color: var(--cp-ink);
-  font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--cp-body);
+  -webkit-tap-highlight-color: transparent;
 }
 html:has(.app-learning) {
-  background: #f7f5ee;
+  background: #f6f3ea;
 }
-.app-learning a:focus-visible {
-  outline: 3px solid var(--lime);
-  outline-offset: 3px;
-  border-radius: 6px;
+.app-learning :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--cp-focus);
+  outline-offset: 2px;
+}
+.app-learning :where(button, a, summary) {
+  touch-action: manipulation;
 }
 .cp-visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
+}
+.cp-skip {
+  position: fixed;
+  z-index: var(--cp-z-skip);
+  top: 8px;
+  left: 8px;
+  padding: 12px 16px;
+  border-radius: var(--cp-r);
+  background: var(--cp-ink);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-160%);
+}
+.cp-skip:focus-visible {
+  transform: none;
+}
+
+/* ───────── Actions: one contract for every shared button ───────── */
+.cp-btn {
+  --b-bg: var(--cp-action);
+  --b-bg-hover: var(--cp-action-hover);
+  --b-bg-press: var(--cp-action-press);
+  --b-fg: var(--cp-on-action);
+  --b-line: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--b-line);
+  border-radius: var(--cp-r);
+  background: var(--b-bg);
+  color: var(--b-fg);
+  font: 700 15px/1.2 var(--cp-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    transform 120ms var(--cp-ease);
+}
+.cp-btn:hover {
+  background: var(--b-bg-hover);
+  color: var(--b-fg);
+}
+.cp-btn:active {
+  background: var(--b-bg-press);
+  transform: scale(0.97);
+}
+.cp-btn:focus-visible {
+  outline: 3px solid var(--cp-focus);
+  outline-offset: 2px;
+}
+.cp-btn-quiet {
+  --b-bg: var(--cp-surface);
+  --b-bg-hover: var(--cp-sunk);
+  --b-bg-press: var(--cp-line);
+  --b-fg: var(--cp-ink);
+  --b-line: var(--cp-line-strong);
+}
+.cp-btn-sm {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.cp-btn-lg {
+  min-height: 52px;
+  padding: 0 26px;
+  font-size: 17px;
+  border-radius: 14px;
+}
+.cp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* Legacy class names used by the original worksheets keep the same contract. */
+.app-learning .english-quiz .primary {
+  background: var(--cp-action);
+  color: var(--cp-on-action);
+  box-shadow: none;
+}
+.app-learning .english-quiz .primary:hover {
+  background: var(--cp-action-hover);
+}
+.app-learning .english-quiz .secondary {
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  border: 1px solid var(--cp-line-strong);
+}
+.app-learning .english-quiz .secondary:hover {
+  background: var(--cp-sunk);
+}
+.app-learning .english-quiz :is(.primary, .secondary):active {
+  transform: scale(0.97);
 }
 
 /* ───────── Header and footer ───────── */
 .app-learning > .cp-header {
   max-width: none;
-  height: 72px;
-  padding: 0 max(24px, calc((100vw - 1240px) / 2 + 32px));
+  height: 64px;
+  padding: 0 max(20px, calc((100vw - 1240px) / 2 + 32px));
   background: var(--cp-surface);
   border-bottom: 1px solid var(--cp-line);
 }
@@ -59,9 +187,9 @@ html:has(.app-learning) {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: "Outfit", system-ui, sans-serif;
+  font-family: var(--cp-display);
   font-weight: 700;
-  font-size: 26px;
+  font-size: 25px;
   letter-spacing: -0.6px;
 }
 .cp-mark {
@@ -98,6 +226,9 @@ html:has(.app-learning) {
   padding: 0 32px;
   margin: auto;
 }
+.app-learning > main:focus {
+  outline: none;
+}
 .app-learning > .cp-footer {
   max-width: 1176px;
   margin-top: 56px;
@@ -113,141 +244,112 @@ html:has(.app-learning) {
 }
 
 /* ───────── Shared page type ───────── */
+.cp-page {
+  margin: 28px auto 0;
+  color: var(--cp-ink);
+}
+.cp-page :is(h1, h2, h3) {
+  color: var(--cp-ink);
+  text-wrap: balance;
+}
 .app-learning .english-quiz {
   max-width: 1180px;
   color: var(--cp-ink);
 }
 .app-learning .english-quiz h1 {
   color: var(--cp-ink);
+  font-size: clamp(28px, 1.6vw + 18px, 40px);
 }
 .app-learning .english-quiz h1 span {
   color: var(--cp-muted);
 }
 .app-learning .lx-page {
-  margin-top: 40px;
+  margin-top: 16px;
 }
 .app-learning .eyebrow,
 .app-learning .back-link {
   color: var(--cp-action);
 }
 .app-learning .back-link {
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
   display: inline-flex;
   align-items: center;
-  margin-bottom: 8px;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
 }
-.app-learning .lx-meta {
-  color: var(--cp-muted);
-  font-size: 14px !important;
-  line-height: 1.6;
+.app-learning .back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.app-learning .lx-link,
-.app-learning .lx-quiet {
+.app-learning .lx-link {
   color: var(--cp-action);
 }
-.cp-button {
+.cp-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 24px;
-  border: 1px solid var(--cp-action);
-  border-radius: 12px;
-  background: var(--cp-action);
-  color: #fff;
-  font-size: 16px;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--cp-action);
+  font-size: 14px;
   font-weight: 700;
-  text-decoration: none;
 }
-.cp-button:hover {
-  background: var(--cp-action-hover);
+.cp-intro h1 {
+  margin: 0;
+  font-family: var(--cp-display);
+  font-weight: 700;
+  font-size: clamp(30px, 1.9vw + 18px, 46px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
 }
-.cp-button-quiet {
-  background: var(--cp-surface);
-  color: var(--cp-ink);
-  border-color: var(--cp-line);
-}
-.cp-button-quiet:hover {
-  background: var(--cp-sage);
+.cp-intro p:not(.cp-eyebrow) {
+  max-width: 56ch;
+  margin: 10px 0 0;
+  color: var(--cp-muted);
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
-/* ───────── Library ───────── */
-.cp-intro h1 {
-  font-family: "Outfit", system-ui, sans-serif;
-  font-weight: 700;
-  font-size: clamp(34px, 4.4vw, 60px);
-  line-height: 1.05;
-  letter-spacing: -1.5px;
+/* ───────── Library: a shelf of lesson worlds ───────── */
+.cp-lib-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  align-items: end;
+  gap: 16px 48px;
 }
 .lx-library .cp-intro h1::before {
   content: "";
   display: block;
-  width: 56px;
-  height: 6px;
-  margin-bottom: 16px;
+  width: 48px;
+  height: 5px;
+  margin-bottom: 14px;
   border-radius: 6px;
   background: var(--cp-gold);
 }
-.cp-intro p {
-  max-width: 640px;
-  margin-top: 12px;
-  color: var(--cp-muted);
-  font-size: 18px;
-  line-height: 1.55;
-}
-.cp-label {
-  margin-top: 32px;
-  font-family: "Outfit", system-ui, sans-serif;
-  font-weight: 600;
-  font-size: 20px;
-  color: var(--cp-ink);
-}
-.lx-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
-  margin: 12px 0 24px;
-}
-.lx-subjects {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: var(--cp-sage);
-  border-radius: 12px;
-}
-.lx-subjects button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 9px;
-  color: var(--cp-muted);
-  font-size: 15px;
-  font-weight: 600;
-}
-.lx-subjects button small {
-  font-size: 13px;
-  font-weight: 500;
-}
-.lx-subjects button[aria-pressed="true"] {
-  background: var(--cp-surface);
-  color: var(--cp-ink);
-  box-shadow: 0 1px 3px rgb(23 44 41 / 0.14);
+.cp-finder {
+  display: grid;
+  gap: 10px;
 }
 .cp-search {
-  flex: 1 1 280px;
-  max-width: 520px;
+  position: relative;
+  display: block;
+}
+.cp-search svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  color: var(--cp-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 .cp-search input {
   width: 100%;
-  min-height: 52px;
-  padding: 0 16px;
-  border: 1px solid var(--cp-line);
-  border-radius: 12px;
+  min-height: 48px;
+  padding: 0 14px 0 42px;
+  border: 1px solid var(--cp-line-strong);
+  border-radius: var(--cp-r);
   background: var(--cp-surface);
   color: var(--cp-ink);
   font-size: 16px;
@@ -259,93 +361,164 @@ html:has(.app-learning) {
   outline: 3px solid var(--cp-focus);
   outline-offset: 2px;
 }
+.lx-subjects {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--cp-sunk);
+  border-radius: var(--cp-r);
+}
+.lx-subjects button {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--cp-muted);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 160ms ease;
+}
+.lx-subjects button small {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.lx-subjects button:hover {
+  color: var(--cp-ink);
+}
+.lx-subjects button[aria-pressed="true"] {
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  box-shadow: 0 1px 3px rgb(23 44 41 / 0.16);
+}
+.cp-shelf-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cp-line);
+}
+.cp-shelf-head h2 {
+  margin: 0;
+  font: 600 20px/1.2 var(--cp-display);
+}
+.cp-shelf-head p {
+  margin: 0;
+  color: var(--cp-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
 .app-learning .lx-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
   gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lx-cards > li {
+  display: flex;
 }
 .app-learning .lx-card {
+  position: relative;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 12px;
   margin: 0;
-  padding: 20px;
+  overflow: hidden;
   background: var(--cp-surface);
   border: 1px solid var(--cp-line);
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgb(23 44 41 / 0.05);
+  border-radius: 16px;
+  transition:
+    border-color 160ms ease,
+    transform 200ms var(--cp-ease);
 }
-.app-learning .lx-card .lx-meta {
-  margin: 0;
+.app-learning .lx-card:has(.lx-card-link:focus-visible) {
+  outline: 3px solid var(--cp-focus);
+  outline-offset: 3px;
 }
-.app-learning .lx-card-head {
+.lx-card-cover {
+  aspect-ratio: 16 / 10;
+  border-bottom: 1px solid var(--cp-line);
+}
+.lx-card-body {
+  flex: 1;
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px 16px;
+}
+.lx-card h3 {
+  margin: 2px 0 0;
+  font: 600 19px/1.2 var(--cp-display);
+  letter-spacing: -0.01em;
+}
+.lx-card-link {
   color: var(--cp-ink);
   text-decoration: none;
 }
-.app-learning .lx-card-head b {
-  display: block;
-  margin: 2px 0 4px;
-  font-family: "Outfit", system-ui, sans-serif;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.2px;
+.lx-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
 }
-.app-learning .lx-card-head > span:last-of-type > span:last-child {
+.app-learning .lx-card-link:focus-visible {
+  outline: none;
+}
+.lx-card-sub {
+  margin: 0;
   color: var(--cp-muted);
   font-size: 15px;
+  line-height: 1.4;
 }
-.app-learning .eq-pick-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  background: var(--cp-sage);
-  font-size: 26px;
-}
-.cp-open {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 44px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--cp-line);
-  color: var(--cp-action);
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none;
+.lx-card-meta {
+  margin: auto 0 0;
+  padding-top: 8px;
+  color: var(--cp-muted);
+  font-size: 13px;
+  line-height: 1.45;
 }
 @media (hover: hover) and (pointer: fine) {
-  .app-learning .lx-card {
-    transition: border-color 160ms, transform 160ms;
-  }
   .app-learning .lx-card:hover {
-    border-color: var(--cp-action);
+    border-color: var(--cp-line-strong);
     transform: translateY(-2px);
+  }
+  .lx-card:hover .lx-card-link {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .lx-card .cv svg {
+    transition: transform 240ms var(--cp-ease);
+  }
+  .lx-card:hover .cv svg {
+    transform: scale(1.04);
   }
 }
 .lx-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 4px;
 }
 .app-learning .lx-chip {
   display: inline-block;
-  padding: 3px 10px;
-  border-radius: 999px;
+  padding: 2px 9px;
+  border-radius: 6px;
   background: var(--cp-sage);
   color: var(--cp-ink);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 .app-learning .lx-chip-english {
   background: var(--cp-en-bg);
@@ -356,128 +529,378 @@ html:has(.app-learning) {
   color: var(--cp-ma-ink);
 }
 .lx-empty {
-  display: grid;
-  justify-items: start;
+  display: flex;
+  align-items: flex-start;
   gap: 14px;
   padding: 24px;
-  border: 1px dashed var(--cp-line);
+  border: 1px dashed var(--cp-line-strong);
   border-radius: 14px;
   background: var(--cp-surface);
+  color: var(--cp-muted);
 }
 .lx-empty p {
+  margin: 0 0 12px;
+  color: var(--cp-ink);
   font-size: 17px;
 }
 
-/* ───────── Lesson overview ───────── */
-.lx-ov-head {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 12px;
+/* ───────── Covers: the lesson's world in one static picture ───────── */
+.cv {
+  --cv-a: var(--cv-a-c, #2f6fb0);
+  --cv-bg: color-mix(in srgb, var(--cv-a) 14%, #fbf8f1);
+  --cv-soft: color-mix(in srgb, var(--cv-a) 34%, #fbf8f1);
+  --cv-dark: color-mix(in srgb, var(--cv-a) 30%, #161527);
+  position: relative;
+  overflow: hidden;
+  background: var(--cv-bg);
 }
-.app-learning .lx-ov-head .eq-pick-icon {
-  width: 64px;
-  height: 64px;
-  font-size: 34px;
+.cv svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Line classes first; fill classes after (same specificity) so "cv-p cv-line" is a filled, outlined shape. */
+.cv svg * {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cv .cv-line {
+  fill: none;
+  stroke: #1d2826;
+  stroke-width: 3;
+}
+.cv .cv-a {
+  fill: var(--cv-a);
+}
+.cv .cv-s {
+  fill: var(--cv-soft);
+}
+.cv .cv-i {
+  fill: #1d2826;
+}
+.cv .cv-p {
+  fill: #fffdf7;
+}
+.cv .cv-g {
+  fill: #f2bf5e;
+}
+.cv .cv-d {
+  fill: var(--cv-dark);
+}
+.cv .cv-wide {
+  stroke-width: 6;
+}
+.cv .cv-line-p {
+  stroke: #fffdf7;
+  stroke-width: 3;
+}
+.cv .cv-line-a {
+  stroke: var(--cv-a);
+  stroke-width: 3;
+}
+.cv .cv-ray {
+  stroke: #f2bf5e;
+  stroke-width: 4;
+}
+.cv .cv-hop,
+.cv .cv-trail {
+  stroke: var(--cv-a);
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+}
+.cv .cv-trail {
+  stroke: #f2bf5e;
+}
+.cv .cv-shelf {
+  stroke: var(--cv-soft);
+  stroke-width: 6;
+}
+.cv .cv-grid {
+  stroke: var(--cv-soft);
+  stroke-width: 1.5;
+}
+.cv .cv-steam {
+  stroke: var(--cv-soft);
+  stroke-width: 5;
+}
+.cv .cv-teeth {
+  stroke: var(--cv-a);
+  stroke-width: 9;
+}
+.cv .cv-dial {
+  stroke: #fffdf7;
+  stroke-width: 5;
+  stroke-dasharray: 3 9;
+}
+.cv .cv-stamp {
+  stroke: var(--cv-a);
+  stroke-width: 3;
+}
+.cv .cv-beam {
+  fill: #fffdf7;
+  opacity: 0.14;
+}
+.cv-party .cv-hamish {
+  position: absolute;
+  right: 6%;
+  bottom: 4%;
+  width: 30%;
+}
+.cv-party .hamish {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ───────── Lesson overview: a preview of the lesson ───────── */
+.lx-ov-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr);
+  align-items: center;
+  gap: 24px 48px;
+  margin-top: 8px;
+}
+.lx-ov-copy {
+  min-width: 0;
 }
 .app-learning .lx-ov h1 {
-  margin: 0;
-  font-family: "Outfit", system-ui, sans-serif;
-  font-weight: 700;
-  font-size: clamp(30px, 3.8vw, 50px);
-  line-height: 1.08;
-  letter-spacing: -1px;
+  margin: 10px 0 0;
+  font: 700 clamp(30px, 2vw + 18px, 50px) / 1.05 var(--cp-display);
+  letter-spacing: -0.025em;
 }
-.app-learning .lx-ov h1 span {
+.lx-ov-sub {
   display: block;
-  margin-top: 6px;
-  font-size: 0.55em;
-  font-weight: 500;
-  letter-spacing: -0.3px;
+  margin: 8px 0 0;
+  letter-spacing: -0.01em;
+  color: var(--cp-muted);
+  font: 500 clamp(19px, 0.6vw + 15px, 24px) / 1.25 var(--cp-display);
 }
-.app-learning .lx-ov-summary {
-  max-width: 720px;
-  margin-top: 16px !important;
-  font-size: 18px;
+.lx-ov-summary {
+  max-width: 60ch;
+  margin: 16px 0 0;
+  font-size: 17px;
   line-height: 1.6;
-  color: var(--cp-ink) !important;
+  text-wrap: pretty;
 }
-.lx-start {
+.lx-ov-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lx-ov-facts li {
+  padding: 4px 10px;
+  border: 1px solid var(--cp-line);
+  border-radius: 8px;
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  font-size: 14px;
+}
+.lx-ov-copy .cp-actions {
   margin-top: 24px;
+}
+.lx-ov-art {
+  aspect-ratio: 16 / 11;
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 1px var(--cp-line),
+    0 18px 40px -24px color-mix(in srgb, var(--ov-accent, #12634a) 60%, #000);
+}
+.lx-ov-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 24px 48px;
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--cp-line);
+}
+.lx-ov-body > .lx-ov-side:only-child {
+  grid-column: 1 / -1;
+}
+.lx-ov h2 {
+  margin: 0 0 12px;
+  font: 600 18px/1.25 var(--cp-display);
+}
+.lx-ov-plan ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.lx-ov-plan li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--cp-line);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.lx-ov-plan li small {
+  color: var(--cp-muted);
+}
+.lx-ov-step {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--ov-accent, #12634a) 14%, #fff);
+  color: var(--cp-ink);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.lx-ov-more {
+  margin: 8px 0 0;
+  color: var(--cp-muted);
+  font-size: 14px;
+}
+.lx-ov-side {
+  display: grid;
+  gap: 28px;
+  align-content: start;
 }
 .lx-ov-group {
   display: block;
-  margin-top: 32px;
 }
-.lx-ov-group h2 {
-  font-family: "Outfit", system-ui, sans-serif;
-  font-size: 18px;
-  font-weight: 600;
+.cp-ov-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cp-ov-modes a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--cp-line);
+  border-radius: var(--cp-r);
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    transform 120ms var(--cp-ease);
+}
+.cp-ov-modes a > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.cp-ov-modes b {
+  display: block;
+  font-size: 15px;
+}
+.cp-ov-modes small {
+  display: block;
+  margin-top: 2px;
+  color: var(--cp-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.cp-ov-modes a > svg {
+  flex: none;
+  color: var(--cp-muted);
+}
+.cp-ov-mode-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ov-accent, #12634a) 12%, #fff);
   color: var(--cp-ink);
 }
-.lx-ov-group .lx-modes {
-  margin-top: 12px;
+.cp-ov-modes a:hover {
+  border-color: var(--cp-line-strong);
 }
-.app-learning .lx-modes a {
+.cp-ov-modes a:active,
+.cp-ov-res a:active {
+  transform: scale(0.98);
+}
+.cp-ov-res {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.cp-ov-res a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 10px 14px;
-  border: 1px solid var(--cp-line);
+  min-height: 40px;
+  padding: 0 12px;
   border-radius: 10px;
-  background: var(--cp-surface);
+  background: var(--cp-sunk);
   color: var(--cp-ink);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  transition: background-color 160ms ease;
 }
-.app-learning .lx-modes a svg {
-  color: var(--cp-action);
+.cp-ov-res a:hover {
+  background: var(--cp-line);
 }
-.app-learning .lx-modes a:hover {
-  border-color: var(--cp-action);
-  background: var(--cp-surface);
-}
-.cp-next {
-  display: inline-block;
-  margin-top: 12px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--cp-sage);
-  color: var(--cp-ink);
-  font-weight: 700;
-  text-decoration: none;
-}
-.cp-next small {
-  display: block;
+.cp-ov-res a small {
   color: var(--cp-muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
-.cp-next svg {
-  display: inline-block;
-  vertical-align: -3px;
-  color: var(--cp-action);
-}
-.lx-series {
+.cp-copy {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.cp-copy-status {
+  margin: 0;
+  color: var(--cp-ok);
+  font-size: 14px;
+  font-weight: 600;
+}
+.cp-copy-status.is-fail {
+  color: var(--cp-ink);
+  font-weight: 500;
+}
+.cp-copy-status code {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.lx-ov-series,
+.lx-ov > .lx-ov-group {
+  margin-top: 32px;
+}
+.lx-series {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 8px;
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .lx-series a {
   display: block;
+  height: 100%;
   padding: 10px 14px;
   border: 1px solid var(--cp-line);
-  border-radius: 12px;
+  border-radius: var(--cp-r);
   background: var(--cp-surface);
   color: var(--cp-ink);
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
+}
+.lx-series a:hover {
+  border-color: var(--cp-line-strong);
 }
 .lx-series a small {
   display: block;
@@ -490,18 +913,17 @@ html:has(.app-learning) {
   box-shadow: inset 0 0 0 1px var(--cp-action);
 }
 
-/* ───────── Lesson bar: the same strip around every learning view ───────── */
+/* ───────── Lesson bar: one compact strip around every learning view ───────── */
 .lx-bar {
   position: relative;
-  z-index: 30;
+  z-index: var(--cp-z-bar);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
-  margin: 16px 0;
-  padding: 6px 8px;
+  gap: 4px 6px;
+  margin: 12px 0;
+  padding: 4px;
   background: #fff;
-  border: 1px solid #d9ded4;
+  border: 1px solid #dcd7c9;
   border-radius: 12px;
   color: #172c29;
   font-family: "DM Sans", system-ui, sans-serif;
@@ -511,40 +933,60 @@ html:has(.app-learning) {
   text-decoration: none;
 }
 .lx-bar-back,
-.lx-bar-link {
+.lx-bar-link,
+.lx-bar-tools > button:not(.cp-btn) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 40px;
   padding: 0 10px;
+  border: 0;
   border-radius: 8px;
+  background: none;
   color: #12634a;
   font-size: 14px;
   font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 160ms ease;
+}
+.lx-bar-tools > button:not(.cp-btn) {
+  color: #172c29;
+  font-weight: 600;
 }
 .lx-bar-back:hover,
-.lx-bar-link:hover {
-  background: #e7eee5;
+.lx-bar-link:hover,
+.lx-bar-tools > button:not(.cp-btn):hover {
+  background: #eeeadf;
+}
+.lx-bar-tools > .lx-danger {
+  background: #fbe8e5;
+  color: #a3261d;
 }
 .lx-bar-title {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding-left: 10px;
-  border-left: 1px solid #d9ded4;
+  flex: 0 1 auto;
+  min-height: 40px;
+  padding: 0 10px;
+  border-left: 1px solid #dcd7c9;
   color: #172c29;
 }
 .lx-bar-title b {
   overflow: hidden;
-  max-width: 42ch;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 700;
 }
+.lx-bar-title:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .lx-bar-mode {
+  flex: none;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: #e7eee5;
   color: #172c29;
   font-size: 12px;
@@ -553,22 +995,21 @@ html:has(.app-learning) {
 .lx-bar-tools {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-left: auto;
 }
-.lx-bar-tools > button,
-.lx-bar-tools .primary {
-  min-height: 40px;
+.lx-bar .lx-tool {
+  height: 40px;
+  color: #172c29;
 }
 .lx-bar .lx-more > .lx-tool {
-  height: 40px;
-  border: 1px solid #d9ded4;
-  color: #172c29;
+  border: 1px solid #dcd7c9;
 }
 .lx-bar .lx-menu small {
   padding: 8px 10px 2px;
-  color: #59685f;
+  color: #55645c;
   font-size: 12px;
   font-weight: 700;
 }
@@ -577,6 +1018,100 @@ html:has(.app-learning) {
 }
 .lx-legacy {
   margin-top: 8px;
+}
+
+/* Docked tools take the bottom of a phone screen; sticky bottom bars sit above them (--tools-bottom). */
+@media (max-width: 800px) {
+  html.split-on {
+    --tools-bottom: 42dvh;
+  }
+  html.vm-on {
+    --tools-bottom: var(--vm-h);
+  }
+  html.split-on.vm-on {
+    --tools-bottom: calc(42dvh + 34dvh);
+  }
+}
+
+/* ───────── Classroom tools menu (split screen, voice memes) ───────── */
+.cp-tools {
+  position: relative;
+}
+.cp-tools-trigger {
+  position: relative;
+}
+.cp-tools-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #12634a;
+  box-shadow: 0 0 0 2px #fff;
+}
+.cp-tools-pop {
+  position: absolute;
+  z-index: var(--cp-z-menu);
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  gap: 2px;
+  width: min(300px, calc(100vw - 24px));
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #dcd7c9;
+  border-radius: 12px;
+  box-shadow: 0 16px 36px rgb(23 44 41 / 0.18);
+  color: #172c29;
+  text-align: left;
+  transform-origin: top right;
+  transition:
+    opacity 140ms ease,
+    transform 160ms var(--cp-ease, ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.97) translateY(-4px);
+  }
+}
+.cp-tools-title {
+  margin: 4px 8px 4px;
+  color: #55645c;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cp-tools-pop button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #172c29;
+  font: 14px/1.3 "DM Sans", system-ui, sans-serif;
+  text-align: left;
+}
+.cp-tools-pop button svg {
+  flex: none;
+  margin-top: 1px;
+}
+.cp-tools-pop button b {
+  display: block;
+}
+.cp-tools-pop button small {
+  display: block;
+  color: #55645c;
+  font-size: 12.5px;
+}
+.cp-tools-pop button:hover {
+  background: #f1eee5;
+}
+.cp-tools-pop button[aria-pressed="true"] {
+  background: #e2f1e7;
+}
+.cp-tools-pop button[aria-pressed="true"] b::after {
+  content: " · on";
+  color: #17643f;
 }
 
 /* Interactive worksheet (the original English quizzes) on the shared paper. */
@@ -610,116 +1145,173 @@ html:has(.app-learning) {
   color: var(--cp-ink);
   border-color: var(--cp-line);
 }
-.app-learning .english-quiz .secondary {
-  background: var(--cp-surface);
-  color: var(--cp-ink);
-  border: 1px solid var(--cp-line);
-}
-.app-learning .english-quiz .secondary:hover {
-  background: var(--cp-sage);
-}
-.app-learning .english-quiz .primary {
-  background: var(--cp-action);
-  color: #fff;
-  box-shadow: none;
-}
-.app-learning .english-quiz .primary:hover {
-  background: var(--cp-action-hover);
-}
 
 /* ───────── For teachers ───────── */
-.cp-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  color: var(--cp-action);
-  font-size: 15px;
-  font-weight: 700;
-}
 .cp-teach-grid {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
+  grid-template-columns: 1.1fr 1fr;
   gap: 16px;
-  margin-top: 32px;
+  margin-top: 16px;
 }
 .cp-panel {
-  padding: 24px;
+  padding: 20px 24px;
   border: 1px solid var(--cp-line);
   border-radius: 14px;
   background: var(--cp-surface);
 }
 .cp-panel h2 {
-  margin-bottom: 12px;
-  font-family: "Outfit", system-ui, sans-serif;
-  font-size: 20px;
-  font-weight: 600;
+  margin: 0 0 10px;
+  font: 600 19px/1.25 var(--cp-display);
 }
 .cp-panel p,
 .cp-steps li {
-  font-size: 16px;
-  line-height: 1.6;
+  max-width: 68ch;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
 }
 .cp-panel p + p {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .cp-steps {
   margin: 0;
-  padding-left: 22px;
+  padding-left: 20px;
 }
 .cp-steps li + li {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .cp-resources {
-  margin-top: 16px;
+  margin-top: 24px;
 }
-.cp-resources ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.cp-resources li {
+.cp-res-head {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 8px 16px;
-  padding: 14px 0;
-  border-top: 1px solid var(--cp-line);
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.cp-resources .cp-res-head h2 {
+  margin: 0;
+}
+.cp-res-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cp-search-sm input {
+  min-height: 42px;
+  width: min(280px, 100%);
+}
+.cp-select select {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--cp-line-strong);
+  border-radius: var(--cp-r);
+  background-color: var(--cp-surface);
+  color: var(--cp-ink);
+  font-size: 15px;
+}
+.cp-res-count {
+  margin: 12px 0 4px !important;
+  color: var(--cp-muted);
+  font-size: 14px !important;
+  font-variant-numeric: tabular-nums;
+}
+.cp-res-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+/* Resets the legacy dark score-table th (style.css): fill, colour, caps and tracking. */
+.cp-res-table :is(th, td) {
+  background: none;
+  color: var(--cp-ink);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.cp-res-table thead th {
+  padding: 8px 8px 8px 0;
+  border-bottom: 1px solid var(--cp-line-strong);
+  color: var(--cp-muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+}
+.cp-res-table tbody :is(th, td) {
+  padding: 10px 8px 10px 0;
+  border-bottom: 1px solid var(--cp-line);
+  text-align: left;
+  vertical-align: top;
+}
+.cp-res-table tbody th {
+  width: 34%;
+  font-weight: 400;
 }
 .cp-res-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: block;
+  margin-bottom: 4px;
   color: var(--cp-ink);
+  font-size: 15px;
+  font-weight: 700;
   text-decoration: none;
-  font-size: 16px;
 }
-.cp-res-title > span:first-child {
-  font-size: 24px;
-}
-.cp-res-title:hover b {
+.cp-res-title:hover {
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .cp-res-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px 6px;
 }
 .cp-res-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: 32px;
+  padding: 0 10px;
   border-radius: 8px;
-  background: var(--cp-sage);
+  background: var(--cp-sunk);
   color: var(--cp-ink);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
 }
 .cp-res-links a:hover {
-  box-shadow: inset 0 0 0 1px var(--cp-action);
+  background: var(--cp-line);
+}
+
+/* ───────── Not found ───────── */
+.cp-missing {
+  max-width: 640px;
+  margin-top: 48px;
+  padding: 28px;
+  border: 1px solid var(--cp-line);
+  border-radius: var(--cp-r-lg);
+  background: var(--cp-surface);
+}
+.cp-missing h1 {
+  margin: 0;
+  font: 700 clamp(28px, 1.2vw + 20px, 38px) / 1.1 var(--cp-display);
+}
+.cp-missing-what {
+  margin: 10px 0 20px;
+  font-size: 17px;
+}
+
+/* Printables on small screens: long answer lines wrap; wide tables scroll inside their own box
+   (never clipped), while paper output keeps the normal table layout. */
+.lx-print :is(.lx-key > li, .lx-answers > span) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media screen and (max-width: 700px) {
+  .lx-print table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .lx-print .lx-answers {
+    grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr));
+  }
 }
 
 /* Quiet brand line on printables. */
@@ -728,7 +1320,7 @@ html:has(.app-learning) {
   align-items: center;
   gap: 6px;
   margin: 0 0 6px !important;
-  color: #59685f !important;
+  color: #55645c !important;
   font-size: 12px;
   font-weight: 700;
 }
@@ -740,7 +1332,7 @@ html:has(.app-learning) {
   --panel: #211b2c;
   --border: #3a3048;
   --orange: #efa76d;
-  margin-top: 24px;
+  margin-top: 16px;
   padding: 2px clamp(16px, 3vw, 40px) 36px;
   border-radius: 20px;
   background: #171321;
@@ -761,26 +1353,43 @@ html:has(.app-learning) {
   color: #172c29;
 }
 .fb-adventure .lx-bar .icon-button:hover {
-  background: #e7eee5;
+  background: #eeeadf;
 }
 .fb-adventure .lx-bar .help-button {
   min-width: 32px;
   min-height: 32px;
-  border-color: #d9ded4;
+  border-color: #dcd7c9;
 }
 .fb-adventure .lx-bar :is(a, button):focus-visible {
   outline-color: #2954cd;
 }
 
+@media (max-width: 1000px) {
+  .cp-lib-head,
+  .lx-ov-body {
+    grid-template-columns: 1fr;
+  }
+  .cp-finder {
+    max-width: 640px;
+  }
+}
 @media (max-width: 900px) {
   .cp-teach-grid {
     grid-template-columns: 1fr;
   }
+  .lx-ov-hero {
+    grid-template-columns: 1fr;
+  }
+  .lx-ov-art {
+    order: -1;
+    aspect-ratio: 5 / 2;
+    border-radius: 16px;
+  }
 }
 @media (max-width: 700px) {
   .app-learning > .cp-header {
-    height: 60px;
-    padding: 0 12px 0 16px;
+    height: 56px;
+    padding: 0 8px 0 16px;
     gap: 8px;
   }
   .cp-wordmark {
@@ -791,43 +1400,101 @@ html:has(.app-learning) {
     padding: 0 10px;
     font-size: 14px;
   }
+  /* In a learning view the lesson bar is the header: it already leads back to the library. */
+  .cp-workspace > .cp-header {
+    display: none;
+  }
   .app-learning > main {
     padding: 0 16px;
   }
+  .cp-page {
+    margin-top: 18px;
+  }
   .app-learning .lx-page {
-    margin-top: 24px;
+    margin-top: 10px;
   }
-  .cp-intro p {
-    font-size: 16px;
+  .cp-intro p:not(.cp-eyebrow) {
+    font-size: 15.5px;
   }
-  .lx-subjects {
-    width: 100%;
+  .lx-library .cp-intro h1::before {
+    display: none;
   }
-  .lx-subjects button {
+  .cp-shelf-head {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+  .lx-card-cover {
+    aspect-ratio: 2 / 1;
+  }
+  .lx-ov-facts li {
+    font-size: 13px;
+  }
+  .lx-ov-copy .cp-actions .cp-btn-lg {
     flex: 1;
-    justify-content: center;
-    padding: 0 8px;
   }
-  .app-learning .lx-cards {
+  .lx-ov-body {
+    margin-top: 28px;
+    padding-top: 20px;
+  }
+  .cp-ov-modes {
     grid-template-columns: 1fr;
   }
-  .app-learning .lx-ov-head .eq-pick-icon {
-    width: 52px;
-    height: 52px;
-    font-size: 28px;
+  /* One row on phones: back arrow, lesson title, tools. */
+  .lx-bar {
+    margin: 8px 0;
+    gap: 2px;
+  }
+  .lx-bar-backtext,
+  .lx-bar-mode,
+  .lx-bar .lx-tool > span:not(.cp-visually-hidden) {
+    display: none;
+  }
+  .lx-bar-back {
+    min-width: 40px;
+    justify-content: center;
+    padding: 0;
   }
   .lx-bar-title {
-    order: -1;
-    flex: 1 1 100%;
-    padding: 4px 6px 0;
+    padding: 0 6px;
     border-left: 0;
   }
-  .lx-bar-title b {
-    max-width: none;
-    white-space: normal;
+  /* Pages with several print actions wrap them onto a second row rather than overflowing. */
+  .lx-bar {
+    flex-wrap: wrap;
   }
-  .lx-bar-mode {
+  .lx-bar-title {
+    flex: 1 1 120px;
+  }
+  .lx-bar-tools {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .lx-bar-tools > :is(button, .lx-bar-link) {
+    padding: 0 8px;
+  }
+  .cp-res-table thead {
     display: none;
+  }
+  .cp-res-table,
+  .cp-res-table tbody,
+  .cp-res-table tr,
+  .cp-res-table tbody :is(th, td) {
+    display: block;
+    width: auto;
+  }
+  .cp-res-table tbody th {
+    padding-bottom: 4px;
+    border-bottom: 0;
+  }
+  .cp-res-table tbody td {
+    padding-top: 0;
+  }
+  .cp-panel {
+    padding: 18px;
+  }
+  .cp-missing {
+    margin-top: 24px;
+    padding: 20px;
   }
   .app-learning > .cp-footer {
     flex-direction: column;
@@ -837,7 +1504,7 @@ html:has(.app-learning) {
     margin-top: 32px;
   }
   .fb-adventure {
-    margin: 16px -12px 0;
+    margin: 10px -12px 0;
     padding: 2px 14px 28px;
     border-radius: 14px;
   }
@@ -849,9 +1516,13 @@ html:has(.app-learning) {
   .cp-header nav a {
     padding: 0 8px;
   }
+  .lx-subjects button {
+    padding: 0 6px;
+    gap: 5px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-learning .lx-card {
+  .app-learning :is(.lx-card, .lx-card .cv svg, .cp-btn, .cp-ov-modes a, .cp-tools-pop) {
     transition: none;
     transform: none !important;
   }
@@ -860,6 +1531,10 @@ html:has(.app-learning) {
   html:has(.app-learning),
   .app-learning {
     background: #fff;
+  }
+  .cp-skip,
+  .cp-tools {
+    display: none !important;
   }
   .fb-adventure {
     background: none;

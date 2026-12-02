@@ -15,8 +15,10 @@ import {
   MoreHorizontal,
   NotebookPen,
   Presentation as PresentIcon,
+  Link2,
   Printer,
   RotateCcw,
+  Search,
   Trophy,
   X,
 } from "lucide-react";
@@ -25,6 +27,8 @@ import Adventure from "./Adventure";
 import { load as loadAdventure } from "./game";
 import { BRAND, COPY } from "./brand";
 import { Mark } from "./Logo";
+import { coverAccent, LessonCover } from "./covers";
+import { ToolsMenu } from "./TeachingTools";
 import { ConfigurableVideo, DialoguePractice, GapExercise } from "./LessonActivities";
 import LessonSession from "./LessonSession";
 import CaseInvestigation from "./CaseInvestigation";
@@ -57,6 +61,8 @@ import {
   libraryQuery,
   rememberLibrary,
   seriesOf,
+  shelfOrder,
+  TEACHERS,
   Subject,
   SUBJECTS,
   loadQuiz,
@@ -147,7 +153,7 @@ export default function Lessons() {
       return <QuizMode key={lesson.id} lesson={lesson} item={route.item} />;
     case "worksheet":
       return lesson.shop ? <ShopPrint lesson={lesson} mode="worksheet" /> : lesson.legacy ? (
-        <section className="english-quiz lx-page">
+        <section className="english-quiz lx-page lx-legacy-page">
           <LessonBar lesson={lesson} />
           <QuizPage quiz={lesson.legacy} onWin={() => {}} />
         </section>
@@ -180,17 +186,25 @@ function Redirect({ to }: { to: string }) {
 
 function NotFound({ what, lesson }: { what: string; lesson?: Lesson }) {
   return (
-    <section className="english-quiz lx-page">
-      <a className="back-link" href={libraryHref()}>
-        ← All lessons
-      </a>
-      <h1>Not found</h1>
-      <p>{what}</p>
-      <p>
-        <a className="lx-link" href={lesson ? href(lesson.id) : libraryHref()}>
-          {lesson ? `Open ${lesson.title}` : "Browse the lesson library"}
-        </a>
+    <section className="cp-page cp-missing" aria-labelledby="cp-missing-title">
+      <p className="cp-eyebrow">
+        <Mark size={16} /> Nothing here
       </p>
+      <h1 id="cp-missing-title">Not found</h1>
+      <p className="cp-missing-what">{what}</p>
+      <div className="cp-actions">
+        {lesson && (
+          <a className="cp-btn" href={href(lesson.id)}>
+            Open {lesson.title}
+          </a>
+        )}
+        <a className={lesson ? "cp-btn cp-btn-quiet" : "cp-btn"} href={libraryHref()}>
+          Browse the lesson library
+        </a>
+        <a className="cp-btn cp-btn-quiet" href={TEACHERS}>
+          {COPY.forTeachers}
+        </a>
+      </div>
     </section>
   );
 }
@@ -230,25 +244,27 @@ function Chips({ lesson }: { lesson: Lesson }) {
   );
 }
 
-/** One header for every lesson page: library, lesson, current view, its own tools, then resources. */
+/** One header for every lesson page: library, lesson (→ overview), current view, its own tools, then resources. */
 export function LessonBar({ lesson, children }: { lesson: Lesson; children?: ReactNode }) {
   const mode = parseRoute(location.hash)?.mode ?? "lesson";
   const label = mode === "lesson" ? "Lesson" : viewsOf(lesson).find((v) => v.mode === mode)?.label;
   return (
     <nav className="lx-bar lx-noprint" aria-label="Lesson navigation">
-      <a className="lx-bar-back" href={libraryHref()}>
-        <ArrowLeft size={16} aria-hidden="true" /> {COPY.allLessons}
+      <a className="lx-bar-back" href={libraryHref()} title={COPY.allLessons}>
+        <ArrowLeft size={18} aria-hidden="true" />
+        <span className="lx-bar-backtext">{COPY.allLessons}</span>
       </a>
-      <a className="lx-bar-back lx-bar-overview" href={href(lesson.id)}>
-        {COPY.lessonOverview}
-      </a>
-      <span className="lx-bar-title">
-        <span aria-hidden="true">{lesson.icon}</span>
+      <a className="lx-bar-title lx-bar-overview" href={href(lesson.id)} title={`${COPY.lessonOverview}: ${lesson.title}`}>
+        <span className="cp-visually-hidden">{COPY.lessonOverview}: </span>
+        <span className="lx-bar-icon" aria-hidden="true">
+          {lesson.icon}
+        </span>
         <b>{lesson.title}</b>
-      </span>
+      </a>
       {label && <span className="lx-bar-mode">{label}</span>}
       <span className="lx-bar-tools">
         {children}
+        <ToolsMenu lessonId={lesson.id} />
         <MoreMenu lesson={lesson} current={mode} labelled />
       </span>
     </nav>
@@ -263,7 +279,8 @@ function Library() {
   };
   const [subject, setSubject] = useState<Subject | "">(() => read().subject);
   const [search, setSearch] = useState(() => read().search);
-  const subjectRef = useRef(subject), searchRef = useRef(search);
+  const subjectRef = useRef(subject),
+    searchRef = useRef(search);
   subjectRef.current = subject;
   searchRef.current = search;
   const query = libraryQuery(subject, search);
@@ -287,70 +304,120 @@ function Library() {
   }, []);
   const term = search.trim().toLowerCase();
   const matching = lessons.filter((l) => `${l.title} ${l.subtitle} ${l.summary}`.toLowerCase().includes(term));
-  const visible = matching.filter((l) => !subject || l.subject === subject);
+  const visible = shelfOrder(matching.filter((l) => !subject || l.subject === subject));
+  const clear = () => {
+    setSubject("");
+    setSearch("");
+  };
   return (
-    <section className="english-quiz lx-page lx-library">
-      <div className="cp-intro">
-        <h1>{BRAND.tagline}</h1>
-        <p>{BRAND.intro}</p>
-      </div>
-      <h2 className="cp-label">{COPY.findLesson}</h2>
-      <div className="lx-filters">
-        <div className="lx-subjects" role="group" aria-label="Subject">
-          {(["", ...Object.keys(SUBJECTS)] as (Subject | "")[]).map((s) => (
-            <button key={s || "all"} aria-pressed={subject === s} onClick={() => setSubject(s)}>
-              {s ? SUBJECTS[s] : "All"} <small>{matching.filter((l) => !s || l.subject === s).length}</small>
-            </button>
-          ))}
+    <section className="cp-page lx-library" aria-labelledby="cp-lib-title">
+      <header className="cp-lib-head">
+        <div className="cp-intro">
+          <h1 id="cp-lib-title">{BRAND.tagline}</h1>
+          <p>{BRAND.intro}</p>
         </div>
-        <label className="cp-search">
-          <span className="cp-visually-hidden">Search lessons</span>
-          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={COPY.searchPlaceholder} />
-        </label>
+        <search className="cp-finder" aria-label="Find a lesson">
+          <label className="cp-search">
+            <span className="cp-visually-hidden">Search lessons</span>
+            <Search size={18} aria-hidden="true" />
+            <input type="search" name="q" autoComplete="off" spellCheck={false} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`${COPY.searchPlaceholder}…`} />
+          </label>
+          <div className="lx-subjects" role="group" aria-label="Subject">
+            {(["", ...Object.keys(SUBJECTS)] as (Subject | "")[]).map((s) => (
+              <button key={s || "all"} type="button" aria-pressed={subject === s} onClick={() => setSubject(s)}>
+                {s ? SUBJECTS[s] : "All"} <small>{matching.filter((l) => !s || l.subject === s).length}</small>
+              </button>
+            ))}
+          </div>
+        </search>
+      </header>
+      <div className="cp-shelf-head">
+        <h2>{subject ? `${SUBJECTS[subject]} lessons` : COPY.allLessons}</h2>
+        <p aria-live="polite">
+          {visible.length} {visible.length === 1 ? "lesson" : "lessons"}
+          {term && ` matching “${search.trim()}”`}
+        </p>
       </div>
-      <div className="lx-cards">
-        {visible.map((l) => (
-          <LessonCard key={l.id} lesson={l} />
-        ))}
-      </div>
-      {!visible.length && (
+      {visible.length > 0 ? (
+        <ul className="lx-cards" role="list">
+          {visible.map((l) => (
+            <li key={l.id}>
+              <LessonCard lesson={l} />
+            </li>
+          ))}
+        </ul>
+      ) : (
         <div role="status" className="lx-empty">
-          <p>{COPY.emptySearch}</p>
-          <button
-            className="cp-button cp-button-quiet"
-            onClick={() => {
-              setSubject("");
-              setSearch("");
-            }}
-          >
-            {COPY.showAll}
-          </button>
+          <Search size={22} aria-hidden="true" />
+          <div>
+            <p>{COPY.emptySearch}</p>
+            <button type="button" className="cp-btn cp-btn-quiet cp-btn-sm" onClick={clear}>
+              {COPY.showAll}
+            </button>
+          </div>
         </div>
       )}
     </section>
   );
 }
 
+/** One destination per card: the title link stretches over the whole card (see .lx-card-link::after). */
 function LessonCard({ lesson: l }: { lesson: Lesson }) {
   return (
-    <article className="eq-card lx-card">
-      <a className="lx-card-head" href={href(l.id)}>
-        <span className="eq-pick-icon">{l.icon}</span>
-        <span>
-          <Chips lesson={l} />
-          <b>{l.title}</b>
-          <span>{l.subtitle}</span>
-        </span>
-      </a>
-      {l.meta && <p className="lx-meta">{l.meta}</p>}
-      <a className="cp-open" href={href(l.id)}>
-        {COPY.openLesson} <ArrowRight size={16} aria-hidden="true" />
-      </a>
+    <article className="lx-card">
+      <LessonCover lesson={l} className="lx-card-cover" />
+      <div className="lx-card-body">
+        <Chips lesson={l} />
+        <h3>
+          <a className="lx-card-link" href={href(l.id)}>
+            {l.title}
+          </a>
+        </h3>
+        <p className="lx-card-sub">{l.subtitle}</p>
+        {l.meta && <p className="lx-card-meta">{l.meta}</p>}
+      </div>
     </article>
   );
 }
 
-/** The same overview for every lesson: what it is, how to start, its tools and where it leads. */
+/** What each learning mode is for: generic to the mode, so it is true for every lesson that has it. */
+const MODE_NOTES: Partial<Record<Mode, string>> = {
+  presentation: "Slides for the board. ← → to move, N for notes, F for full screen.",
+  conversation: "Discussion prompts. Opinions are never scored.",
+  quiz: "Teams answer; you reveal each answer and award the points.",
+  worksheet: "Student questions, kept apart from the answers.",
+  activity: "A group worksheet to type into or print.",
+  research: "Group list and research cards that work offline.",
+  investigation: "Pairs work through everyday cases.",
+};
+
+/** "In this lesson": the lesson's own activities (studio) or slide phases, never invented content. */
+const itineraryOf = (l: Lesson) =>
+  l.studio ? l.studio.activities.map((a) => ({ label: a.title, optional: !!a.optional })) : [...new Set(l.steps.map((s) => s.phase))].map((label) => ({ label, optional: false }));
+const ITINERARY_MAX = 8;
+
+function CopyLink({ url }: { url: string }) {
+  const [state, setState] = useState<"" | "ok" | "fail">("");
+  const copy = () => {
+    if (!navigator.clipboard) return setState("fail");
+    navigator.clipboard.writeText(url).then(
+      () => setState("ok"),
+      () => setState("fail"),
+    );
+  };
+  return (
+    <div className="cp-copy">
+      <button type="button" className="cp-btn cp-btn-quiet cp-btn-sm" onClick={copy}>
+        {state === "ok" ? <Check size={16} aria-hidden="true" /> : <Link2 size={16} aria-hidden="true" />} Copy lesson link
+      </button>
+      <p className={`cp-copy-status${state === "fail" ? " is-fail" : ""}`} role="status">
+        {state === "ok" ? "Link copied." : state === "fail" ? <>Copying isn’t available here. Select the link: <code translate="no">{url}</code></> : ""}
+      </p>
+    </div>
+  );
+}
+
+/** The same overview for every lesson: a preview of the lesson, how to start, its tools and where it leads. */
 function Overview({ lesson }: { lesson: Lesson }) {
   const views = viewsOf(lesson).filter((v) => v.mode !== "lesson");
   const series = seriesOf(lesson);
@@ -364,68 +431,109 @@ function Overview({ lesson }: { lesson: Lesson }) {
   const next = series[series.findIndex((l) => l.id === lesson.id) + 1];
   // Only the Food Adventure keeps resumable progress (saved mission results in "faboolous-v1").
   const resumable = lesson.adventure && Object.keys(loadAdventure().results).length > 0;
+  const plan = itineraryOf(lesson);
+  const facts = lesson.meta?.split(/\s*·\s*/).filter(Boolean) ?? [];
   return (
-    <section className="english-quiz lx-page lx-ov">
+    <article className="cp-page lx-ov" style={{ "--ov-accent": coverAccent(lesson) } as CSSProperties} aria-labelledby="lx-ov-title">
       <a className="back-link" href={libraryHref()}>
-        ← {COPY.allLessons}
+        <ArrowLeft size={16} aria-hidden="true" /> {COPY.allLessons}
       </a>
-      <p className="cp-eyebrow">
-        <Mark size={16} /> {COPY.lessonOverview}
-      </p>
-      <div className="lx-ov-head">
-        <span className="eq-pick-icon" aria-hidden="true">{lesson.icon}</span>
-        <div>
+      <header className="lx-ov-hero">
+        <div className="lx-ov-copy">
           <Chips lesson={lesson} />
-          <h1>
-            {lesson.title} <span>{lesson.subtitle}</span>
+          <h1 id="lx-ov-title">
+            {lesson.title} <span className="lx-ov-sub">{lesson.subtitle}</span>
           </h1>
+          <p className="lx-ov-summary">{lesson.summary}</p>
+          {facts.length > 0 && (
+            <ul className="lx-ov-facts" aria-label="About this lesson">
+              {facts.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          )}
+          <div className="cp-actions">
+            <a className="cp-btn cp-btn-lg lx-start" href={href(lesson.id, "lesson")}>
+              <Play size={18} aria-hidden="true" /> {resumable ? COPY.continueLesson : COPY.startLesson}
+            </a>
+          </div>
+        </div>
+        <LessonCover lesson={lesson} className="lx-ov-art" />
+      </header>
+      <div className="lx-ov-body">
+        {plan.length > 1 && (
+          <section className="lx-ov-plan" aria-labelledby="lx-ov-plan">
+            <h2 id="lx-ov-plan">In this lesson</h2>
+            <ol>
+              {plan.slice(0, ITINERARY_MAX).map((p, k) => (
+                <li key={`${p.label}${k}`}>
+                  <span className="lx-ov-step" aria-hidden="true">
+                    {k + 1}
+                  </span>
+                  {p.label}
+                  {p.optional && <small> · optional</small>}
+                </li>
+              ))}
+            </ol>
+            {plan.length > ITINERARY_MAX && <p className="lx-ov-more">and {plan.length - ITINERARY_MAX} more</p>}
+          </section>
+        )}
+        <div className="lx-ov-side">
+          {tools.length > 0 && (
+            <section className="lx-ov-group" aria-labelledby="lx-ov-tools">
+              <h2 id="lx-ov-tools">Teach it your way</h2>
+              <ul className="cp-ov-modes" role="list">
+                {tools.map((v) => (
+                  <li key={v.mode}>
+                    <a href={href(lesson.id, v.mode)} aria-label={v.label} aria-describedby={MODE_NOTES[v.mode] ? `lx-mode-${v.mode}` : undefined}>
+                      <span className="cp-ov-mode-icon" aria-hidden="true">
+                        {v.icon}
+                      </span>
+                      <span>
+                        <b>{v.label}</b>
+                        {MODE_NOTES[v.mode] && <small id={`lx-mode-${v.mode}`}>{MODE_NOTES[v.mode]}</small>}
+                      </span>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <section className="lx-ov-group" aria-labelledby="lx-ov-teacher">
+            <h2 id="lx-ov-teacher">Teacher resources</h2>
+            <ul className="cp-ov-res cp-ov-teacher" role="list">
+              {teacher.map((v) => (
+                <li key={v.mode}>
+                  <a href={href(lesson.id, v.mode)}>
+                    {v.icon} {v.label}
+                  </a>
+                </li>
+              ))}
+              {lesson.downloads?.map((d) => (
+                <li key={d.href}>
+                  <a href={d.href} target="_blank" rel="noreferrer">
+                    <Download size={16} aria-hidden="true" /> {d.label} <small>(PDF, opens in a new tab)</small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <CopyLink url={location.origin + location.pathname + href(lesson.id)} />
+          </section>
         </div>
       </div>
-      <p className="lx-ov-summary">{lesson.summary}</p>
-      {lesson.meta && <p className="lx-meta">{lesson.meta}</p>}
-      <a className="cp-button lx-start" href={href(lesson.id, "lesson")}>
-        <Play size={18} aria-hidden="true" /> {resumable ? COPY.continueLesson : COPY.startLesson}
-      </a>
-      {tools.length > 0 && (
-        <section className="lx-ov-group" aria-labelledby="lx-ov-tools">
-          <h2 id="lx-ov-tools">Learning tools</h2>
-          <div className="lx-modes lx-modes-big">
-            {tools.map((v) => (
-              <a key={v.mode} href={href(lesson.id, v.mode)}>
-                {v.icon} {v.label}
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-      <section className="lx-ov-group" aria-labelledby="lx-ov-teacher">
-        <h2 id="lx-ov-teacher">Teacher resources</h2>
-        <div className="lx-modes lx-modes-big">
-          {teacher.map((v) => (
-            <a key={v.mode} href={href(lesson.id, v.mode)}>
-              {v.icon} {v.label}
-            </a>
-          ))}
-          {lesson.downloads?.map((d) => (
-            <a key={d.href} href={d.href} target="_blank" rel="noreferrer">
-              <Download size={16} /> {d.label}
-            </a>
-          ))}
-        </div>
-      </section>
       {series.length > 1 && (
-        <nav className="lx-ov-group" aria-label={`${lesson.series!.name} series`}>
+        <nav className="lx-ov-group lx-ov-series" aria-label={`${lesson.series!.name} series`}>
           <h2>{lesson.series!.name} series</h2>
-          {next && (
-            <a className="cp-next" href={href(next.id)}>
-              <small>{COPY.nextInSeries}</small> {next.title} <ArrowRight size={16} aria-hidden="true" />
-            </a>
-          )}
           <ol className="lx-series">
             {series.map((l) => (
               <li key={l.id}>
                 <a href={href(l.id)} aria-current={l.id === lesson.id ? "page" : undefined}>
-                  <small>Part {l.series!.part}</small> {l.title}
+                  <small>
+                    Part {l.series!.part}
+                    {l.id === next?.id ? ` · ${COPY.nextInSeries}` : l.id === lesson.id ? " · this lesson" : ""}
+                  </small>
+                  {l.title}
                 </a>
               </li>
             ))}
@@ -435,97 +543,145 @@ function Overview({ lesson }: { lesson: Lesson }) {
       {related.length > 0 && (
         <section className="lx-ov-group" aria-labelledby="lx-ov-related">
           <h2 id="lx-ov-related">{COPY.keepExploring}</h2>
-          <div className="lx-modes">
+          <ul className="cp-ov-res" role="list">
             {related.map((r) => (
-              <a key={r.id} href={href(r.id)}>
-                {r.label} →
-              </a>
+              <li key={r.id}>
+                <a href={href(r.id)}>
+                  {r.label} <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
-      <p className="lx-meta">
-        Direct link: <code>{location.origin + location.pathname + href(lesson.id)}</code>
-      </p>
-    </section>
+    </article>
   );
 }
 
-/** For teachers: how every lesson is organised, each lesson's teacher resources, and what is saved where.
+/** For teachers: how lessons are organised, what is saved where, and a searchable directory of every lesson's resources.
  *  Built from the same registry and viewsOf(), so a new lesson appears here without extra work. */
 export function TeacherArea() {
+  const [q, setQ] = useState(""),
+    [subject, setSubject] = useState<Subject | "">("");
+  const term = q.trim().toLowerCase();
+  const rows = lessons.filter((l) => (!subject || l.subject === subject) && `${l.title} ${l.subtitle}`.toLowerCase().includes(term));
   return (
-    <section className="english-quiz lx-page cp-teachers" aria-labelledby="cp-teachers-title">
+    <section className="cp-page cp-teachers" aria-labelledby="cp-teachers-title">
       <div className="cp-intro">
         <p className="cp-eyebrow">
           <Mark size={18} /> {BRAND.name}
         </p>
         <h1 id="cp-teachers-title">{COPY.forTeachers}</h1>
-        <p>Every lesson works the same way, so you can find what you need and start teaching quickly.</p>
+        <p>Find any lesson’s answers, handouts and sources below. Every lesson works the same way; how it is organised and what is saved follow the list.</p>
       </div>
+      <section className="cp-panel cp-resources" aria-labelledby="cp-res">
+        <div className="cp-res-head">
+          <h2 id="cp-res">Teacher resources by lesson</h2>
+          <search className="cp-res-filter" aria-label="Filter teacher resources">
+            <label className="cp-search cp-search-sm">
+              <span className="cp-visually-hidden">Find a lesson</span>
+              <Search size={16} aria-hidden="true" />
+              <input type="search" name="teacher-q" autoComplete="off" spellCheck={false} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a lesson…" />
+            </label>
+            <label className="cp-select">
+              <span className="cp-visually-hidden">Subject</span>
+              <select value={subject} onChange={(e) => setSubject(e.target.value as Subject | "")}>
+                <option value="">All subjects</option>
+                {(Object.keys(SUBJECTS) as Subject[]).map((s) => (
+                  <option key={s} value={s}>
+                    {SUBJECTS[s]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </search>
+        </div>
+        <p className="cp-res-count" aria-live="polite">
+          {rows.length} of {lessons.length} lessons
+        </p>
+        {rows.length > 0 ? (
+          <table className="cp-res-table">
+            <thead>
+              <tr>
+                <th scope="col">Lesson</th>
+                <th scope="col">Teacher resources</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((l) => (
+                <tr key={l.id}>
+                  <th scope="row">
+                    <a className="cp-res-title" href={href(l.id)}>
+                      {l.title}
+                    </a>
+                    <Chips lesson={l} />
+                  </th>
+                  <td>
+                    <span className="cp-res-links">
+                      {viewsOf(l)
+                        .filter((v) => v.teacher)
+                        .map((v) => (
+                          <a key={v.mode} href={href(l.id, v.mode)}>
+                            {v.label}
+                          </a>
+                        ))}
+                      {l.downloads?.map((d) => (
+                        <a key={d.href} href={d.href} target="_blank" rel="noreferrer">
+                          {d.label} (PDF)
+                        </a>
+                      ))}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <div className="lx-empty" role="status">
+            <Search size={22} aria-hidden="true" />
+            <div>
+              <p>No lessons match “{q.trim()}”.</p>
+              <button
+                type="button"
+                className="cp-btn cp-btn-quiet cp-btn-sm"
+                onClick={() => {
+                  setQ("");
+                  setSubject("");
+                }}
+              >
+                Show every lesson
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
       <div className="cp-teach-grid">
         <section className="cp-panel" aria-labelledby="cp-how">
           <h2 id="cp-how">How a lesson is organised</h2>
           <ol className="cp-steps">
             <li>
-              <b>Lesson overview.</b> What the lesson is, its level and timing where known, and every tool it has.
+              <b>Overview:</b> what the lesson contains, its level and timing where known.
             </li>
             <li>
-              <b>{COPY.startLesson}.</b> Opens the lesson’s own activity: a game, workshop, studio or session. Lessons taught from slides open their presentation.
+              <b>{COPY.startLesson}:</b> the lesson’s own activity (a game, workshop, studio or session), or its slides.
             </li>
             <li>
-              <b>Learning tools.</b> Presentation (← → to move, N for notes, F for full screen), Conversation (opinions are never scored), Team quiz (you reveal each answer and award the points) and worksheets.
+              <b>Teach it your way:</b> presentation (← → to move, N notes, F full screen), conversation (never scored), team quiz (you reveal and award points) and worksheets.
             </li>
             <li>
-              <b>Teacher resources.</b> {COPY.teacherNotes}, printable packs and handouts, and {COPY.sources}. Student printouts never include the answers.
+              <b>Teacher resources:</b> {COPY.teacherNotes.toLowerCase()}, printable packs, handouts and {COPY.sources.toLowerCase()}. Student printouts never include the answers.
             </li>
           </ol>
         </section>
         <section className="cp-panel" aria-labelledby="cp-saving">
-          <h2 id="cp-saving">Saving and privacy</h2>
+          <h2 id="cp-saving">What is saved, and where</h2>
           <p>
-            <b>{COPY.saved}</b> Team scores, typed answers and game progress are kept in this browser only. There are no accounts and nothing is sent to a server.
+            <b>{COPY.saved}</b> Team scores, typed answers, group lists and game progress are stored in this browser’s local storage. There are no accounts and {BRAND.name} does not upload this work.
           </p>
-          <p>Another browser or device starts fresh, and clearing browser data removes saved work. Each reset asks first and clears only its own lesson or activity.</p>
-          <p>Microphone features stay off until you switch them on.</p>
+          <p>Another browser or device starts fresh, and clearing browser data removes it. Each reset asks first and clears only its own lesson or activity.</p>
+          <p>Some content comes from other services: videos play from YouTube (or TikTok links you add), and fonts load from Google Fonts. Voice memes use the browser’s speech recognition, which in Chrome sends audio to Google; the microphone stays off until you switch it on.</p>
         </section>
       </div>
-      <section className="cp-panel cp-resources" aria-labelledby="cp-res">
-        <h2 id="cp-res">Teacher resources by lesson</h2>
-        <ul>
-          {lessons.map((l) => {
-            const teacher = viewsOf(l).filter((v) => v.teacher);
-            return (
-              <li key={l.id}>
-                <a className="cp-res-title" href={href(l.id)}>
-                  <span aria-hidden="true">{l.icon}</span>
-                  <span>
-                    <Chips lesson={l} />
-                    <b>{l.title}</b>
-                  </span>
-                </a>
-                <span className="cp-res-links">
-                  {teacher.map((v) => (
-                    <a key={v.mode} href={href(l.id, v.mode)}>
-                      {v.label}
-                    </a>
-                  ))}
-                  {l.downloads?.map((d) => (
-                    <a key={d.href} href={d.href} target="_blank" rel="noreferrer">
-                      {d.label} (PDF)
-                    </a>
-                  ))}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-      <p className="lx-meta">
-        <a className="lx-link" href={libraryHref()}>
-          ← {COPY.allLessons}
-        </a>
-      </p>
     </section>
   );
 }
@@ -559,7 +715,10 @@ function Stage(p: {
           <span>{p.lesson.title}</span>
         </a>
         <span className="lx-where">{p.label}</span>
-        <div className="lx-tools">{p.tools}</div>
+        <div className="lx-tools">
+          {p.tools}
+          <ToolsMenu lessonId={p.lesson.id} />
+        </div>
       </div>
       <div className="lx-canvas lx-sv">{p.children}</div>
       {p.nav}
@@ -1497,8 +1656,8 @@ export function PrintShell({ lesson, title, children, tools, head = true, wide }
     <section className={`lx-print${wide ? " lx-print-wide" : ""}`} style={themed(lesson)}>
       <LessonBar lesson={lesson}>
         {tools}
-        <button className="primary" onClick={() => print()}>
-          <Printer size={17} /> Print
+        <button className="cp-btn cp-btn-sm" onClick={() => print()}>
+          <Printer size={17} aria-hidden="true" /> Print
         </button>
       </LessonBar>
       <p className="cp-print-brand" aria-hidden="true">

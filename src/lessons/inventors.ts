@@ -111,7 +111,7 @@ const form: Form = {
 };
 
 const lesson: Lesson = {
-  id: "inventors-and-inventions", subject: "english", icon: "💡", kicker: "AMAZING PEOPLE · LESSON 1", title: "Inventors & Inventions",
+  id: "inventors-and-inventions", subject: "english", icon: "💡", cover: { art: "bulb" }, kicker: "AMAZING PEOPLE · LESSON 1", title: "Inventors & Inventions",
   subtitle: "Little ideas. Amazing inventions.", summary: "A playful first inventor lesson: picture detectives, say-the-meme vocabulary, mimes, a time machine and your own silly invention.",
   meta: "A1 · ages 7–10 (assumed) · 45 min + optional quiz", steps, quiz, form,
   theme: { "--accent": "#28704b", "--accent-dark": "#19492f", "--paper": "#fffdf2" }, celebration: memes.done,

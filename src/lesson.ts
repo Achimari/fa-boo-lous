@@ -92,12 +92,18 @@ export const SUBJECTS = { english: "English", maths: "Maths" } as const;
 export type Subject = keyof typeof SUBJECTS;
 /** An established numbered sequence; the overview links every part in order. */
 export type Series = { name: string; part: number };
+/** Library/overview artwork (src/covers.tsx). Pick a scene that shows the lesson's world, never an answer or a reveal. */
+export type CoverArt = "party" | "stage" | "forecast" | "climate" | "vault" | "basket" | "trail" | "dice" | "gavel" | "bulb" | "mind" | "mug" | "camera" | "mirror" | "screen" | "night" | "jungle" | "house" | Subject;
+export type CoverProp = "bench" | "butterfly" | "tooth" | "ears" | "whistle" | "coaster" | "spider" | "pancakes" | "puddle" | "glasses" | "taxi" | "mic" | "guitar" | "drums";
+/** `accent` defaults to the lesson theme's --accent. */
+export type Cover = { art: CoverArt; prop?: CoverProp; accent?: string };
 
 export type Lesson = {
   id: string;
   subject: Subject;
   series?: Series;
   icon: string;
+  cover?: Cover;
   kicker: string;
   title: string;
   subtitle: string;
@@ -163,6 +169,7 @@ export function fromQuiz(quiz: Quiz): Lesson {
     subject: "english",
     series: quiz.series,
     icon: quiz.icon,
+    cover: quiz.cover,
     kicker: quiz.kicker,
     title: quiz.title,
     subtitle: quiz.subtitle,
@@ -220,6 +227,17 @@ export function libraryHref() {
   } catch {
     return href();
   }
+}
+/** Library order: registry order, except that a series is shelved together, in part order, where its first part appears. */
+export function shelfOrder(list: Lesson[]) {
+  const out: Lesson[] = [],
+    seen = new Set<string>();
+  for (const l of list) {
+    if (seen.has(l.id)) continue;
+    const group = l.series ? list.filter((x) => x.series?.name === l.series!.name).sort((a, b) => a.series!.part - b.series!.part) : [l];
+    for (const x of group) seen.add(x.id), out.push(x);
+  }
+  return out;
 }
 /** Lessons in the same series, in order. */
 export const seriesOf = (l: Lesson) => (l.series ? lessons.filter((x) => x.series?.name === l.series!.name).sort((a, b) => a.series!.part - b.series!.part) : []);

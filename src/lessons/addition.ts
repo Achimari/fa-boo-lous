@@ -141,7 +141,7 @@ const form: Form = {
 };
 const lesson: Lesson = {
   id: "addition-adventure", subject: "maths", series: { name: "Maths", part: 3 },
-  icon: "🍂",
+  icon: "🍂", cover: { art: "trail" },
   kicker: "Maths · Part 3",
   title: "Maths Part 3: Number Explorers",
   subtitle: "Add, build, jump and find the autumn treasure",

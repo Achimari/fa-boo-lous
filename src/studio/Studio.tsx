@@ -132,6 +132,12 @@ export default function Studio({ lesson, item }: { lesson: Lesson; item?: string
   );
   const open = prefs.game ? (found >= 0 ? activity : null) : activity;
   const top = useRef<HTMLElement>(null);
+  const rail = useRef<HTMLElement>(null);
+  // The activity rail scrolls sideways on narrow screens: keep the current activity in view (without moving the page).
+  useEffect(() => {
+    const r = rail.current, a = r?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (r && a && r.scrollWidth > r.clientWidth) r.scrollLeft = a.offsetLeft - (r.clientWidth - a.offsetWidth) / 2;
+  }, [index]);
   useEffect(() => {
     setStored(save(key, saved));
   }, [key, saved]);
@@ -342,7 +348,7 @@ export default function Studio({ lesson, item }: { lesson: Lesson; item?: string
           </GameWorld>
         ) : (
           <>
-            <nav className="st-rail" aria-label="Activities">
+            <nav className="st-rail" aria-label="Activities" ref={rail}>
               {studio.activities.map((a, i) => (
                 <a
                   key={a.id}

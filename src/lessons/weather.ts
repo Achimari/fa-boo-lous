@@ -151,7 +151,7 @@ const form: Form = {
 };
 
 const weather: Lesson = {
-  id: "final-weather-report", subject: "english", icon: "🌦️", kicker: "English · Final project", title: "Final Project: Weather Report",
+  id: "final-weather-report", subject: "english", icon: "🌦️", cover: { art: "forecast" }, kicker: "English · Final project", title: "Final Project: Weather Report",
   subtitle: "Live in 60: Weather Desk",
   summary: "Catch a bluffing reporter, build your own forecast map, pack for a changing forecast, combine three secret newsroom cards, survive breaking weather and go live for 1–2 minutes.",
   meta: "B1–B2 · 55–60 min · pairs / threes", steps, quiz, form, studio: weatherDesk,

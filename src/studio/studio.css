@@ -32,7 +32,9 @@
 .st-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-left: auto; }
 .st-switch button { border: 0; border-radius: 0; background: transparent; }
 .st-switch button[aria-pressed="true"], .st-teacher[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-.st-rail { display: flex; gap: 6px; padding: 8px max(16px, calc((100vw - 1320px) / 2)); overflow-x: auto; scrollbar-width: thin; }
+.st-rail { position: relative; display: flex; gap: 6px; padding: 8px max(16px, calc((100vw - 1320px) / 2)); overflow-x: auto; scrollbar-width: thin; scroll-padding-inline: 16px; }
+/* More activities off to the side: the edges fade so the rail reads as scrollable. */
+@media (max-width: 900px) { .st-rail { mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 40px), transparent); } }
 .st-rail a { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border-radius: 10px; color: inherit; text-decoration: none; background: var(--panel); border: 1px solid var(--line); font-size: 13px; }
 .st-rail a b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: color-mix(in srgb, var(--ink) 8%, transparent); font-size: 12px; }
 .st-rail a small { color: var(--soft); font-size: 11px; }
