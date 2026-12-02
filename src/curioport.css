@@ -1,0 +1,869 @@
+/* Curioport: the shared shell (header, library, lesson overviews, lesson bar, teacher area, print header).
+   Lesson engines keep their own looks inside it. Tokens: see docs/brand.md. Loaded after the engine styles. */
+.app-learning {
+  --cp-paper: #f7f5ee;
+  --cp-surface: #ffffff;
+  --cp-ink: #172c29;
+  --cp-muted: #59685f;
+  --cp-action: #12634a;
+  --cp-action-hover: #0d4d39;
+  --cp-gold: #f2bf5e;
+  --cp-sage: #e7eee5;
+  --cp-line: #d9ded4;
+  --cp-focus: #2954cd;
+  --cp-en-ink: #1d52a6;
+  --cp-en-bg: #eaf1fe;
+  --cp-ma-ink: #73521c;
+  --cp-ma-bg: #fff0d6;
+  /* Older shared rules read these names. */
+  --lime: var(--cp-focus);
+  --muted: var(--cp-muted);
+  --border: var(--cp-line);
+  --panel: var(--cp-surface);
+  min-height: 100dvh;
+  background: var(--cp-paper);
+  color: var(--cp-ink);
+  font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html:has(.app-learning) {
+  background: #f7f5ee;
+}
+.app-learning a:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.cp-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ───────── Header and footer ───────── */
+.app-learning > .cp-header {
+  max-width: none;
+  height: 72px;
+  padding: 0 max(24px, calc((100vw - 1240px) / 2 + 32px));
+  background: var(--cp-surface);
+  border-bottom: 1px solid var(--cp-line);
+}
+.cp-header .brand {
+  color: var(--cp-ink);
+  text-decoration: none;
+  border-radius: 10px;
+}
+.cp-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: -0.6px;
+}
+.cp-mark {
+  color: var(--cp-action);
+  flex-shrink: 0;
+}
+.cp-header nav {
+  height: auto;
+  align-self: center;
+  gap: 4px;
+}
+.cp-header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  color: var(--cp-muted);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.cp-header nav a:hover {
+  color: var(--cp-ink);
+  background: var(--cp-sage);
+}
+.cp-header nav a[aria-current="page"] {
+  color: var(--cp-ink);
+  background: var(--cp-sage);
+  box-shadow: inset 0 -3px 0 var(--cp-action);
+}
+.app-learning > main {
+  max-width: 1240px;
+  padding: 0 32px;
+  margin: auto;
+}
+.app-learning > .cp-footer {
+  max-width: 1176px;
+  margin-top: 56px;
+  padding: 24px 0 32px;
+  border-color: var(--cp-line);
+  color: var(--cp-muted);
+  font-size: 13px;
+}
+.cp-footer .footer-brand {
+  color: var(--cp-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ───────── Shared page type ───────── */
+.app-learning .english-quiz {
+  max-width: 1180px;
+  color: var(--cp-ink);
+}
+.app-learning .english-quiz h1 {
+  color: var(--cp-ink);
+}
+.app-learning .english-quiz h1 span {
+  color: var(--cp-muted);
+}
+.app-learning .lx-page {
+  margin-top: 40px;
+}
+.app-learning .eyebrow,
+.app-learning .back-link {
+  color: var(--cp-action);
+}
+.app-learning .back-link {
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.app-learning .lx-meta {
+  color: var(--cp-muted);
+  font-size: 14px !important;
+  line-height: 1.6;
+}
+.app-learning .lx-link,
+.app-learning .lx-quiet {
+  color: var(--cp-action);
+}
+.cp-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--cp-action);
+  border-radius: 12px;
+  background: var(--cp-action);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.cp-button:hover {
+  background: var(--cp-action-hover);
+}
+.cp-button-quiet {
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  border-color: var(--cp-line);
+}
+.cp-button-quiet:hover {
+  background: var(--cp-sage);
+}
+
+/* ───────── Library ───────── */
+.cp-intro h1 {
+  font-family: "Outfit", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(34px, 4.4vw, 60px);
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+}
+.lx-library .cp-intro h1::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 6px;
+  margin-bottom: 16px;
+  border-radius: 6px;
+  background: var(--cp-gold);
+}
+.cp-intro p {
+  max-width: 640px;
+  margin-top: 12px;
+  color: var(--cp-muted);
+  font-size: 18px;
+  line-height: 1.55;
+}
+.cp-label {
+  margin-top: 32px;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--cp-ink);
+}
+.lx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 12px 0 24px;
+}
+.lx-subjects {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--cp-sage);
+  border-radius: 12px;
+}
+.lx-subjects button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 9px;
+  color: var(--cp-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.lx-subjects button small {
+  font-size: 13px;
+  font-weight: 500;
+}
+.lx-subjects button[aria-pressed="true"] {
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  box-shadow: 0 1px 3px rgb(23 44 41 / 0.14);
+}
+.cp-search {
+  flex: 1 1 280px;
+  max-width: 520px;
+}
+.cp-search input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--cp-line);
+  border-radius: 12px;
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  font-size: 16px;
+}
+.cp-search input::placeholder {
+  color: var(--cp-muted);
+}
+.cp-search input:focus-visible {
+  outline: 3px solid var(--cp-focus);
+  outline-offset: 2px;
+}
+.app-learning .lx-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.app-learning .lx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 20px;
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-line);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgb(23 44 41 / 0.05);
+}
+.app-learning .lx-card .lx-meta {
+  margin: 0;
+}
+.app-learning .lx-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  color: var(--cp-ink);
+  text-decoration: none;
+}
+.app-learning .lx-card-head b {
+  display: block;
+  margin: 2px 0 4px;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.2px;
+}
+.app-learning .lx-card-head > span:last-of-type > span:last-child {
+  color: var(--cp-muted);
+  font-size: 15px;
+}
+.app-learning .eq-pick-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--cp-sage);
+  font-size: 26px;
+}
+.cp-open {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--cp-line);
+  color: var(--cp-action);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .app-learning .lx-card {
+    transition: border-color 160ms, transform 160ms;
+  }
+  .app-learning .lx-card:hover {
+    border-color: var(--cp-action);
+    transform: translateY(-2px);
+  }
+}
+.lx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.app-learning .lx-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--cp-sage);
+  color: var(--cp-ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1.5;
+}
+.app-learning .lx-chip-english {
+  background: var(--cp-en-bg);
+  color: var(--cp-en-ink);
+}
+.app-learning .lx-chip-maths {
+  background: var(--cp-ma-bg);
+  color: var(--cp-ma-ink);
+}
+.lx-empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 24px;
+  border: 1px dashed var(--cp-line);
+  border-radius: 14px;
+  background: var(--cp-surface);
+}
+.lx-empty p {
+  font-size: 17px;
+}
+
+/* ───────── Lesson overview ───────── */
+.lx-ov-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+.app-learning .lx-ov-head .eq-pick-icon {
+  width: 64px;
+  height: 64px;
+  font-size: 34px;
+}
+.app-learning .lx-ov h1 {
+  margin: 0;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(30px, 3.8vw, 50px);
+  line-height: 1.08;
+  letter-spacing: -1px;
+}
+.app-learning .lx-ov h1 span {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.55em;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}
+.app-learning .lx-ov-summary {
+  max-width: 720px;
+  margin-top: 16px !important;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--cp-ink) !important;
+}
+.lx-start {
+  margin-top: 24px;
+}
+.lx-ov-group {
+  display: block;
+  margin-top: 32px;
+}
+.lx-ov-group h2 {
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--cp-ink);
+}
+.lx-ov-group .lx-modes {
+  margin-top: 12px;
+}
+.app-learning .lx-modes a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--cp-line);
+  border-radius: 10px;
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.app-learning .lx-modes a svg {
+  color: var(--cp-action);
+}
+.app-learning .lx-modes a:hover {
+  border-color: var(--cp-action);
+  background: var(--cp-surface);
+}
+.cp-next {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--cp-sage);
+  color: var(--cp-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.cp-next small {
+  display: block;
+  color: var(--cp-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.cp-next svg {
+  display: inline-block;
+  vertical-align: -3px;
+  color: var(--cp-action);
+}
+.lx-series {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lx-series a {
+  display: block;
+  padding: 10px 14px;
+  border: 1px solid var(--cp-line);
+  border-radius: 12px;
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.lx-series a small {
+  display: block;
+  color: var(--cp-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.lx-series a[aria-current="page"] {
+  border-color: var(--cp-action);
+  box-shadow: inset 0 0 0 1px var(--cp-action);
+}
+
+/* ───────── Lesson bar: the same strip around every learning view ───────── */
+.lx-bar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 16px 0;
+  padding: 6px 8px;
+  background: #fff;
+  border: 1px solid #d9ded4;
+  border-radius: 12px;
+  color: #172c29;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 14px;
+}
+.lx-bar a {
+  text-decoration: none;
+}
+.lx-bar-back,
+.lx-bar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: #12634a;
+  font-size: 14px;
+  font-weight: 700;
+}
+.lx-bar-back:hover,
+.lx-bar-link:hover {
+  background: #e7eee5;
+}
+.lx-bar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 10px;
+  border-left: 1px solid #d9ded4;
+  color: #172c29;
+}
+.lx-bar-title b {
+  overflow: hidden;
+  max-width: 42ch;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.lx-bar-mode {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e7eee5;
+  color: #172c29;
+  font-size: 12px;
+  font-weight: 700;
+}
+.lx-bar-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.lx-bar-tools > button,
+.lx-bar-tools .primary {
+  min-height: 40px;
+}
+.lx-bar .lx-more > .lx-tool {
+  height: 40px;
+  border: 1px solid #d9ded4;
+  color: #172c29;
+}
+.lx-bar .lx-menu small {
+  padding: 8px 10px 2px;
+  color: #59685f;
+  font-size: 12px;
+  font-weight: 700;
+}
+.st-missing {
+  margin: 0 0 12px;
+}
+.lx-legacy {
+  margin-top: 8px;
+}
+
+/* Interactive worksheet (the original English quizzes) on the shared paper. */
+.app-learning .eq-card {
+  background: var(--cp-surface);
+  border-color: var(--cp-line);
+  box-shadow: none;
+  border-radius: 14px;
+}
+.app-learning .eq-card h2 {
+  color: var(--cp-ink);
+}
+.app-learning .eq-tile.picked {
+  background: var(--cp-sage);
+  border-color: var(--cp-action);
+}
+.app-learning .eq-option,
+.app-learning .eq-match,
+.app-learning .eq-discuss,
+.app-learning .eq-question {
+  color: var(--cp-ink);
+}
+.app-learning .eq-why {
+  color: var(--cp-action);
+}
+.app-learning .eq-meanings {
+  color: var(--cp-muted);
+}
+.app-learning .eq-match select {
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  border-color: var(--cp-line);
+}
+.app-learning .english-quiz .secondary {
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  border: 1px solid var(--cp-line);
+}
+.app-learning .english-quiz .secondary:hover {
+  background: var(--cp-sage);
+}
+.app-learning .english-quiz .primary {
+  background: var(--cp-action);
+  color: #fff;
+  box-shadow: none;
+}
+.app-learning .english-quiz .primary:hover {
+  background: var(--cp-action-hover);
+}
+
+/* ───────── For teachers ───────── */
+.cp-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--cp-action);
+  font-size: 15px;
+  font-weight: 700;
+}
+.cp-teach-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px;
+  margin-top: 32px;
+}
+.cp-panel {
+  padding: 24px;
+  border: 1px solid var(--cp-line);
+  border-radius: 14px;
+  background: var(--cp-surface);
+}
+.cp-panel h2 {
+  margin-bottom: 12px;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+.cp-panel p,
+.cp-steps li {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.cp-panel p + p {
+  margin-top: 10px;
+}
+.cp-steps {
+  margin: 0;
+  padding-left: 22px;
+}
+.cp-steps li + li {
+  margin-top: 8px;
+}
+.cp-resources {
+  margin-top: 16px;
+}
+.cp-resources ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cp-resources li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--cp-line);
+}
+.cp-res-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--cp-ink);
+  text-decoration: none;
+  font-size: 16px;
+}
+.cp-res-title > span:first-child {
+  font-size: 24px;
+}
+.cp-res-title:hover b {
+  text-decoration: underline;
+}
+.cp-res-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cp-res-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--cp-sage);
+  color: var(--cp-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.cp-res-links a:hover {
+  box-shadow: inset 0 0 0 1px var(--cp-action);
+}
+
+/* Quiet brand line on printables. */
+.cp-print-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px !important;
+  color: #59685f !important;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ───────── The original maths adventure keeps its own night-time party look ───────── */
+.fb-adventure {
+  --lime: #bbdf82;
+  --muted: #a8a0b5;
+  --panel: #211b2c;
+  --border: #3a3048;
+  --orange: #efa76d;
+  margin-top: 24px;
+  padding: 2px clamp(16px, 3vw, 40px) 36px;
+  border-radius: 20px;
+  background: #171321;
+  color: #eeeaf5;
+}
+.app-learning .fb-adventure .eyebrow {
+  color: var(--lime);
+}
+.app-learning .fb-adventure .back-link {
+  color: #b8a4cc;
+}
+.fb-adventure .coin-pill {
+  padding: 5px 12px;
+}
+.fb-adventure .lx-bar .icon-button {
+  min-width: 40px;
+  min-height: 40px;
+  color: #172c29;
+}
+.fb-adventure .lx-bar .icon-button:hover {
+  background: #e7eee5;
+}
+.fb-adventure .lx-bar .help-button {
+  min-width: 32px;
+  min-height: 32px;
+  border-color: #d9ded4;
+}
+.fb-adventure .lx-bar :is(a, button):focus-visible {
+  outline-color: #2954cd;
+}
+
+@media (max-width: 900px) {
+  .cp-teach-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .app-learning > .cp-header {
+    height: 60px;
+    padding: 0 12px 0 16px;
+    gap: 8px;
+  }
+  .cp-wordmark {
+    font-size: 22px;
+    gap: 8px;
+  }
+  .cp-header nav a {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  .app-learning > main {
+    padding: 0 16px;
+  }
+  .app-learning .lx-page {
+    margin-top: 24px;
+  }
+  .cp-intro p {
+    font-size: 16px;
+  }
+  .lx-subjects {
+    width: 100%;
+  }
+  .lx-subjects button {
+    flex: 1;
+    justify-content: center;
+    padding: 0 8px;
+  }
+  .app-learning .lx-cards {
+    grid-template-columns: 1fr;
+  }
+  .app-learning .lx-ov-head .eq-pick-icon {
+    width: 52px;
+    height: 52px;
+    font-size: 28px;
+  }
+  .lx-bar-title {
+    order: -1;
+    flex: 1 1 100%;
+    padding: 4px 6px 0;
+    border-left: 0;
+  }
+  .lx-bar-title b {
+    max-width: none;
+    white-space: normal;
+  }
+  .lx-bar-mode {
+    display: none;
+  }
+  .app-learning > .cp-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 20px 16px 28px;
+    margin-top: 32px;
+  }
+  .fb-adventure {
+    margin: 16px -12px 0;
+    padding: 2px 14px 28px;
+    border-radius: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .cp-wordmark span {
+    font-size: 20px;
+  }
+  .cp-header nav a {
+    padding: 0 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-learning .lx-card {
+    transition: none;
+    transform: none !important;
+  }
+}
+@media print {
+  html:has(.app-learning),
+  .app-learning {
+    background: #fff;
+  }
+  .fb-adventure {
+    background: none;
+    color: #111;
+    padding: 0;
+  }
+}

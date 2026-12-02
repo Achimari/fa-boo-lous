@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import type { DialogueTask, GapExercise as Exercise } from "./lesson";
 import { load, save } from "./lesson";
 import { acceptsWord, checkConversation, youtubeId } from "./practice";
+import { COPY } from "./brand";
 
 export function GapExercise({ exercise, print = false }: { exercise: Exercise; print?: boolean }) {
   const [values, setValues] = useState<string[]>(exercise.items.map(() => ""));
@@ -43,15 +44,15 @@ export function DialoguePractice({ task, print = false }: { task: DialogueTask; 
 }
 
 /** Configurable video uses the same safe YouTube embed as other lessons. */
-export function ConfigurableVideo({ configKey, title, prompt, print = false }: { configKey: string; title: string; prompt: string; print?: boolean }) {
+export function ConfigurableVideo({ configKey, title, prompt, print = false, scene = "Finding Their Sound" }: { configKey: string; title: string; prompt: string; print?: boolean; scene?: string }) {
   const [video, setVideo] = useState(() => {
     const stored = load(configKey, { id: "" }).id;
     return typeof stored === "string" ? youtubeId(stored) || "" : "";
   });
   const [input, setInput] = useState(video), [error, setError] = useState(""), [stored, setStored] = useState(true);
-  if (print) return <><p>{prompt}</p><p>Teacher supplies the correct “Finding Their Sound” clip. Listening answers are worksheet-derived and await clip verification.</p></>;
+  if (print) return <><p>{prompt}</p><p>Teacher supplies the correct “{scene}” clip. Listening answers are worksheet-derived and await clip verification.</p></>;
   return <div className="lx-config-video"><p>{prompt}</p>
-    <p className="lx-warn">{video ? "Teacher-selected clip. Check it against the worksheet before teaching; adding a link does not verify the answers." : "Correct scene video missing. Add the Finding Their Sound clip below; the previous lesson’s clip has not been reused."}</p>
+    <p className="lx-warn">{video ? "Teacher-selected clip. Check it against the worksheet before teaching; adding a link does not verify the answers." : `Correct scene video missing. Add the ${scene} clip below; the previous lesson’s clip has not been reused.`}</p>
     {video && <><iframe className="lx-video" src={`https://www.youtube-nocookie.com/embed/${video}?rel=0`} title={title} allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen />
       <a className="lx-link" href={`https://www.youtube.com/watch?v=${video}`} target="_blank" rel="noreferrer">Video not playing? Open on YouTube ↗</a></>}
     <form className="lx-video-form" onSubmit={(e) => {
@@ -61,6 +62,6 @@ export function ConfigurableVideo({ configKey, title, prompt, print = false }: {
     }}><label>Teacher: correct scene video<input value={input} onChange={(e) => setInput(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" /></label>
       <button type="submit" className="lx-reveal">Save clip</button>
       {video && <button type="button" onClick={() => { setVideo(""); setInput(""); setError(""); setStored(save(configKey, { id: "" })); }}>Remove clip</button>}
-    </form>{error && <p role="alert">{error}</p>}{!stored && <p role="status">Storage unavailable: the clip works for this visit but will not survive a refresh.</p>}
+    </form>{error && <p role="alert">{error}</p>}{!stored && <p role="status">{COPY.saveFailed}</p>}
   </div>;
 }

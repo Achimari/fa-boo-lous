@@ -1,78 +1,218 @@
-import type { Form, Lesson, Question, Step } from '../lesson';
-import { memes } from './beauty';
-
-export const openingSpeech = [
-  "Imagine a world with no mirrors, no cameras and no likes. Would beauty disappear, or would we simply notice different things? Perhaps we would listen more carefully to a person's voice. Perhaps kindness, humour or courage would become the first things we noticed.",
-  "Last lesson, we saw that people can express identity through their appearance in very different ways. Today, we will meet five more communities. But our question is bigger than any one tradition: how do we decide what deserves to be called beautiful?",
-  "Think about a favourite song, an old building or a face you love. Must something be perfect to be beautiful? Can something become beautiful because of the memories attached to it? And when we change our appearance, are we expressing ourselves, responding to other people, or doing a little of both?",
-  "There is no single answer to defend today. There are ideas to test. Listen, give examples, disagree thoughtfully and allow yourself to change your mind. Our aim is to understand people more deeply, including ourselves."
-];
+import type { Form, Lesson, Step } from "../lesson";
+import { memes } from "./beauty";
+import { createBeautyStory } from "./beauty-story";
 export const viewing = [
-  { name:'Kayan', start:285, end:319, feature:'Brass neck ornaments', question:'Can jewellery express both personal style and belonging?', note:'Observe the brass ornaments. Do not teach the later origin story or numerical weight claim as established fact. Pitt Rivers Museum documents Kayan neck ornaments; avoid anatomical or health speculation.' },
-  { name:'Mundari', start:364, end:382, feature:'Facial scar patterns described by the narrator', question:'Why might a mark mean belonging to one person and feel unfamiliar to another?', note:'This is a video description, not a claim about all Mundari people. The short excerpt avoids the later insect/sun-protection claims. Do not infer pain or medical effects from appearance.' },
-  { name:'Mursi', start:406, end:416, feature:'Lip plates', question:'Can a choice be personal and influenced by social expectations at the same time?', note:'Short excerpt stops before the cutting description and the unsupported slave-trade origin story. Mursi Online challenges that origin story and a simple link between plate size and bridewealth; individual decisions vary. Use the source-check slide.' },
-  { name:'Mwila', start:451, end:483, feature:'Elaborate hairstyles and hair decoration', question:'What can a hairstyle communicate, and what should we avoid assuming?', note:'The narrator describes hairstyle preparation. Do not assess exact ingredients, section counts or fixed meanings: these have not been independently established for this lesson.' },
-  { name:'Yanomami', start:524, end:557, feature:'Facial ornaments', question:'How can we describe an unfamiliar appearance without turning a person into a stereotype?', note:'End at 9:17 before the disparaging generalisation at 9:17–9:23. Do not play the full remainder. The video is a selective outsider account, not a complete description of Yanomami lives.' },
+  {
+    name: "Kayan",
+    start: 285,
+    end: 319,
+    feature: "Brass neck ornaments",
+    question: "Can jewellery express both personal style and belonging?",
+    note: "Observe the brass ornaments. Do not teach the later origin story or numerical weight claim as established fact. Pitt Rivers Museum documents Kayan neck ornaments; avoid anatomical or health speculation.",
+  },
+  {
+    name: "Mundari",
+    start: 364,
+    end: 382,
+    feature: "Facial scar patterns described by the narrator",
+    question:
+      "Why might a mark mean belonging to one person and feel unfamiliar to another?",
+    note: "This is a video description, not a claim about all Mundari people. The short excerpt avoids the later insect/sun-protection claims. Do not infer pain or medical effects from appearance.",
+  },
+  {
+    name: "Mursi",
+    start: 406,
+    end: 416,
+    feature: "Lip plates",
+    question:
+      "Can a choice be personal and influenced by social expectations at the same time?",
+    note: "Short excerpt stops before the cutting description and the unsupported slave-trade origin story. Mursi Online challenges that origin story and a simple link between plate size and bridewealth; individual decisions vary. Use the source-check slide.",
+  },
+  {
+    name: "Mwila",
+    start: 451,
+    end: 483,
+    feature: "Elaborate hairstyles and hair decoration",
+    question:
+      "What can a hairstyle communicate, and what should we avoid assuming?",
+    note: "The narrator describes hairstyle preparation. Do not assess exact ingredients, section counts or fixed meanings: these have not been independently established for this lesson.",
+  },
+  {
+    name: "Yanomami",
+    start: 524,
+    end: 557,
+    feature: "Facial ornaments",
+    question:
+      "How can we describe an unfamiliar appearance without turning a person into a stereotype?",
+    note: "End at 9:17 before the disparaging generalisation at 9:17–9:23. Do not play the full remainder. The video is a selective outsider account, not a complete description of Yanomami lives.",
+  },
 ];
-const cases = [
-  { id:'filter', title:'The perfect photo', scenario:'An imaginary app can make every face look identical to the current beauty trend. Everyone can use it for free.', prompt:'Would this make people more confident, or create a new kind of pressure?', follow:'Would your answer change if edited photos were clearly labelled?' },
-  { id:'uniform', title:'The school rule', scenario:'A fictional school bans bright hair colours because it wants students to look professional.', prompt:'Who should decide what a professional appearance looks like?', follow:'How would you balance expression, practicality and fair rules?' },
-  { id:'trend', title:'The trend nobody likes', scenario:'A group of friends all buy the same shoes. Privately, each person says they prefer a different pair.', prompt:'Is following a trend always a free choice?', follow:'What could make it easier to choose differently?' },
-  { id:'memory', title:'The imperfect object', scenario:'A chipped cup from a grandparent sits beside a new, perfectly designed cup.', prompt:'Which could be more beautiful, and what would your answer depend on?', follow:'Can memory change what we see?' },
-  { id:'invisible', title:'The invisible audience', scenario:'For one week, nobody can take or share photographs, but people still meet face to face.', prompt:'Would people change how they dress or spend their time?', follow:'Would beauty matter if nobody could ever see it?' },
-  { id:'compliment', title:'A different compliment', scenario:'A fictional campaign asks people to compliment creativity, courage or kindness before commenting on appearance.', prompt:'Could this change what people value? What might it overlook?', follow:'Can appearance still be a joyful form of expression?' },
+const studio = createBeautyStory(viewing);
+const stories = studio.activities
+  .flatMap((a) => a.blocks)
+  .filter((b) => b.kind === "story-quiz");
+const quiz = stories.map((b) => b.question);
+const steps: Step[] = [
+  {
+    id: "intro",
+    kind: "big",
+    phase: "Start the story",
+    title: "The Photo Day Mystery",
+    text: "One strange app. Two friends. Nine short chapters.",
+    sub: "Read the messages. Answer the quizzes. Help Maya and Noah reach Photo Day.",
+    notes:
+      "A2–B1, approximately 30–40 min. Nine chapters at about three minutes each, plus a brief introduction and partner talk. Gallery clips are optional. All story people, events and the app MirrorMix are fictional.",
+  },
 ];
-const opts=(...text:string[])=>text.map(text=>({text}));
-const quiz:Question[]=[
-  {id:'q1',type:'choice',q:'If beauty is subjective, what does that mean?',options:opts('Everyone must agree','People may judge it differently','Evidence never matters'),answer:1,why:'Personal judgements can differ; factual claims still need evidence.'},
-  {id:'q2',type:'choice',q:'Which sentence is an observation?',options:opts('This person is wearing a necklace','Everyone in this community thinks alike','The necklace proves the person is wealthy'),answer:0,why:'An observation describes what is visible without adding an unsupported explanation.'},
-  {id:'q3',type:'choice',q:'Which response develops a respectful disagreement?',options:opts('That is ridiculous','Everyone knows you are wrong','I see your point, but another example is…'),answer:2,why:'Acknowledge the idea and add a reason or example.'},
-  {id:'q4',type:'match',q:'Match the discussion vocabulary.',meanings:['Pressure to behave like other people','An oversimplified idea about a group','Expressing your personality or ideas','Feeling accepted as part of a group'],items:[{expr:'belonging',answer:3},{expr:'conformity',answer:0},{expr:'self-expression',answer:2},{expr:'stereotype',answer:1}],why:'All four correct pairs earn one team point.'},
-  {id:'q5',type:'choice',q:'A video offers one explanation for a tradition. What is the best next step?',options:opts('Treat it as true for everyone','Compare it with a knowledgeable source and acknowledge uncertainty','Guess the medical effects'),answer:1,why:'Distinguish what a source says from what is established, and avoid generalising.'},
-  {id:'q6',type:'open',q:'Make an argument about beauty using a claim, an example and a possible counterargument.',model:'Beauty can come from memory: an old cup may remind someone of a loved person. However, another person might value its design more.',accept:['Any position with a clear claim, a relevant example and a fair alternative view.','Assess the reasoning and English, not whether you agree with the opinion.']},
-];
-const talk=(id:string,title:string,prompt:string,followUps:string[]=[],phase='Beyond appearances'):Extract<Step,{kind:'discuss'}>=>({id,kind:'discuss',phase,title,prompts:[prompt],starters:['One way to see it is…','For example…','On the other hand…','My view would change if…'],followUps});
-const steps:Step[]=[
-  {id:'intro',kind:'big',phase:'Welcome back',title:'Beauty, Part 2: Beyond Appearances',text:'Who decides what is beautiful?',sub:'Culture · identity · everyday choices · ideas worth discussing',notes:'B1–B2, 60–65 min. Recap/opening 6; vocabulary 5; five short video excerpts with brief checks 12; source check and bridge 5; selected dilemmas and debate 15; pair speeches 12; reflection 5. Quiz optional (+6). Use two lessons if discussing every prompt. No PowerPoint was supplied with this attachment: use a paused video frame for observation. Do not claim a separate photo deck has been included.'},
-  talk('recap','Bring one idea forward','What does “beauty is in the eye of the beholder” mean? Has one example from Part 1 stayed with you?', ['Describe the example without ranking people or cultures.'],'Welcome back'),
-  {id:'opening-1',kind:'big',phase:'Opening speech',title:'A world without mirrors',text:openingSpeech[0],sub:'Would beauty disappear, or would we notice different things?',notes:openingSpeech.join('\n\n'),meme:{...memes.filter,caption:'Me checking the filter. The filter checking my self-esteem.'}},
-  {id:'opening-2',kind:'big',phase:'Opening speech',title:'Can something imperfect be beautiful?',text:'Think of a favourite song, an old building or a face you love. What makes it beautiful to you?',sub:'There are ideas to test, not one correct opinion to repeat.',notes:'Continue the teacher opening with paragraphs 2–4. Full original speech is in the teacher PDF and notes of the previous slide.'},
-  {id:'vocab',kind:'vocab',phase:'Language tools',title:'Words for a deeper conversation',words:[{word:'subjective',meaning:'based on personal judgement'},{word:'identity',meaning:'a sense of who someone is'},{word:'self-expression',meaning:'showing your personality or ideas'},{word:'belonging',meaning:'feeling accepted as part of a group'},{word:'conformity',meaning:'behaving like others because it is expected'},{word:'stereotype',meaning:'an oversimplified idea about a whole group'},{word:'authenticity',meaning:'being true to your values or identity'},{word:'counterargument',meaning:'a reason that challenges a claim'}]},
-  {id:'look',kind:'big',phase:'Five more perspectives',title:'Notice. Wonder. Check.',list:['Describe what you can actually see.','Suggest an explanation using might or could.','Ask what you would need to know before drawing a conclusion.'],sub:'Pause each excerpt at its opening frame for a 10-second prediction.',notes:'A paused video frame replaces the missing PowerPoint. Let the teacher cue each frame without relying on autoplay. Separate appearance from assumptions about health, wealth, character or choice.'},
-  {id:'watch-notes',kind:'table',phase:'Five more perspectives',title:'Keep an evidence notebook',columns:['Community','What is shown?','Question / possible meaning'],rows:viewing.map(v=>v.name),instructions:['Write an observation, not a judgement.','Use “the video shows/says…” for source claims.','One person cannot represent an entire community.']},
-  ...viewing.flatMap((v,i):Step[]=>[
-    {id:`video-${i+1}`,kind:'video',phase:'Five more perspectives',title:`${v.name}: watch and notice`,youtube:'EBKT8MegMus',start:v.start,end:v.end,prompt:'What do you notice? What would you need to ask the person?',notes:v.note},
-    {...talk(`pause-${i+1}`,`${v.name}: appearance and meaning`,v.question,['What is an observation here, and what is a prediction?'],'Five more perspectives'),notes:`Viewing note: ${v.feature}. ${v.note}`},
-  ]),
-  {id:'source-check',kind:'big',phase:'Think critically',title:'A video is a source, not the whole story',facts:[{label:'Compare accounts',text:'Mursi Online challenges the story that lip plates began to deter slave traders.'},{label:'Keep the person visible',text:'People within a community can make different choices. Avoid “they all…” explanations.'},{label:'Ask a better question',text:'Whose perspective is missing, and what evidence would help us understand?'}],notes:'Mursi Online is an anthropological resource drawing on field research. Its lip-plate page also rejects a simple plate-size/bridewealth link. Do not repeat unsupported origin stories as fact. No medical claims are assessed.'},
-  talk('bridge','Bring the question closer to home','What similarities and differences can you find between cultural adornment, fashion, makeup, jewellery or tattoos?', ['Compare purposes and pressures without claiming all practices are equivalent.','When is a change self-expression, and when might it be conformity?']),
-  {id:'rules',kind:'big',phase:'Discussion studio',title:'Disagree with an idea. Stay curious about the person.',list:['Give a reason and a concrete example.','Respond to the argument before adding your own.','You may discuss fictional people instead of sharing personal experiences.'],sub:'No comments on classmates’ bodies. Changing your mind is welcome.',notes:'Choose 2–3 of the following six dilemmas. Pair think-time: 30 seconds. Discussion: 90 seconds. A third student can ask for evidence or summarise both sides.'},
-  ...cases.map(c=>({...talk(c.id,c.title,c.prompt,[c.follow],'Discussion studio'),notes:`Fictional scenario: ${c.scenario}`,starters:[c.scenario,'I would argue that…','A different perspective is…','It depends on…']})),
-  {id:'debate',kind:'poll',phase:'Big questions',title:'Can a world without beauty standards exist?',options:['Yes — people could value different things','No — people will always form preferences','It depends on what we mean by “standard”'],notes:'Ungraded starting positions. Ask for definitions: is a private preference the same as a social expectation? After hearing a counterargument, students may move to another position.'},
-  talk('debate-talk','Test the idea','What is the difference between having a preference and expecting everyone to follow it?', ['Would diversity create freedom, or just more standards?','Can beauty include kindness, usefulness or memory?'],'Big questions'),
-  {id:'speech-plan',kind:'big',phase:'Your abstract speech',title:'Make an idea worth listening to',text:'Prepare a 60–90 second speech in pairs.',list:['Choose a question about beauty, identity, memory or freedom.','Make one claim and support it with two examples.','Consider a counterargument, then end with a question.'],sub:'Use one cultural example and one everyday or imagined example. Everyone speaks.',link:{label:'Open the discussion and speech planner',href:'#/lessons/beauty-beyond-appearances/activity'},notes:'Allow 4 min preparation and 6 min paired delivery/feedback, then 2 min for volunteers. All-pair speeches happen simultaneously; do not imply a full class of 15 pairs fits into 12 minutes. Assess clarity, examples and engagement, not the opinion.'},
-  {id:'speech-model',kind:'big',phase:'Your abstract speech',title:'A possible starting point',text:'“I think beauty can belong to a memory. A familiar object may feel beautiful because of the person who gave it to us. Someone else may see only an ordinary object. This makes me wonder: is beauty inside the object, or in our relationship with it?”',sub:'This is an opening to extend, not a full 60–90 second speech.',meme:{...memes.vocab,caption:'Me preparing a short speech. My brain: define beauty first.'}},
-  talk('feedback','Listen for the thinking','What was the speaker’s claim? Which example helped you understand it?', ['Name one fair counterargument.','Ask one question that could develop the idea.'],'Your abstract speech'),
-  {id:'quiz',kind:'big',phase:'Optional review',title:'Check the language, not the opinion',text:'Six rounds about discussion vocabulary, evidence and argument structure.',link:{label:'Open the review quiz',href:'#/lessons/beauty-beyond-appearances/quiz/q1'},notes:'Optional +6 min or next-lesson recap. One point per round; q4 requires all pairs. Q6 is judged for argument structure, not viewpoint.'},
-  {...talk('exit','Beauty is…','Complete: “I used to think…, but now I wonder…” Support your reflection with one cultural example and one everyday example.',[],'Reflection'),write:true,notes:'A well-explained unchanged opinion is welcome. Ask what evidence or experience might change it. Student reflection is not automatically graded.'},
-];
-const form:Form={title:'Beauty Discussion Studio',subtitle:'Part 2 · observations, ideas and a 60–90 second speech',mission:'Listen carefully, test ideas, and support your view with examples. Discuss fictional people if you prefer.',footer:'Beauty, Part 2 · Beyond Appearances',pages:[
-  {title:'Notice + discuss',blocks:[
-    {layout:'inline',fields:[{id:'name',label:'Name / partners:'}]},
-    {title:'1. Five more perspectives',layout:'table',fields:viewing.map((v,i)=>({id:`watch-${i}`,label:v.name+': observation + question'})),note:'Describe what is visible. Distinguish a narrator’s claim from established evidence.'},
-    {title:'2. Choose a dilemma',layout:'list',items:cases.map(c=>`${c.title}: ${c.scenario} ${c.prompt}`)},
-    {layout:'lines',fields:[{id:'dilemma',label:'Our chosen dilemma:'},{id:'claim',label:'Our view + reason:'},{id:'other',label:'Another reasonable view:'}]},
-  ]},
-  {title:'Your speech',blocks:[
-    {title:'3. An abstract idea, made clear',layout:'lines',fields:[{id:'question',label:'My big question:'},{id:'speech-claim',label:'My claim:'},{id:'culture',label:'Example 1: a cultural practice + what it helps explain:'},{id:'everyday',label:'Example 2: everyday life or an imagined situation:'},{id:'counter',label:'A counterargument:'},{id:'ending',label:'My closing question:'}]},
-    {layout:'lines',fields:[{id:'script',label:'Speech notes:',lines:4}]},
-    {title:'4. Listen + reflect',layout:'checklist',fields:[{id:'check-claim',label:'I make a clear claim and use two examples.'},{id:'check-other',label:'I consider another perspective respectfully.'},{id:'check-time',label:'I have rehearsed for 60–90 seconds.'}]},
-    {layout:'lines',fields:[{id:'feedback',label:'One strength + one question from my listener:'},{id:'reflection',label:'I used to think… but now I wonder…'}]},
-  ]},
-]};
-const lesson:Lesson={id:'beauty-beyond-appearances',icon:'🪞',kicker:'English · Beauty, Part 2',title:'Beauty, Part 2: Beyond Appearances',subtitle:'Culture, identity and the freedom to be yourself',summary:'Meet five more communities, question the narrator, then discuss filters, fashion, conformity, memory and what beauty means. Finish with a short abstract speech.',meta:'B1–B2 · 60–65 min · discussion + speaking',steps,quiz,form,related:[{id:'beauty-around-the-world',label:'Part 1: Beauty Around the World'}],celebration:{...memes.party,caption:'When the class disagrees thoughtfully and everyone has something to say.'},theme:{'--accent':'#8b4d65'},credits:['Teacher outline adapted into a discussion-led continuation. No PowerPoint was supplied; the teacher pauses the video for observation. Original opening speech and fictional dilemmas.'],sources:[
-  {label:'Things Around: 10 Tribes With Unusual Beauty Standards',url:'https://www.youtube.com/watch?v=EBKT8MegMus',supports:'English auto-captions checked for the five remaining sections. Selected excerpts: 4:45–5:19, 6:04–6:22, 6:46–6:56, 7:31–8:03, 8:44–9:17. Selected observations, not endorsement of the whole narration.'},
-  {label:'Mursi Online: Lip-plates',url:'https://www.mursi.org/introducing-the-mursi/Body%20Decoration/lip-plates',supports:'Field-research context: varied individual choices, identity and critique of common origin/bridewealth explanations.'},
-  {label:'Pitt Rivers Museum: Neck Coils',url:'https://web.prm.ox.ac.uk/bodyarts/index.php/permanent-body-arts/reshaping-and-piercing/151-neck-coils.html',supports:'Kayan neck ornaments. No anatomy, medical effects or numerical weight claims are taught or assessed.'},
-]};
+for (const a of studio.activities) {
+  for (const b of a.blocks)
+    if (b.kind === "story-quiz") {
+      steps.push({
+        id: b.id + "-scene",
+        kind: "big",
+        phase: "Chapter " + a.tag + " · " + a.title,
+        title: a.title,
+        text: b.setting,
+        list: b.lines.map((l) => l.speaker + ": " + l.text),
+      });
+      steps.push({
+        id: b.id,
+        kind: "question",
+        phase: "Chapter " + a.tag + " · " + a.title,
+        title: "Choose one answer",
+        question: b.question,
+        meme: b.question.meme,
+        notes: b.question.why,
+      });
+    }
+}
+steps.push({
+  id: "ending",
+  kind: "big",
+  phase: "The ending",
+  title: "Different looks. Same team.",
+  text: "Maya keeps her blue hoodie. Noah keeps his glasses and Grandad’s cup. The photo shows the whole class as they are.",
+  sub: "The mystery is solved. Everybody belongs in the picture.",
+  meme: {
+    ...memes.party,
+    caption:
+      "Photo Day: complete. Friendship: still loading? No. Already saved.",
+  },
+});
+steps.push(
+  ...studio.activities.map(
+    (a): Step => ({
+      id: a.id + "-talk",
+      kind: "discuss",
+      phase: "Optional pair talk",
+      title: a.title,
+      prompts: [a.discuss!],
+      starters: ["I think…", "My favourite part was…", "Because…"],
+      notes: "Optional, ungraded conversation. One short response is enough.",
+    }),
+  ),
+);
+// These verified clips remain directly available in the slide overview as optional extras.
+steps.push(
+  ...viewing.map(
+    (v, i): Step => ({
+      id: "video-" + (i + 1),
+      kind: "video",
+      phase: "Optional gallery",
+      title: v.name + ": watch and notice",
+      youtube: "EBKT8MegMus",
+      start: v.start,
+      end: v.end,
+      prompt:
+        "Name one thing you can see. You do not need to guess how a person feels.",
+      notes: v.note,
+    }),
+  ),
+);
+const form: Form = {
+  title: "The Photo Day Mystery",
+  subtitle: "Read the story · circle A, B or C",
+  mission:
+    "Follow Maya and Noah from the invitation to Photo Day. Each question has one answer in the messages.",
+  footer: "Beauty, Part 2 · The Photo Day Mystery",
+  pages: Array.from({ length: 3 }, (_, page) => ({
+    title: "Chapters " + (page * 3 + 1) + "–" + (page * 3 + 3),
+    blocks: studio.activities.slice(page * 3, page * 3 + 3).flatMap((a) =>
+      a.blocks.flatMap((b) =>
+        b.kind === "story-quiz"
+          ? [
+              {
+                title: a.tag + ". " + a.title,
+                layout: "list" as const,
+                items: [
+                  b.setting,
+                  ...b.lines.map((l) => l.speaker + ": " + l.text),
+                ],
+              },
+              {
+                layout: "lines" as const,
+                fields: [
+                  {
+                    id: b.id,
+                    label:
+                      b.question.q +
+                      " · " +
+                      b.question.options
+                        .map((o, i) => "ABC"[i] + ") " + o.text)
+                        .join(" / "),
+                  },
+                ],
+              },
+            ]
+          : [],
+      ),
+    ),
+  })),
+};
+const lesson: Lesson = {
+  id: "beauty-beyond-appearances", subject: "english",
+  icon: "🪞",
+  kicker: "English · Beauty, Part 2",
+  title: "Beauty, Part 2: Beyond Appearances",
+  subtitle: "The Photo Day Mystery",
+  summary:
+    "Follow Maya and Noah through a funny Photo Day mystery. Read short messages, solve 18 simple quizzes and unlock meme reactions. A complete story about filters, friendship and choosing your own style.",
+  meta: "A2–B1 · 30–40 min · 18 short quizzes",
+  steps,
+  quiz,
+  form,
+  studio,
+  related: [
+    { id: "beauty-around-the-world", label: "Part 1: Beauty Around the World" },
+  ],
+  celebration: {
+    ...memes.party,
+    caption: "Different looks. Same team. Story complete!",
+  },
+  theme: { "--accent": "#8b4d65" },
+  credits: [
+    "Original fictional story: The Photo Day Mystery. Characters, MirrorMix app and Photo Day events are invented.",
+    "Quiz answers check the story and simple vocabulary, never a student’s appearance or personal preferences. Captioned reaction images reuse the credited local media from Beauty Part 1.",
+  ],
+  sources: [
+    {
+      label: "Things Around: selected gallery excerpts",
+      url: "https://www.youtube.com/watch?v=EBKT8MegMus",
+      supports:
+        "Previously checked English captions and visible details. Optional excerpts: Kayan 4:45–5:19; Mundari 6:04–6:22; Mursi 6:46–6:56; Mwila 7:31–8:03; Yanomami 8:44–9:17. Keep the end times; the story only checks visible ornaments, not claims about health or origins.",
+    },
+    {
+      label: "Mursi Online: Lip-plates",
+      url: "https://www.mursi.org/introducing-the-mursi/Body%20Decoration/lip-plates",
+      supports:
+        "Background for teacher questions: individual choices vary, and popular origin explanations should not be assumed.",
+    },
+    {
+      label: "Pitt Rivers Museum: Neck Coils",
+      url: "https://web.prm.ox.ac.uk/bodyarts/index.php/permanent-body-arts/reshaping-and-piercing/151-neck-coils.html",
+      supports:
+        "Background on Kayan neck ornaments. No medical claims are part of the story quiz.",
+    },
+  ],
+};
 export default lesson;

@@ -39,8 +39,8 @@
 .sm-ghost:hover:not(:disabled) { border-color: var(--sm-accent); }
 
 /* Top bar and journey */
-.sm-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-.sm-bar > a { display: inline-flex; align-items: center; gap: 6px; color: var(--sm-muted); font-weight: 600; text-decoration: none; min-height: 40px; }
+
+
 .sm-bar-tools { display: flex; gap: 8px; }
 .sm-bar-tools button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--sm-line); background: var(--sm-card); color: var(--sm-ink); font-size: 14px; font-weight: 600; }
 .sm-bar-tools button[aria-pressed="true"] { background: var(--sm-soft); border-color: var(--sm-accent); color: var(--sm-accent); }
@@ -85,8 +85,8 @@
 .sm-teacher summary { cursor: pointer; font-weight: 700; min-height: 32px; }
 .sm-teacher > p, .sm-teacher > button { margin-top: 12px; }
 .sm-teacher code { font-size: 13px; word-break: break-all; }
-.sm-teacher-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.sm-teacher-links a { padding: 8px 14px; border-radius: 10px; background: var(--sm-card); border: 1px solid var(--sm-line); color: var(--sm-ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+
+
 .sm-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--sm-warn-soft); padding: 12px 14px; border-radius: 12px; }
 .sm-working-list { margin: 10px 0 0; display: grid; gap: 10px; }
 .sm-working-list dt { font-weight: 700; }

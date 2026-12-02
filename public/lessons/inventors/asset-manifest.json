@@ -1,0 +1,145 @@
+[
+  {
+    "file": "telephone.jpg",
+    "title": "Rotary dial telephone.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Rotary_dial_telephone.jpg/1280px-Rotary_dial_telephone.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Rotary_dial_telephone.jpg",
+    "credit": "Maksym Kozlenko",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "status": "downloaded",
+    "changes": "Resized by Wikimedia thumbnail service; no other changes."
+  },
+  {
+    "file": "light-bulb.jpg",
+    "title": "Gluehlampe 01 KMJ.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Gluehlampe_01_KMJ.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Gluehlampe_01_KMJ.jpg",
+    "credit": "KMJ",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "status": "downloaded",
+    "changes": "Resized by Wikimedia thumbnail service; no other changes."
+  },
+  {
+    "file": "computer.jpg",
+    "title": "ThinkPad T480.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/ThinkPad_T480.jpg/1280px-ThinkPad_T480.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:ThinkPad_T480.jpg",
+    "credit": "Elizabeth K. Joseph",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "status": "downloaded",
+    "changes": "Resized by Wikimedia thumbnail service; no other changes."
+  },
+  {
+    "file": "bell.jpg",
+    "title": "Alexander Graham Bell.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Alexander_Graham_Bell.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Alexander_Graham_Bell.jpg",
+    "credit": "Moffett Studio",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "status": "downloaded",
+    "changes": "Resized by Wikimedia thumbnail service; no other changes."
+  },
+  {
+    "file": "edison.jpg",
+    "title": "Thomas Edison2.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Thomas_Edison2.jpg/1280px-Thomas_Edison2.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Thomas_Edison2.jpg",
+    "credit": "Louis Bachrach, Bachrach Studios, restored by Michel Vuijlsteke",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "status": "downloaded",
+    "changes": "Resized by Wikimedia thumbnail service; no other changes."
+  },
+  {
+    "file": "knight.jpg",
+    "title": "Margaret knight boston sunday post march 31 1912 p.45.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Margaret_knight_boston_sunday_post_march_31_1912_p.45.jpg/1280px-Margaret_knight_boston_sunday_post_march_31_1912_p.45.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Margaret_knight_boston_sunday_post_march_31_1912_p.45.jpg",
+    "credit": "Boston Sunday Post",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "status": "downloaded",
+    "changes": "Resized by Wikimedia thumbnail service; no other changes."
+  },
+  {
+    "file": "airplane.jpg",
+    "title": "First flight2.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/First_flight2.jpg/1280px-First_flight2.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:First_flight2.jpg",
+    "credit": "John T. Daniels",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "status": "downloaded",
+    "changes": "Resized by Wikimedia thumbnail service; no other changes."
+  },
+  {
+    "file": "lessons/beauty/meme-owl.jpg",
+    "title": "Athene noctua (cropped).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Athene_noctua_(cropped).jpg",
+    "credit": "Athene_noctua_(portrait).jpg: Trebol-a\nderivative work:Stemonitis (talk)",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "status": "reused existing local image; source licence rechecked 27 November 2026",
+    "purpose": "Vocabulary memes, speech-triggered word pop-ups and lesson reactions. Captions in src/lessons/inventors-media.ts.",
+    "changes": "Original English captions displayed as separate text. Source image unchanged."
+  },
+  {
+    "file": "lessons/beauty/meme-napoleon.jpg",
+    "title": "David - Napoleon crossing the Alps - Malmaison1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:David_-_Napoleon_crossing_the_Alps_-_Malmaison1.jpg",
+    "credit": "Jacques-Louis David",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "status": "reused existing local image; source licence rechecked 27 November 2026",
+    "purpose": "Vocabulary memes, speech-triggered word pop-ups and lesson reactions. Captions in src/lessons/inventors-media.ts.",
+    "changes": "Original English captions displayed as separate text. Source image unchanged."
+  },
+  {
+    "file": "lessons/beauty/meme-grumpy.jpg",
+    "title": "Grumpy Cat by Gage Skidmore.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Grumpy_Cat_by_Gage_Skidmore.jpg",
+    "credit": "Gage Skidmore",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "status": "reused existing local image; source licence rechecked 27 November 2026",
+    "purpose": "Vocabulary memes, speech-triggered word pop-ups and lesson reactions. Captions in src/lessons/inventors-media.ts.",
+    "changes": "Original English captions displayed as separate text. Source image unchanged."
+  },
+  {
+    "file": "lessons/beauty/meme-courbet.jpg",
+    "title": "Gustave Courbet - Le Désespéré (1843).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Gustave_Courbet_-_Le_D%C3%A9sesp%C3%A9r%C3%A9_(1843).jpg",
+    "credit": "Gustave Courbet",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "status": "reused existing local image; source licence rechecked 27 November 2026",
+    "purpose": "Vocabulary memes, speech-triggered word pop-ups and lesson reactions. Captions in src/lessons/inventors-media.ts.",
+    "changes": "Original English captions displayed as separate text. Source image unchanged."
+  },
+  {
+    "file": "lessons/beauty/meme-bruegel.jpg",
+    "title": "Pieter Bruegel the Elder - The Peasant Dance - WGA3499.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_The_Peasant_Dance_-_WGA3499.jpg",
+    "credit": "Pieter Bruegel the Elder",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "status": "reused existing local image; source licence rechecked 27 November 2026",
+    "purpose": "Vocabulary memes, speech-triggered word pop-ups and lesson reactions. Captions in src/lessons/inventors-media.ts.",
+    "changes": "Original English captions displayed as separate text. Source image unchanged."
+  },
+  {
+    "file": "lessons/beauty/meme-thinker.jpg",
+    "title": "The Thinker, Rodin.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Thinker,_Rodin.jpg",
+    "credit": "AndrewHorne (talk)",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "status": "reused existing local image; source licence rechecked 27 November 2026",
+    "purpose": "Vocabulary memes, speech-triggered word pop-ups and lesson reactions. Captions in src/lessons/inventors-media.ts.",
+    "changes": "Original English captions displayed as separate text. Source image unchanged."
+  }
+]

@@ -1,7 +1,76 @@
-node_modules
-dist
-.openai/local
-playwright-report
-test-results
+# Dependencies and generated builds
+node_modules/
+/dist/
+/dist-ssr/
+/build/
 *.tsbuildinfo
-tests/*.png
+/.vite/
+/.cache/
+/.eslintcache
+
+# Test output (keep test source, fixtures and intentional snapshots)
+/coverage/
+/playwright-report/
+/test-results/
+/blob-report/
+/artifacts/
+/screenshots/
+/recordings/
+/tests/home-desktop.png
+/tests/home-mobile.png
+/tests/game-mobile.png
+
+# Machine-local settings, environment values and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+/secrets/
+/.openai/local
+/.claude/settings.local.json
+/.claude/worktrees/
+/.claude/sessions/
+/.claude/cache/
+/CLAUDE.local.md
+/.vscode/
+/.idea/
+
+# Logs, OS files and editor leftovers
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# Local research, handoffs, source downloads and generated exports
+# Put scratch material here rather than in src/, tests/ or public/.
+/.local-prep/
+/local-prep/
+/project-preparation/
+/downloads/
+/raw-media/
+/reference-media/
+/exports/
+/backups/
+/tmp/
+/temp/
+/*.zip
+/*.tar
+/*.tar.gz
+/*.tgz
+/*.7z
+
+# Keep package-lock.json, app source/tests, runtime assets in public/,
+# and .openai/hosting.json eligible for version control.
+# Runtime images, animations, PDFs and downloadable packs are not scratch files.

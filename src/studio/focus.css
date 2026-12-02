@@ -1,0 +1,364 @@
+/* One visible task per block, with supporting information opened deliberately. */
+.st-brand h1 {
+  margin: 0;
+  font:
+    500 13px/1.3 "DM Sans",
+    sans-serif;
+  color: var(--soft);
+  letter-spacing: 0;
+}
+.st-stage .st-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.st-stage {
+  max-width: 1050px;
+}
+.st-stage.is-game {
+  max-width: none;
+}
+.st-blockbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0 16px;
+  font-size: 16px;
+  color: var(--soft);
+}
+.st-blockbar button {
+  flex-shrink: 0;
+  font-size: 15px;
+}
+.st-block-overview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 0;
+}
+.st-block-overview button[aria-current] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.st-single-block {
+  padding: 20px 0;
+  min-width: 0;
+}
+.st-single-block .st-prompt {
+  font-size: clamp(18px, 1.8vw, 23px);
+  line-height: 1.4;
+}
+.st-optional {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.st-optional > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 16px;
+}
+.st-optional[open] > .st-side {
+  position: static;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  padding-top: 16px;
+  gap: 20px;
+}
+.st-foot {
+  position: static;
+  z-index: 5;
+  background: var(--bg);
+  padding: 12px 0;
+  margin-top: 0;
+}
+.st-foot .st-count {
+  font-size: 14px;
+}
+.st-head .st-meta {
+  font-size: 14px;
+}
+.st-head p {
+  font-size: 16px;
+}
+.st-episode {
+  font-size: clamp(18px, 1.5vw, 23px);
+  --u: 20px;
+}
+.st-episode .lx-slide {
+  animation: none;
+  margin: 0;
+  max-width: 100%;
+  min-height: 0;
+}
+.st-episode .lx-title {
+  font-size: 1.5em;
+}
+.st-episode .lx-prompt {
+  font-size: 1.7em;
+}
+.st-episode .lx-video {
+  max-height: 440px;
+  width: 100%;
+  aspect-ratio: 16/9;
+}
+.st-episode .lx-q-text {
+  font-size: 1.5em;
+  line-height: 1.3;
+  margin-bottom: 20px;
+}
+.st-episode .lx-match {
+  max-width: 100%;
+  font-size: 17px;
+}
+.st-episode .lx-match select {
+  width: 72px;
+}
+.st-episode > .st-row {
+  margin-top: 24px;
+}
+.st-episode .lx-options {
+  gap: 14px;
+}
+.st-episode .lx-options > button {
+  min-height: 64px;
+  padding: 16px;
+  font-size: 1em;
+}
+.st-episode .lx-fallback {
+  font-size: 14px;
+}
+.st-retrieval ol {
+  display: grid;
+  gap: 24px;
+  padding-left: 24px;
+}
+.st-retrieval input {
+  max-width: 240px;
+  margin: 0 8px;
+}
+.st-single-block .st-sort li {
+  padding: 18px 0;
+}
+.st-single-block .st-sort li > span:first-child {
+  font-size: 20px;
+}
+.st-single-block .st-make-grid {
+  gap: 24px;
+}
+.st-single-block .st-fields {
+  gap: 22px;
+}
+/* A world map is available on demand while the current task owns the screen. */
+.gw.is-task {
+  display: flex;
+  flex-direction: column;
+  max-width: 1100px;
+}
+.gw.is-task > .gw-right {
+  width: 100%;
+}
+.gw-taskbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+  padding: 12px 0;
+  font-size: 15px;
+}
+.gw-taskbar button {
+  white-space: nowrap;
+}
+.gw.is-task > .gw-left {
+  position: static;
+  width: min(100%, 700px);
+  align-self: center;
+}
+.gw.is-task > .gw-left[hidden] {
+  display: none;
+}
+.gw.is-task .gw-scene {
+  max-height: 340px;
+}
+.gw.is-task .st-stage.is-game {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: none;
+  padding: 10px 24px;
+}
+.gw.is-task .st-foot {
+  background: var(--panel);
+}
+.st--rock .gw.is-task .st-foot {
+  background: #241a15;
+}
+.st-gameswitch {
+  box-shadow: none !important;
+  border-width: 1px !important;
+}
+.st--pancakes {
+  --bg: #fff8ed;
+  --ink: #483323;
+  --soft: #79614d;
+  --accent: #b85922;
+  --panel: #fffefa;
+  --line: #e5d7c3;
+}
+.st--spider {
+  --bg: #f3f8ee;
+  --ink: #25432c;
+  --soft: #5e745d;
+  --accent: #3e7648;
+  --panel: #fff;
+  --line: #cfdfca;
+}
+.st--butterfly {
+  --bg: #f8f5fc;
+  --ink: #3a3151;
+  --soft: #756789;
+  --accent: #7957a4;
+  --panel: #fff;
+  --line: #ddd3e8;
+}
+.gw--pancakes .gw-world {
+  background: #fff0cf;
+}
+.gw--spider .gw-world {
+  background: linear-gradient(#d4edbd, #f1f8e9);
+}
+.gw--butterfly .gw-world {
+  background: linear-gradient(#dcdef9, #f9e6f0);
+}
+@media (max-width: 700px) {
+  .st-bar {
+    gap: 8px;
+  }
+  .st-label {
+    display: none;
+  }
+  .st-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .st-meta {
+    grid-column: 2;
+  }
+  .st-stage {
+    width: calc(100% - 24px);
+  }
+  .st-blockbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .gw.is-task .st-stage.is-game {
+    padding: 8px 12px;
+  }
+  .st-foot {
+    padding-bottom: 52px;
+  }
+  .st-foot .st-next {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .gw-taskbar {
+    flex-wrap: wrap;
+  }
+  .st-episode .lx-match {
+    font-size: 15px;
+  }
+  .st-episode .lx-prompt {
+    font-size: 1.35em;
+  }
+  .st-optional[open] > .st-side {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .st-blockbar,
+  .st-optional,
+  .gw-taskbar {
+    display: none;
+  }
+  .st-foot {
+    position: static;
+  }
+}
+
+.gw {
+  position: relative;
+}
+.gw > .gw-reward {
+  position: fixed;
+  bottom: 24px;
+  z-index: 30;
+  max-width: calc(100vw - 32px);
+  white-space: normal;
+}
+.st--weather .st-brand h1 {
+  color: #bacee4;
+}
+.st-rail a {
+  font-size: 14px;
+}
+.st-rail a small {
+  font-size: 13px;
+}
+
+.gw-taskbar {
+  background: #17222e;
+  color: #fff;
+  border-radius: 12px;
+  padding: 8px 16px;
+  border-bottom: 4px solid #0b1119;
+}
+.gw-taskidentity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gw-taskidentity b {
+  font-size: 18px;
+}
+.gw-taskidentity small {
+  display: block;
+  font-size: 14px;
+  color: #cedaed;
+}
+.gw-taskavatar {
+  width: 38px;
+  height: 46px;
+}
+.gw-taskbar > button {
+  background: #fff;
+  color: #17222e;
+  border-color: #fff;
+}
+.st-side > .lx-meme {
+  margin: 0;
+}
+.st-side > .lx-meme img {
+  max-height: 200px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* Keep navigation below the task so it never covers answers on a small screen. */
+.st--pancakes .st-head p,
+.st--spider .st-head p,
+.st--butterfly .st-head p {
+  display: none;
+}
+.st--weather .gw.is-task .st-foot {
+  background: #0b1f3a;
+  color: #fff;
+}
+
+.st--weather .st-foot > button:first-child {
+  background: transparent;
+  color: #fff;
+  border-color: #7590b2;
+}
+.st-single-block .st-bins button {
+  font-size: 14px;
+  padding: 10px 12px;
+  min-height: 44px;
+}

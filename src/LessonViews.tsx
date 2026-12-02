@@ -4,6 +4,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Download,
+  Play,
+  Box as BlockIcon,
   ExternalLink,
   Eye,
   LayoutGrid,
@@ -18,10 +21,22 @@ import {
   X,
 } from "lucide-react";
 import { QuizPage } from "./EnglishQuiz";
+import Adventure from "./Adventure";
+import { load as loadAdventure } from "./game";
+import { BRAND, COPY } from "./brand";
+import { Mark } from "./Logo";
 import { ConfigurableVideo, DialoguePractice, GapExercise } from "./LessonActivities";
 import LessonSession from "./LessonSession";
 import CaseInvestigation from "./CaseInvestigation";
+import PictureGame from "./PictureGame";
+import LuckLab from "./LuckLab";
 import Supermarket, { ShopPrint } from "./Supermarket";
+import NumberLab from "./NumberWorkshop";
+import MultiplicationLab from "./multiplication/Workshop";
+import Studio from "./studio/Studio";
+import StudioPrint from "./studio/StudioPrint";
+import {loadPrefs, savePrefs} from "./studio/game";
+import {activityFrames,frameAddress,blockMatchesStep} from "./studio/frames";
 import "./lesson-stage.css";
 import {
   clock,
@@ -38,6 +53,12 @@ import {
   href,
   Lesson,
   lessons,
+  libraryHref,
+  libraryQuery,
+  rememberLibrary,
+  seriesOf,
+  Subject,
+  SUBJECTS,
   loadQuiz,
   Media,
   Meme,
@@ -81,18 +102,43 @@ function useArrows(prev: () => void, next: () => void, extra?: (k: string) => vo
   });
 }
 
+/** What each mode is called when a lesson lacks it ("This lesson has no …"). */
+const MISSING: Partial<Record<Mode, string>> = {
+  presentation: "slides",
+  conversation: "discussion prompts",
+  quiz: "team quiz",
+  worksheet: "worksheet",
+  activity: "group worksheet",
+  research: "research cards",
+  investigation: "pair investigation",
+  pack: "printable activity pack",
+  handout: "slide handout",
+  sources: "sources or credits",
+};
+
 export default function Lessons() {
   const route = parseRoute(useHash());
   const lesson = findLesson(route?.id);
+  // A new lesson or view starts at the top; steps inside a view keep their own scrolling.
+  useEffect(() => {
+    scrollTo({ top: 0 });
+  }, [route?.id, route?.mode]);
   if (!route?.id) return <Library />;
   if (!lesson) return <NotFound what={`No lesson called “${route.id}”.`} />;
   const mode = route.mode;
-  if (mode && !MODES.includes(mode)) return <NotFound what={`“${mode}” is not a lesson view.`} lesson={lesson} />;
+  if (!mode) return <Overview lesson={lesson} />;
+  if (!MODES.includes(mode)) return <NotFound what={`“${mode}” is not a lesson view.`} lesson={lesson} />;
+  if (!viewsOf(lesson).some((v) => v.mode === mode)) return <NotFound what={`This lesson has no ${MISSING[mode] ?? mode}.`} lesson={lesson} />;
   switch (mode) {
-    case undefined:
     case "lesson":
+      if (lesson.adventure) return <Adventure key={lesson.id} lesson={lesson} item={route.item} />;
+      if (lesson.studio) return <Studio key={lesson.id} lesson={lesson} item={route.item} />;
+      if (lesson.numberLab) return <NumberLab key={lesson.id} lesson={lesson} item={route.item} />;
+      if (lesson.multiplicationLab) return <MultiplicationLab key={lesson.id} lesson={lesson} item={route.item} />;
       if (lesson.shop) return <Supermarket key={lesson.id} lesson={lesson} item={route.item} />;
-      return lesson.session ? <LessonSession key={lesson.id} lesson={lesson} /> : <LessonHome lesson={lesson} />;
+      if (lesson.session) return <LessonSession key={lesson.id} lesson={lesson} />;
+      // No custom engine: the lesson is taught from its slides, from the first (or the linked) step.
+      return <Redirect to={href(lesson.id, "presentation", route.item)} />;
     case "presentation":
       return <Presentation lesson={lesson} stepId={route.item} />;
     case "conversation":
@@ -101,31 +147,47 @@ export default function Lessons() {
       return <QuizMode key={lesson.id} lesson={lesson} item={route.item} />;
     case "worksheet":
       return lesson.shop ? <ShopPrint lesson={lesson} mode="worksheet" /> : lesson.legacy ? (
-        <QuizPage quiz={lesson.legacy} onBack={() => go(lesson.id)} onWin={() => {}} />
+        <section className="english-quiz lx-page">
+          <LessonBar lesson={lesson} />
+          <QuizPage quiz={lesson.legacy} onWin={() => {}} />
+        </section>
       ) : (
         <Worksheet lesson={lesson} />
       );
     case "activity":
-      return lesson.form ? <FormView lesson={lesson} form={lesson.form} /> : <NotFound what="This lesson has no group worksheet." lesson={lesson} />;
+      return <FormView lesson={lesson} form={lesson.form!} />;
     case "research":
-      return lesson.cards ? <Research lesson={lesson} cards={lesson.cards} /> : <NotFound what="This lesson has no research cards." lesson={lesson} />;
+      return <Research lesson={lesson} cards={lesson.cards!} />;
+    case "pack":
+      return <StudioPrint lesson={lesson} />;
     case "investigation":
-      return lesson.investigation ? <CaseInvestigation key={lesson.id} lesson={lesson} /> : <NotFound what="This lesson has no pair investigation." lesson={lesson} />;
+      return <CaseInvestigation key={lesson.id} lesson={lesson} />;
+    case "key":
+      if (lesson.adventure) return <Adventure key={lesson.id} lesson={lesson} teacher />;
+      return <PrintView lesson={lesson} mode={mode} />;
     default:
       return <PrintView lesson={lesson} mode={mode} />;
   }
 }
 
+/** Swap the current history entry, so Back skips the alias. */
+function Redirect({ to }: { to: string }) {
+  useEffect(() => {
+    location.replace(to);
+  }, [to]);
+  return null;
+}
+
 function NotFound({ what, lesson }: { what: string; lesson?: Lesson }) {
   return (
     <section className="english-quiz lx-page">
-      <a className="back-link" href={href()}>
+      <a className="back-link" href={libraryHref()}>
         ← All lessons
       </a>
       <h1>Not found</h1>
       <p>{what}</p>
       <p>
-        <a className="lx-link" href={lesson ? href(lesson.id) : href()}>
+        <a className="lx-link" href={lesson ? href(lesson.id) : libraryHref()}>
           {lesson ? `Open ${lesson.title}` : "Browse the lesson library"}
         </a>
       </p>
@@ -133,81 +195,336 @@ function NotFound({ what, lesson }: { what: string; lesson?: Lesson }) {
   );
 }
 
-/** Which views a lesson offers: derived from its content, never configured by hand. */
-function viewsOf(l: Lesson): { mode: Mode; label: string; icon: ReactNode }[] {
-  const v: { mode: Mode; label: string; icon: ReactNode }[] = [
-    { mode: "presentation", label: "Present", icon: <PresentIcon size={16} /> },
-  ];
-  if (l.session || l.shop) v.unshift({ mode: "lesson", label: "Start lesson", icon: <NotebookPen size={16} /> });
+export type View = { mode: Mode; label: string; icon: ReactNode; teacher?: boolean };
+/** Which views a lesson offers: derived from its content, never configured by hand.
+ *  The overview, the Resources menu, the lesson bar and route checks all read this one list. */
+export function viewsOf(l: Lesson): View[] {
+  const slides = l.steps.length > 0;
+  const v: View[] = [{ mode: "lesson", label: "Start lesson", icon: <Play size={16} /> }];
+  if (slides) v.push({ mode: "presentation", label: "Presentation", icon: <PresentIcon size={16} /> });
   if (conversationOf(l).length) v.push({ mode: "conversation", label: "Conversation", icon: <MessageCircle size={16} /> });
   if (l.quiz.length) v.push({ mode: "quiz", label: "Team quiz", icon: <Trophy size={16} /> });
-  v.push({ mode: "worksheet", label: l.legacy ? "Interactive worksheet" : "Student worksheet", icon: <NotebookPen size={16} /> });
-  if (l.form) v.push({ mode: "activity", label: `${l.form.title} worksheet`, icon: <NotebookPen size={16} /> });
+  if (slides) v.push({ mode: "worksheet", label: "Worksheet", icon: <NotebookPen size={16} /> });
+  if (l.form) v.push({ mode: "activity", label: l.legacy ? "Printable worksheet" : `${l.form.title} worksheet`, icon: <NotebookPen size={16} /> });
   if (l.cards) v.push({ mode: "research", label: "Groups & research cards", icon: <LayoutGrid size={16} /> });
   if (l.investigation) v.push({ mode: "investigation", label: "Pair investigation", icon: <MessageCircle size={16} /> });
-  v.push({ mode: "key", label: "Teacher notes & key", icon: <Eye size={16} /> });
-  v.push({ mode: "handout", label: "Slide handout", icon: <Printer size={16} /> });
-  v.push({ mode: "sources", label: "Sources & credits", icon: <ExternalLink size={16} /> });
+  v.push({ mode: "key", label: "Teacher notes & answers", icon: <Eye size={16} />, teacher: true });
+  if (l.studio) v.push({ mode: "pack", label: l.studio.activities.some((a) => a.blocks.some((b) => b.kind === "story-quiz")) ? "Story quiz pack + answer key" : "Printable pack: role cards, sheets & key", icon: <Printer size={16} />, teacher: true });
+  if (slides) v.push({ mode: "handout", label: "Slide handout", icon: <Printer size={16} />, teacher: true });
+  if (slides || l.sources || l.credits) v.push({ mode: "sources", label: "Sources & credits", icon: <ExternalLink size={16} />, teacher: true });
   return v;
 }
 
+const seriesLabel = (l: Lesson) => {
+  if (!l.series) return "";
+  const n = seriesOf(l).length;
+  return `${l.series.name === SUBJECTS[l.subject] ? "" : `${l.series.name} · `}Part ${l.series.part} of ${n}`;
+};
+
+function Chips({ lesson }: { lesson: Lesson }) {
+  return (
+    <span className="lx-chips">
+      <span className={`lx-chip lx-chip-${lesson.subject}`}>{SUBJECTS[lesson.subject]}</span>
+      {lesson.series && <span className="lx-chip">{seriesLabel(lesson)}</span>}
+    </span>
+  );
+}
+
+/** One header for every lesson page: library, lesson, current view, its own tools, then resources. */
+export function LessonBar({ lesson, children }: { lesson: Lesson; children?: ReactNode }) {
+  const mode = parseRoute(location.hash)?.mode ?? "lesson";
+  const label = mode === "lesson" ? "Lesson" : viewsOf(lesson).find((v) => v.mode === mode)?.label;
+  return (
+    <nav className="lx-bar lx-noprint" aria-label="Lesson navigation">
+      <a className="lx-bar-back" href={libraryHref()}>
+        <ArrowLeft size={16} aria-hidden="true" /> {COPY.allLessons}
+      </a>
+      <a className="lx-bar-back lx-bar-overview" href={href(lesson.id)}>
+        {COPY.lessonOverview}
+      </a>
+      <span className="lx-bar-title">
+        <span aria-hidden="true">{lesson.icon}</span>
+        <b>{lesson.title}</b>
+      </span>
+      {label && <span className="lx-bar-mode">{label}</span>}
+      <span className="lx-bar-tools">
+        {children}
+        <MoreMenu lesson={lesson} current={mode} labelled />
+      </span>
+    </nav>
+  );
+}
+
 function Library() {
-  const [search, setSearch] = useState("");
-  const visible = lessons.filter((l) => `${l.title} ${l.subtitle} ${l.summary}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const read = () => {
+    const p = new URLSearchParams(location.hash.split("?")[1] ?? "");
+    const subject = p.get("subject");
+    return { subject: (subject && subject in SUBJECTS ? subject : "") as Subject | "", search: p.get("q") ?? "" };
+  };
+  const [subject, setSubject] = useState<Subject | "">(() => read().subject);
+  const [search, setSearch] = useState(() => read().search);
+  const subjectRef = useRef(subject), searchRef = useRef(search);
+  subjectRef.current = subject;
+  searchRef.current = search;
+  const query = libraryQuery(subject, search);
+  // Keep the filter in the URL (without adding history) so Back, refresh and "All lessons" restore it.
+  useEffect(() => {
+    if ((location.hash.split("?")[1] ?? "") !== query.slice(1)) history.replaceState(null, "", href() + query);
+    rememberLibrary(query);
+    dispatchEvent(new Event("library:query"));
+  }, [query]);
+  // The header shortcuts change the hash while the library is open.
+  useEffect(() => {
+    const f = () => {
+      if (parseRoute(location.hash)?.id) return; // leaving the library, not changing its filter
+      const r = read();
+      if (libraryQuery(r.subject, r.search) === libraryQuery(subjectRef.current, searchRef.current)) return;
+      setSubject(r.subject);
+      setSearch(r.search);
+    };
+    addEventListener("hashchange", f);
+    return () => removeEventListener("hashchange", f);
+  }, []);
+  const term = search.trim().toLowerCase();
+  const matching = lessons.filter((l) => `${l.title} ${l.subtitle} ${l.summary}`.toLowerCase().includes(term));
+  const visible = matching.filter((l) => !subject || l.subject === subject);
   return (
     <section className="english-quiz lx-page lx-library">
-      <div className="eyebrow">LESSONS</div>
-      <h1>
-        Lesson library <span>Present, talk and play.</span>
-      </h1>
-      <p>Pick a story. Find something to talk about.</p>
-      <label className="rs-library-search">Find your next lesson<input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search lessons, stories or topics…" /></label>
+      <div className="cp-intro">
+        <h1>{BRAND.tagline}</h1>
+        <p>{BRAND.intro}</p>
+      </div>
+      <h2 className="cp-label">{COPY.findLesson}</h2>
+      <div className="lx-filters">
+        <div className="lx-subjects" role="group" aria-label="Subject">
+          {(["", ...Object.keys(SUBJECTS)] as (Subject | "")[]).map((s) => (
+            <button key={s || "all"} aria-pressed={subject === s} onClick={() => setSubject(s)}>
+              {s ? SUBJECTS[s] : "All"} <small>{matching.filter((l) => !s || l.subject === s).length}</small>
+            </button>
+          ))}
+        </div>
+        <label className="cp-search">
+          <span className="cp-visually-hidden">Search lessons</span>
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={COPY.searchPlaceholder} />
+        </label>
+      </div>
       <div className="lx-cards">
         {visible.map((l) => (
-          <article key={l.id} className="eq-card lx-card">
-            <a className="lx-card-head" href={href(l.id)}>
-              <span className="eq-pick-icon">{l.icon}</span>
-              <span>
-                <small>{l.kicker}</small>
-                <b>{l.title}</b>
-                <span>{l.subtitle}</span>
-              </span>
-            </a>
-            {l.meta && <p className="lx-meta">{l.meta}</p>}
-            <a className="rs-library-open" href={href(l.id)}>{l.session || l.shop ? "Start lesson" : "Open lesson"} <ArrowRight size={16} /></a>
-          </article>
+          <LessonCard key={l.id} lesson={l} />
         ))}
       </div>
-      {!visible.length && <p role="status">No lessons match “{search}”. Try another title or topic.</p>}
+      {!visible.length && (
+        <div role="status" className="lx-empty">
+          <p>{COPY.emptySearch}</p>
+          <button
+            className="cp-button cp-button-quiet"
+            onClick={() => {
+              setSubject("");
+              setSearch("");
+            }}
+          >
+            {COPY.showAll}
+          </button>
+        </div>
+      )}
     </section>
   );
 }
 
-function LessonHome({ lesson }: { lesson: Lesson }) {
+function LessonCard({ lesson: l }: { lesson: Lesson }) {
   return (
-    <section className="english-quiz lx-page">
-      <a className="back-link" href={href()}>
-        ← All lessons
+    <article className="eq-card lx-card">
+      <a className="lx-card-head" href={href(l.id)}>
+        <span className="eq-pick-icon">{l.icon}</span>
+        <span>
+          <Chips lesson={l} />
+          <b>{l.title}</b>
+          <span>{l.subtitle}</span>
+        </span>
       </a>
-      <div className="eyebrow">{lesson.kicker}</div>
-      <h1>
-        {lesson.title} <span>{lesson.subtitle}</span>
-      </h1>
-      <p>{lesson.summary}</p>
-      <div className="lx-modes">
-        {lesson.related?.map((related) => <a key={related.id} href={href(related.id)}>{related.label} →</a>)}
-        {lessons.filter((l) => l.related?.some((r) => r.id === lesson.id)).map((l) => <a key={l.id} href={href(l.id)}>Continue with {l.title} →</a>)}
+      {l.meta && <p className="lx-meta">{l.meta}</p>}
+      <a className="cp-open" href={href(l.id)}>
+        {COPY.openLesson} <ArrowRight size={16} aria-hidden="true" />
+      </a>
+    </article>
+  );
+}
+
+/** The same overview for every lesson: what it is, how to start, its tools and where it leads. */
+function Overview({ lesson }: { lesson: Lesson }) {
+  const views = viewsOf(lesson).filter((v) => v.mode !== "lesson");
+  const series = seriesOf(lesson);
+  const inSeries = (id: string) => series.some((l) => l.id === id);
+  const related = [
+    ...(lesson.related ?? []).map((r) => ({ id: r.id, label: r.label })),
+    ...lessons.filter((l) => l.related?.some((r) => r.id === lesson.id)).map((l) => ({ id: l.id, label: `Continue with ${l.title}` })),
+  ].filter((r, i, all) => !inSeries(r.id) && findLesson(r.id) && all.findIndex((x) => x.id === r.id) === i);
+  const tools = views.filter((v) => !v.teacher),
+    teacher = views.filter((v) => v.teacher);
+  const next = series[series.findIndex((l) => l.id === lesson.id) + 1];
+  // Only the Food Adventure keeps resumable progress (saved mission results in "faboolous-v1").
+  const resumable = lesson.adventure && Object.keys(loadAdventure().results).length > 0;
+  return (
+    <section className="english-quiz lx-page lx-ov">
+      <a className="back-link" href={libraryHref()}>
+        ← {COPY.allLessons}
+      </a>
+      <p className="cp-eyebrow">
+        <Mark size={16} /> {COPY.lessonOverview}
+      </p>
+      <div className="lx-ov-head">
+        <span className="eq-pick-icon" aria-hidden="true">{lesson.icon}</span>
+        <div>
+          <Chips lesson={lesson} />
+          <h1>
+            {lesson.title} <span>{lesson.subtitle}</span>
+          </h1>
+        </div>
       </div>
+      <p className="lx-ov-summary">{lesson.summary}</p>
       {lesson.meta && <p className="lx-meta">{lesson.meta}</p>}
-      <div className="lx-modes lx-modes-big">
-        {viewsOf(lesson).map((v) => (
-          <a key={v.mode} href={href(lesson.id, v.mode)}>
-            {v.icon} {v.label}
-          </a>
-        ))}
-      </div>
+      <a className="cp-button lx-start" href={href(lesson.id, "lesson")}>
+        <Play size={18} aria-hidden="true" /> {resumable ? COPY.continueLesson : COPY.startLesson}
+      </a>
+      {tools.length > 0 && (
+        <section className="lx-ov-group" aria-labelledby="lx-ov-tools">
+          <h2 id="lx-ov-tools">Learning tools</h2>
+          <div className="lx-modes lx-modes-big">
+            {tools.map((v) => (
+              <a key={v.mode} href={href(lesson.id, v.mode)}>
+                {v.icon} {v.label}
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+      <section className="lx-ov-group" aria-labelledby="lx-ov-teacher">
+        <h2 id="lx-ov-teacher">Teacher resources</h2>
+        <div className="lx-modes lx-modes-big">
+          {teacher.map((v) => (
+            <a key={v.mode} href={href(lesson.id, v.mode)}>
+              {v.icon} {v.label}
+            </a>
+          ))}
+          {lesson.downloads?.map((d) => (
+            <a key={d.href} href={d.href} target="_blank" rel="noreferrer">
+              <Download size={16} /> {d.label}
+            </a>
+          ))}
+        </div>
+      </section>
+      {series.length > 1 && (
+        <nav className="lx-ov-group" aria-label={`${lesson.series!.name} series`}>
+          <h2>{lesson.series!.name} series</h2>
+          {next && (
+            <a className="cp-next" href={href(next.id)}>
+              <small>{COPY.nextInSeries}</small> {next.title} <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          )}
+          <ol className="lx-series">
+            {series.map((l) => (
+              <li key={l.id}>
+                <a href={href(l.id)} aria-current={l.id === lesson.id ? "page" : undefined}>
+                  <small>Part {l.series!.part}</small> {l.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      {related.length > 0 && (
+        <section className="lx-ov-group" aria-labelledby="lx-ov-related">
+          <h2 id="lx-ov-related">{COPY.keepExploring}</h2>
+          <div className="lx-modes">
+            {related.map((r) => (
+              <a key={r.id} href={href(r.id)}>
+                {r.label} →
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
       <p className="lx-meta">
-        Direct link: <code>{location.origin + location.pathname + href(lesson.id, "presentation")}</code>
+        Direct link: <code>{location.origin + location.pathname + href(lesson.id)}</code>
+      </p>
+    </section>
+  );
+}
+
+/** For teachers: how every lesson is organised, each lesson's teacher resources, and what is saved where.
+ *  Built from the same registry and viewsOf(), so a new lesson appears here without extra work. */
+export function TeacherArea() {
+  return (
+    <section className="english-quiz lx-page cp-teachers" aria-labelledby="cp-teachers-title">
+      <div className="cp-intro">
+        <p className="cp-eyebrow">
+          <Mark size={18} /> {BRAND.name}
+        </p>
+        <h1 id="cp-teachers-title">{COPY.forTeachers}</h1>
+        <p>Every lesson works the same way, so you can find what you need and start teaching quickly.</p>
+      </div>
+      <div className="cp-teach-grid">
+        <section className="cp-panel" aria-labelledby="cp-how">
+          <h2 id="cp-how">How a lesson is organised</h2>
+          <ol className="cp-steps">
+            <li>
+              <b>Lesson overview.</b> What the lesson is, its level and timing where known, and every tool it has.
+            </li>
+            <li>
+              <b>{COPY.startLesson}.</b> Opens the lesson’s own activity: a game, workshop, studio or session. Lessons taught from slides open their presentation.
+            </li>
+            <li>
+              <b>Learning tools.</b> Presentation (← → to move, N for notes, F for full screen), Conversation (opinions are never scored), Team quiz (you reveal each answer and award the points) and worksheets.
+            </li>
+            <li>
+              <b>Teacher resources.</b> {COPY.teacherNotes}, printable packs and handouts, and {COPY.sources}. Student printouts never include the answers.
+            </li>
+          </ol>
+        </section>
+        <section className="cp-panel" aria-labelledby="cp-saving">
+          <h2 id="cp-saving">Saving and privacy</h2>
+          <p>
+            <b>{COPY.saved}</b> Team scores, typed answers and game progress are kept in this browser only. There are no accounts and nothing is sent to a server.
+          </p>
+          <p>Another browser or device starts fresh, and clearing browser data removes saved work. Each reset asks first and clears only its own lesson or activity.</p>
+          <p>Microphone features stay off until you switch them on.</p>
+        </section>
+      </div>
+      <section className="cp-panel cp-resources" aria-labelledby="cp-res">
+        <h2 id="cp-res">Teacher resources by lesson</h2>
+        <ul>
+          {lessons.map((l) => {
+            const teacher = viewsOf(l).filter((v) => v.teacher);
+            return (
+              <li key={l.id}>
+                <a className="cp-res-title" href={href(l.id)}>
+                  <span aria-hidden="true">{l.icon}</span>
+                  <span>
+                    <Chips lesson={l} />
+                    <b>{l.title}</b>
+                  </span>
+                </a>
+                <span className="cp-res-links">
+                  {teacher.map((v) => (
+                    <a key={v.mode} href={href(l.id, v.mode)}>
+                      {v.label}
+                    </a>
+                  ))}
+                  {l.downloads?.map((d) => (
+                    <a key={d.href} href={d.href} target="_blank" rel="noreferrer">
+                      {d.label} (PDF)
+                    </a>
+                  ))}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      <p className="lx-meta">
+        <a className="lx-link" href={libraryHref()}>
+          ← {COPY.allLessons}
+        </a>
       </p>
     </section>
   );
@@ -237,7 +554,7 @@ function Stage(p: {
   return (
     <div className={`lx-stage ${p.className || ""}`} ref={p.stageRef} style={themed(p.lesson)}>
       <div className="lx-topbar">
-        <a className="lx-home" href={href(p.lesson.id)}>
+        <a className="lx-home" href={href(p.lesson.id)} title={COPY.lessonOverview} aria-label={`${COPY.lessonOverview}: ${p.lesson.title}`}>
           <ArrowLeft size={18} aria-hidden="true" />
           <span>{p.lesson.title}</span>
         </a>
@@ -267,27 +584,41 @@ function StageNav(p: { i: number; n: number; counter: string; onPrev: () => void
   );
 }
 
-/** Secondary views live in one small menu instead of the toolbar. */
-function MoreMenu({ lesson, current }: { lesson: Lesson; current: Mode }) {
+/** Every view of the lesson plus its downloads, in one small menu, in the same order everywhere. */
+function MoreMenu({ lesson, current, labelled }: { lesson: Lesson; current: Mode | string; labelled?: boolean }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const close = (e: Event) => ref.current?.open && !ref.current.contains(e.target as Node) && (ref.current.open = false);
     addEventListener("pointerdown", close);
     return () => removeEventListener("pointerdown", close);
   }, []);
+  const views = viewsOf(lesson).filter((v) => v.mode !== current);
   return (
     <details className="lx-more" ref={ref} onKeyDown={(e) => e.key === "Escape" && ref.current && (ref.current.open = false)}>
-      <summary className="lx-tool" aria-label="More lesson views" title="More lesson views">
+      <summary className="lx-tool" aria-label="Lesson tools and resources" title="Lesson tools and resources">
         <MoreHorizontal size={18} />
+        {labelled && <span>Resources</span>}
       </summary>
       <div className="lx-menu">
-        {viewsOf(lesson)
-          .filter((v) => v.mode !== current)
-          .map((v) => (
-            <a key={v.mode} href={href(lesson.id, v.mode)}>
-              {v.icon} {v.label}
-            </a>
-          ))}
+        <a href={href(lesson.id)}>
+          <ArrowLeft size={16} /> Lesson overview
+        </a>
+        {views.filter((v) => !v.teacher).map((v) => (
+          <a key={v.mode} href={href(lesson.id, v.mode)}>
+            {v.icon} {v.label}
+          </a>
+        ))}
+        <small>Teacher resources</small>
+        {views.filter((v) => v.teacher).map((v) => (
+          <a key={v.mode} href={href(lesson.id, v.mode)}>
+            {v.icon} {v.label}
+          </a>
+        ))}
+        {lesson.downloads?.map((d) => (
+          <a key={d.href} href={d.href} target="_blank" rel="noreferrer">
+            <Download size={16} /> {d.label}
+          </a>
+        ))}
       </div>
     </details>
   );
@@ -365,6 +696,12 @@ function Presentation({ lesson, stepId }: { lesson: Lesson; stepId?: string }) {
             <Maximize size={18} />
             <span>Fullscreen</span>
           </button>
+          {lesson.studio && <button className="lx-tool" onClick={() => {
+            const activity = lesson.studio!.activities.find(a => a.blocks.some(b => blockMatchesStep(b,step))) ?? lesson.studio!.activities.find(a => !a.optional)!;
+            const block = activityFrames(activity,lesson).find(f => blockMatchesStep(f.block,step)) ?? activityFrames(activity,lesson)[0];
+            savePrefs({...loadPrefs(),game:true});
+            go(lesson.id,"lesson",frameAddress(activity,block));
+          }} aria-label="Open in Block World" title="Open this lesson as a block game"><BlockIcon size={18}/><span>Block World</span></button>}
           <MoreMenu lesson={lesson} current="presentation" />
         </>
       }
@@ -422,6 +759,11 @@ function Pic({ m, className }: { m: Media; className?: string }) {
     <div className={`lx-missing ${className || ""}`} role="img" aria-label={m.alt}>
       Image unavailable: {m.src}
     </div>
+  ) : m.still ? (
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcSet={m.still} />
+      <img className={className} src={m.src} alt={m.alt} onError={() => setBroken(true)} />
+    </picture>
   ) : (
     <img className={className} src={m.src} alt={m.alt} onError={() => setBroken(true)} />
   );
@@ -480,7 +822,7 @@ export function Slide({ step, print, title }: { step: Step; print?: boolean; tit
             {step.facts && <Facts items={step.facts} />}
             {step.sub && <p className="lx-aside">{step.sub}</p>}
             {step.link && !print && (
-              <a className="lx-cta" href={step.link.href}>
+              <a className="lx-cta" href={step.link.href} {...(step.link.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>
                 {step.link.label} <ArrowRight size={18} />
               </a>
             )}
@@ -520,6 +862,9 @@ export function Slide({ step, print, title }: { step: Step; print?: boolean; tit
       break;
     case "poll":
       body = <Poll options={step.options} />;
+      break;
+    case "picture-game":
+      body = <PictureGame cards={step.cards} print={print} />;
       break;
     case "discuss":
       heading = (
@@ -605,12 +950,16 @@ export function Slide({ step, print, title }: { step: Step; print?: boolean; tit
           </figure>
           <div className="lx-copy">
             <h2 className="lx-title">{step.title}</h2>
-            <Label>Prediction time</Label>
-            <ul className="lx-points">
+            <Label>{shown && step.reveal ? "Compare your prediction" : "Prediction time"}</Label>
+            {shown && step.reveal && !print ? <>
+              <h3>{step.reveal.place}</h3>
+              <Facts items={step.reveal.facts} />
+            </> : <ul className="lx-points">
               {step.prompts.map((p) => (
                 <li key={p}>{p}</li>
               ))}
-            </ul>
+            </ul>}
+            {step.reveal && <RevealBtn label={step.revealLabel ?? "Reveal"} />}
           </div>
         </div>
       );
@@ -707,6 +1056,9 @@ export function Slide({ step, print, title }: { step: Step; print?: boolean; tit
         </div>
       );
       break;
+    case "lab":
+      body = <LuckLab step={step} print={print} />;
+      break;
     case "meme":
       body = null;
   }
@@ -802,15 +1154,20 @@ function NoteTable({ columns, rows, blank }: { columns: string[]; rows: string[]
  * Shared question renderer: choice, matching (keyboard and click via native selects) and open answers.
  * `prominent` = the question is the slide's heading.
  */
-export function QuestionView({ q, revealed, prominent }: { q: Question; revealed: boolean; prominent?: boolean }) {
-  const [pick, setPick] = useState<number | null>(null),
-    [pairs, setPairs] = useState<Record<number, string>>({});
+export type QuestionSelection = { pick: number | null; pairs: Record<number, string> };
+export function QuestionView({ q, revealed, prominent, selection, onSelection }: { q: Question; revealed: boolean; prominent?: boolean; selection?: QuestionSelection; onSelection?: (next: QuestionSelection) => void }) {
+  const [localPick, setLocalPick] = useState<number | null>(null), [localPairs, setLocalPairs] = useState<Record<number, string>>({});
+  const pick = selection ? selection.pick : localPick, pairs = selection ? selection.pairs : localPairs;
+  const setPick = (value: number) => onSelection ? onSelection({pick:value,pairs}) : setLocalPick(value);
+  const setPairs = (value: Record<number,string>) => onSelection ? onSelection({pick,pairs:value}) : setLocalPairs(value);
   const text = prominent ? <h2 className="lx-q-text">{q.q}</h2> : <p className="lx-q-text">{q.q}</p>;
+  // Two to four emoji options read best as picture tiles (big emoji, short text).
+  const tiles = q.type === "choice" && q.options.length <= 4 && q.options.every((o) => o.img && !o.img.includes("/") && o.text.length <= 60);
   if (q.type === "choice")
     return (
       <div className="lx-q">
         {text}
-        <div className={`lx-options${q.options.length > 3 && q.options.every((o) => o.text.length < 28) ? " lx-options-grid" : ""}`}>
+        <div className={`lx-options${tiles ? " lx-options-tiles" : q.options.length > 3 && q.options.every((o) => o.text.length < 28) ? " lx-options-grid" : ""}`}>
           {q.options.map((o, k) => {
             const state = revealed ? (k === q.answer ? "ok" : pick === k ? "bad" : "dim") : pick === k ? "picked" : "";
             return (
@@ -1051,7 +1408,7 @@ function QuizMode({ lesson, item }: { lesson: Lesson; item?: string }) {
           </button>
         )}
       </div>
-      {!stored && <small>Storage unavailable: scores won't survive a refresh.</small>}
+      {!stored && <small>{COPY.saveFailed}</small>}
     </aside>
   );
   return (
@@ -1138,17 +1495,15 @@ function QuizQuestion(p: { q: Question; index: number; state: QuizState; onAward
 export function PrintShell({ lesson, title, children, tools, head = true, wide }: { lesson: Lesson; title: string; children: ReactNode; tools?: ReactNode; head?: boolean; wide?: boolean }) {
   return (
     <section className={`lx-print${wide ? " lx-print-wide" : ""}`} style={themed(lesson)}>
-      <div className="lx-noprint lx-print-bar">
-        <a className="back-link" href={href(lesson.id)}>
-          ← {lesson.title}
-        </a>
-        <span className="lx-print-tools">
-          {tools}
-          <button className="primary" onClick={() => print()}>
-            <Printer size={17} /> Print
-          </button>
-        </span>
-      </div>
+      <LessonBar lesson={lesson}>
+        {tools}
+        <button className="primary" onClick={() => print()}>
+          <Printer size={17} /> Print
+        </button>
+      </LessonBar>
+      <p className="cp-print-brand" aria-hidden="true">
+        <Mark size={14} /> {BRAND.wordmark}
+      </p>
       {head && (
         <div className="lx-print-head">
           <small>{lesson.kicker}</small>
@@ -1278,6 +1633,8 @@ function PrintView({ lesson, mode }: { lesson: Lesson; mode: Mode }) {
       if (s.kind === "photo" || s.kind === "checkpoint") add(s.photo);
       if (s.kind === "big") add(s.image);
       if (s.kind === "map") add(s.image);
+      if (s.kind === "picture-game") s.cards.forEach((c) => add(c.image));
+      if (s.kind === "lab") s.words?.forEach((w) => add(w.meme));
     });
     lesson.quiz.forEach((q) => add(q.meme));
     add(lesson.celebration);
@@ -1293,7 +1650,7 @@ function PrintView({ lesson, mode }: { lesson: Lesson; mode: Mode }) {
             <h3>Factual sources</h3>
             <ol className="lx-sources">
               {lesson.sources.map((s) => (
-                <li key={s.url}>
+                <li key={`${s.url}:${s.label}`}>
                   <a href={s.url}>{s.label}</a>
                   <br />
                   <small>Supports: {s.supports}</small>
@@ -1346,6 +1703,9 @@ function PrintView({ lesson, mode }: { lesson: Lesson; mode: Mode }) {
   return (
     <PrintShell lesson={lesson} title="Teacher notes and answer key">
       {lesson.credits && <p>{lesson.credits.join(" · ")}</p>}
+      {lesson.keyNotes?.map((k) => (
+        <div key={k.title} className="lx-print-block"><h3>{k.title}</h3><ul className="lx-key">{k.items.map((t) => <li key={t}>{t}</li>)}</ul></div>
+      ))}
       {lesson.steps.map((s) => s.kind === "exercise" ? (
         <div key={s.id} className="lx-print-block"><h3>{s.title} · separate practice score /{s.exercise.items.length}</h3>
           {s.exercise.evidence && <p>{s.exercise.evidence}</p>}
@@ -1401,6 +1761,9 @@ function PrintView({ lesson, mode }: { lesson: Lesson; mode: Mode }) {
                     — {s.reveal.name}, {s.reveal.place}
                   </>
                 )}
+                {s.kind === "photo" && s.reveal && <>
+                  {" — "}{s.reveal.place}. {s.reveal.facts.map(f => `${f.label}: ${f.text}`).join(" ")}
+                </>}
                 {s.notes && <> — {s.notes}</>}
               </li>
             ))}
@@ -1474,7 +1837,7 @@ function FormView({ lesson, form }: { lesson: Lesson; form: Form }) {
   return (
     <PrintShell lesson={lesson} title={form.title} tools={tools} head={false}>
       <p className="lx-noprint lx-form-help">
-        Typing is optional: answers are saved on this device only, separately from quiz scores. {!stored && "Storage is unavailable, so answers won't survive a refresh. "}
+        Typing is optional: answers are saved on this device only, separately from quiz scores. {!stored && `${COPY.saveFailed} `}
         {form.origin}
       </p>
       {form.pages.map((page, pi) => (
@@ -1497,6 +1860,7 @@ function FormView({ lesson, form }: { lesson: Lesson; form: Form }) {
             <div className={`lx-fblock lx-f-${b.layout}`} key={bi}>
               {b.title && <h2>{b.title.toUpperCase()}</h2>}
               {b.intro && b.layout !== "inline" && <p className="lx-fintro">{b.intro}</p>}
+              {b.layout === "drawing" && <div className="lx-drawing-box" role="img" aria-label="Blank space for drawing on paper" />}
               {b.layout === "table" && (
                 <table className="lx-ftable">
                   <tbody>
@@ -1644,7 +2008,7 @@ function Research({ lesson, cards }: { lesson: Lesson; cards: ResearchCard[] }) 
               <RotateCcw size={14} /> Reset list
             </button>
           )}
-          {!stored && <small>Storage unavailable: changes won't survive a refresh.</small>}
+          {!stored && <small>{COPY.saveFailed}</small>}
         </div>
       </div>
       <div className="lx-print-block">

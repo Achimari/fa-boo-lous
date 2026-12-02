@@ -44,6 +44,7 @@ export type Quiz = {
   subtitle: string;
   intro: string;
   sections: Section[];
+  series?: { name: string; part: number };
   /** Photo credits, required by the images' licences. */
   credits?: string[];
 };
@@ -57,6 +58,7 @@ const tf = [
 export const quizzes: Quiz[] = [
   {
     id: "school-of-rock",
+    series: { name: "School of Rock", part: 1 },
     icon: "🎸",
     kicker: "ENGLISH · FILM SCENE QUIZ",
     title: "School of Rock",

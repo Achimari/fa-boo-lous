@@ -10,12 +10,25 @@ import rockBand from "./lessons/rock-band";
 import supermarket, { type ShopLesson } from "./lessons/supermarket";
 import { createPeppaLessons } from "./lessons/peppa";
 import { createBenchLesson } from "./lessons/bench";
+import { createButterflyLesson } from "./lessons/butterfly";
+import { createTeethLesson } from "./lessons/teeth";
+import { createChristmasLesson } from "./lessons/christmas";
 import ownership from "./lessons/ownership";
 import weather from "./lessons/weather";
 import beautyTwo from "./lessons/beauty-2";
+import addition from "./lessons/addition";
+import rockBingo from "./lessons/rock-bingo";
+import scienceOfThinking from "./lessons/science-of-thinking";
+import inventors from "./lessons/inventors";
+import weirdLaws from "./lessons/weird-laws";
+import multiplication from "./lessons/multiplication";
+import luck from "./lessons/luck";
+import foodAdventure from "./lessons/food-adventure";
+import type { Studio } from "./studio/types";
 
 /** A picture with its credit. `src` is relative to public/. */
-export type Media = { src: string; alt: string; credit?: string; licence?: string; source?: string };
+/** `still`: a first-frame image shown instead of an animated GIF when the viewer prefers reduced motion. */
+export type Media = { src: string; alt: string; credit?: string; licence?: string; source?: string; still?: string };
 /** Humour is kept apart from documentary photos: memes only ever render in the meme slot. */
 export type Meme = Media & { caption: string };
 
@@ -41,17 +54,20 @@ export type Step = StepBase &
     /** A map with a text legend; pins are % positions on the image so labels stay readable text. */
     | { kind: "map"; image: Media; legend: { color: string; label: string; text: string }[]; pins?: { x: number; y: number; label: string; left?: boolean }[] }
     | { kind: "poll"; options: string[] }
+    | { kind: "picture-game"; cards: { word: string; image: Media }[] }
     | { kind: "discuss"; prompts: string[]; starters?: string[]; followUps?: string[]; write?: boolean }
     | { kind: "vocab"; words: { word: string; meaning: string; example?: string }[]; starters?: string[] }
     | { kind: "question"; question: Question; discuss?: string }
     /** Identity stays out of the slide (and alt text) until the matching checkpoint. */
-    | { kind: "photo"; photo: Media; prompts: string[] }
+    | { kind: "photo"; photo: Media; prompts: string[]; reveal?: Reveal; revealLabel?: string }
     | { kind: "table"; columns: string[]; rows: string[]; instructions: string[] }
     | { kind: "video"; youtube: string; start?: number; end?: number; prompt: string; configKey?: string }
     | { kind: "exercise"; exercise: GapExercise }
     | { kind: "dialogue"; task: DialogueTask }
     | { kind: "checkpoint"; photo: Media; reveal: Reveal; check: Question; discuss: string }
     | { kind: "meme" }
+    /** Interactive blocks of the Luck & Success lesson (src/LuckLab.tsx); each has a static print version. */
+    | { kind: "lab"; lab: "credit" | "words" | "iceberg" | "loop" | "race" | "feed" | "line"; words?: { word: string; meaning: string; example: string; meme: Meme }[] }
   );
 
 export type Source = { label: string; url: string; supports: string };
@@ -61,7 +77,7 @@ export type Field = { id: string; label: string; lines?: number; hint?: string }
 export type FormBlock = {
   title?: string;
   intro?: string;
-  layout: "table" | "inline" | "lines" | "panels" | "list" | "checklist";
+  layout: "table" | "inline" | "lines" | "drawing" | "panels" | "list" | "checklist";
   fields?: Field[];
   panels?: { title: string; fields: Field[] }[];
   items?: string[];
@@ -71,8 +87,16 @@ export type Form = { title: string; subtitle: string; mission: string; footer: s
 /** Offline research material so groups can work without internet. */
 export type ResearchCard = { place: string; group: string; region: string; facts: Fact[]; ideas: string[]; sources: { label: string; url: string }[] };
 
+/** Library filter. Set explicitly on every lesson; never inferred from titles or ids. */
+export const SUBJECTS = { english: "English", maths: "Maths" } as const;
+export type Subject = keyof typeof SUBJECTS;
+/** An established numbered sequence; the overview links every part in order. */
+export type Series = { name: string; part: number };
+
 export type Lesson = {
   id: string;
+  subject: Subject;
+  series?: Series;
   icon: string;
   kicker: string;
   title: string;
@@ -86,6 +110,8 @@ export type Lesson = {
   /** Plain-text credits for legacy lessons that predate structured media. */
   credits?: string[];
   related?: { id: string; label: string }[];
+  /** Extra teacher-key sections (plan, arithmetic, caveats), printed before the quiz key. */
+  keyNotes?: { title: string; items: string[] }[];
   /** Shown on the quiz's final-scores screen. */
   celebration?: Meme;
   /** CSS custom properties that re-colour the shared views (e.g. { "--accent": "#2f7d55" }). */
@@ -98,7 +124,17 @@ export type Lesson = {
   /** One connected student worksheet, using the same lesson content and question types. */
   /** Interactive shopping lesson (maths): stages, cases and memes. */
   shop?: ShopLesson;
+  numberLab?: boolean;
+  multiplicationLab?: boolean;
+  /** The original Fa-Boo-Lous food adventure (src/Adventure.tsx): eight missions, budget and finale. */
+  adventure?: boolean;
+  /** Ready-made files for the teacher (PDFs in public/). */
+  downloads?: { label: string; href: string }[];
   investigation?: { instructions: string; cases: { id: string; icon: string; title: string; scenario: string; teacherNote: string }[] };
+  /** Activity-based studio lesson (default view when present). */
+  studio?: Studio;
+  /** Optional word-bank retrieval round used inside a studio. */
+  review?: GapExercise;
   session?: { exercise: GapExercise; talks: { title: string; prompt: string; starter: string }[]; videoKey?: string; meme: Meme; memeVideo?: Media };
 };
 
@@ -124,6 +160,8 @@ export function fromQuiz(quiz: Quiz): Lesson {
   });
   return {
     id: quiz.id,
+    subject: "english",
+    series: quiz.series,
     icon: quiz.icon,
     kicker: quiz.kicker,
     title: quiz.title,
@@ -136,7 +174,7 @@ export function fromQuiz(quiz: Quiz): Lesson {
   };
 }
 
-export const lessons: Lesson[] = [beautyTwo, weather, ownership, supermarket, createBenchLesson(fromQuiz), ...createPeppaLessons(fromQuiz), rockBand, climate, beauty, ...quizzes.map(fromQuiz)];
+export const lessons: Lesson[] = [foodAdventure, luck, multiplication, createChristmasLesson(fromQuiz), weirdLaws, inventors, scienceOfThinking, rockBingo, addition, beautyTwo, weather, ownership, supermarket, createBenchLesson(fromQuiz), createButterflyLesson(fromQuiz), createTeethLesson(fromQuiz), ...createPeppaLessons(fromQuiz), rockBand, climate, beauty, ...quizzes.map(fromQuiz)];
 export const findLesson = (id?: string) => lessons.find((l) => l.id === id);
 
 /** Conversation prompts are derived from discuss steps, so there is one source of truth. */
@@ -150,15 +188,41 @@ export function conversationOf(lesson: Lesson) {
   );
 }
 
-export const MODES = ["lesson", "presentation", "conversation", "quiz", "worksheet", "activity", "research", "investigation", "key", "handout", "sources"] as const;
+export const MODES = ["lesson", "presentation", "conversation", "quiz", "worksheet", "activity", "research", "investigation", "pack", "key", "handout", "sources"] as const;
 export type Mode = (typeof MODES)[number];
-/** "#/lessons/<id>/<mode>/<item>" → parts. Unknown parts are left for the UI to handle. */
+/** "#/lessons/<id>/<mode>/<item>" → parts. Unknown parts are left for the UI to handle.
+ *  The library keeps its filter in a query: "#/lessons?subject=maths&q=peppa". */
 export function parseRoute(hash: string) {
-  const [, root, id, mode, item] = decodeURIComponent(hash.replace(/^#/, "")).split("/");
+  const [, root, id, mode, item] = decodeURIComponent(hash.replace(/^#/, "").split("?")[0]).split("/");
   if (root !== "lessons") return null;
   return { id: id || undefined, mode: mode as Mode | undefined, item: item || undefined };
 }
 export const href = (...parts: (string | undefined)[]) => "#/" + ["lessons", ...parts.filter(Boolean)].join("/");
+/** The teacher area: the only page outside the lesson routes. */
+export const TEACHERS = "#/teachers";
+/** The library with the teacher's last filter/search, so "All lessons" returns to where they were. */
+const LIBRARY_KEY = "faboolous-library-v1";
+export const libraryQuery = (subject?: Subject | "", q?: string) => {
+  const p = new URLSearchParams();
+  if (subject) p.set("subject", subject);
+  if (q?.trim()) p.set("q", q.trim());
+  const s = p.toString();
+  return s ? `?${s}` : "";
+};
+export function rememberLibrary(query: string) {
+  try {
+    sessionStorage.setItem(LIBRARY_KEY, query);
+  } catch {}
+}
+export function libraryHref() {
+  try {
+    return href() + (sessionStorage.getItem(LIBRARY_KEY) || "");
+  } catch {
+    return href();
+  }
+}
+/** Lessons in the same series, in order. */
+export const seriesOf = (l: Lesson) => (l.series ? lessons.filter((x) => x.series?.name === l.series!.name).sort((a, b) => a.series!.part - b.series!.part) : []);
 
 /* ---------- Team scoring: one point per question per team, toggled by the teacher ---------- */
 export type QuizState = { teams: string[]; awards: Record<string, number[]> };

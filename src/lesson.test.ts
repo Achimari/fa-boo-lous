@@ -1,15 +1,44 @@
 /// <reference types="vite/client" />
 import { expect, test } from "vitest";
 import { answerKey } from "./EnglishQuiz";
-import { answerText } from "./LessonViews";
-import { conversationOf, findLesson, freshQuiz, lessons, loadQuiz, Media, parseRoute, saveQuiz, storageKey, toggleAward, totals } from "./lesson";
+import { answerText, viewsOf } from "./LessonViews";
+import { conversationOf, findLesson, freshQuiz, lessons, libraryQuery, loadQuiz, Media, parseRoute, saveQuiz, seriesOf, storageKey, SUBJECTS, toggleAward, totals } from "./lesson";
 import { quizzes } from "./quizzes";
 
 const beauty = findLesson("beauty-around-the-world")!;
 
-test("registry: new lessons plus all five existing lessons, unique ids", () => {
-  expect(lessons.map((l) => l.id)).toEqual(["beauty-beyond-appearances", "final-weather-report", "psychology-of-ownership", "supermarket-challenge", "kikoriki-the-bench", "peppa-whistling", "peppa-potato-city", "school-rock-band-2", "understanding-climate", "beauty-around-the-world", "school-of-rock", "miss-rabbits-taxi", "amazon-tribes", "airbnb", "kikoriki"]);
+/** The 29 lessons registered before the library was unified (Dec 2026). New lessons may be added; none may vanish. */
+const BASELINE = ["luck-and-success", "multiplication-heist", "christmas-chronicles", "weird-american-laws", "inventors-and-inventions", "science-of-thinking", "school-of-rock-3", "addition-adventure", "beauty-beyond-appearances", "final-weather-report", "psychology-of-ownership", "supermarket-challenge", "kikoriki-the-bench", "kikoriki-the-butterfly", "kikoriki-krashs-new-teeth", "peppa-whistling", "peppa-potato-city", "peppa-mister-skinnylegs", "peppa-pancakes", "peppa-muddy-puddles", "peppa-daddy-loses-his-glasses", "school-rock-band-2", "understanding-climate", "beauty-around-the-world", "school-of-rock", "miss-rabbits-taxi", "amazon-tribes", "airbnb", "kikoriki"];
+
+test("registry: one library holds every earlier lesson exactly once, plus the original maths adventure", () => {
+  const ids = lessons.map((l) => l.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  for (const id of [...BASELINE, "food-adventure"]) expect(ids.filter((x) => x === id), id).toHaveLength(1);
+  // The five original English picker quizzes are ordinary library lessons now.
+  for (const q of quizzes) expect(findLesson(q.id)!.subject).toBe("english");
   for (const l of lessons) expect(new Set(l.steps.map((s) => s.id)).size).toBe(l.steps.length);
+});
+
+test("subjects are explicit and series are ordered", () => {
+  for (const l of lessons) expect(Object.keys(SUBJECTS)).toContain(l.subject);
+  expect(lessons.filter((l) => l.subject === "maths").map((l) => l.id).sort()).toEqual(["addition-adventure", "food-adventure", "multiplication-heist", "supermarket-challenge"]);
+  expect(seriesOf(findLesson("supermarket-challenge")!).map((l) => l.id)).toEqual(["food-adventure", "supermarket-challenge", "addition-adventure"]);
+  expect(seriesOf(findLesson("school-of-rock")!).map((l) => l.id)).toEqual(["school-of-rock", "school-rock-band-2", "school-of-rock-3"]);
+  expect(findLesson("food-adventure")!.title).toBe("Maths Part 1: Fa-Boo-Lous Food Adventure");
+});
+
+test("views come from content: every lesson can start; no tool without data behind it", () => {
+  for (const l of lessons) {
+    const modes = viewsOf(l).map((v) => v.mode);
+    expect(modes[0], l.id).toBe("lesson");
+    expect(modes.includes("quiz"), l.id).toBe(l.quiz.length > 0);
+    expect(modes.includes("presentation"), l.id).toBe(l.steps.length > 0);
+    expect(modes.includes("activity"), l.id).toBe(!!l.form);
+    expect(modes.includes("pack"), l.id).toBe(!!l.studio);
+    expect(modes).toContain("key");
+  }
+  expect(viewsOf(findLesson("supermarket-challenge")!).map((v) => v.mode)).not.toContain("quiz");
+  expect(viewsOf(findLesson("food-adventure")!).map((v) => v.mode)).toEqual(["lesson", "key"]);
 });
 
 test("adapter keeps every existing answer: one quiz item per choice question, one per matching set", () => {
@@ -52,6 +81,10 @@ test("quiz: 5 MC (one per community), 2 matching, 2 true/false, 1 short answer, 
 test("routes", () => {
   expect(parseRoute("#/lessons")).toEqual({ id: undefined, mode: undefined, item: undefined });
   expect(parseRoute("#/lessons/beauty-around-the-world/presentation/check-2")).toEqual({ id: "beauty-around-the-world", mode: "presentation", item: "check-2" });
+  expect(parseRoute("#/lessons?subject=maths&q=pizza")).toEqual({ id: undefined, mode: undefined, item: undefined });
+  expect(parseRoute("#/lessons/food-adventure/lesson/level-3")).toEqual({ id: "food-adventure", mode: "lesson", item: "level-3" });
+  expect(libraryQuery("maths", " pizza ")).toBe("?subject=maths&q=pizza");
+  expect(libraryQuery("", "")).toBe("");
   expect(parseRoute("#/somewhere")).toBeNull();
   expect(parseRoute("")).toBeNull();
 });
@@ -79,7 +112,7 @@ test("lesson state is namespaced and never touches the maths save", () => {
   expect(saveQuiz("airbnb", freshQuiz())).toBe(false);
 });
 
-test("media: every image exists, 12 distinct memes, none on documentary slides", () => {
+test("media: every image exists, 16 distinct memes, none on documentary slides", () => {
   const all: Media[] = [];
   const memes = new Set<string>();
   for (const s of beauty.steps) {
@@ -92,8 +125,8 @@ test("media: every image exists, 12 distinct memes, none on documentary slides",
   }
   beauty.quiz.forEach((q) => q.meme && memes.add(q.meme.src));
   memes.add(beauty.celebration!.src);
-  expect(memes.size).toBe(12);
-  const files = Object.keys(import.meta.glob("../public/**/*.{jpg,png}")).map((f) => f.replace("../public/", ""));
+  expect(memes.size).toBe(16);
+  const files = Object.keys(import.meta.glob("../public/**/*.{jpg,png,webp}")).map((f) => f.replace("../public/", ""));
   for (const src of [...memes, ...all.map((m) => m.src)]) expect(files, src).toContain(src);
   // Alt text must not reveal the community before the checkpoint.
   for (const s of beauty.steps) if (s.kind === "photo") expect(s.photo.alt).not.toMatch(/Afar|Apatani|Bodi|Dayak|Himba/);

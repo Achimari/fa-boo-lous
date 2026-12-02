@@ -8,7 +8,7 @@ test("The Bench: all 15 student answers, controlled reveals and reset", async ({
   await p.goto("/#/lessons");
   await p.getByRole("link", { name: /The Bench · KikoRiki Paint/ }).click();
   await expect(p.getByRole("heading", { name: /The Bench · KikoRiki/ })).toBeVisible();
-  await p.getByRole("link", { name: "Interactive worksheet", exact: true }).click();
+  await p.getByRole("link", { name: "Worksheet", exact: true }).click();
   await expect(p.locator("iframe")).toHaveAttribute("src", /LAisXiVwJqM/);
   const answers = [0, 2, 1, 0, 1, 2, 0, 1, 0];
   for (let i = 0; i < answers.length; i++) await p.locator("fieldset").nth(i).getByRole("radio").nth(answers[i]).check();

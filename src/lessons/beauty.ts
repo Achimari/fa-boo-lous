@@ -1,4 +1,5 @@
-import type { Lesson, Media, Meme, Question } from "../lesson";
+import type { Lesson, Media, Question } from "../lesson";
+import { giphy } from "./giphy";
 
 /*
  * Beauty Around the World — covers ONLY the first five communities in
@@ -52,33 +53,25 @@ const photo = {
   },
 } satisfies Record<string, Media>;
 
-// Reaction images: public-domain artworks and openly licensed photos, captioned by us. Never used on documentary slides.
-const PD = "Public domain";
-const meme = (file: string, alt: string, caption: string, credit: string, source: string, licence = PD): Meme => ({
-  src: DIR + file,
-  alt,
-  caption,
-  credit,
-  licence,
-  source: commons(source),
-});
+// Reaction memes: well-known G-rated GIPHY GIFs in public/lessons/memes/, captioned by us. Never used on documentary slides.
+const g = (file: string, id: string, user: string, alt: string, caption: string) => giphy("memes", file, id, user, alt, caption);
 export const memes = {
-  mirror: meme("meme-grumpy.jpg", "An unimpressed-looking Grumpy Cat.", "POV: the front camera opens before you’re ready.", "Gage Skidmore", "Grumpy_Cat_by_Gage_Skidmore.jpg", "CC BY-SA 3.0"),
-  algorithm: meme("meme-cardsharps.jpg", "Three card players exchanging suspicious looks.", "Me: I have my own style. My algorithm: we have our own style.", "Caravaggio, The Cardsharps (c. 1594)", "Caravaggio_(Michelangelo_Merisi)_-_The_Cardsharps_-_Google_Art_Project.jpg"),
-  oldPhotos: meme("meme-scream.jpg", "The figure in Munch’s The Scream holding their face.", "Finding a photo of the haircut I begged my parents for.", "Edvard Munch, The Scream (1893)", "Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg"),
-  outfit: meme("meme-napoleon.jpg", "Napoleon on horseback pointing confidently ahead.", "Me wearing the outfit I like after everyone gives a different opinion.", "Jacques-Louis David, Napoleon Crossing the Alps (1801)", "David_-_Napoleon_crossing_the_Alps_-_Malmaison1.jpg"),
-  shoes: meme("meme-athens.jpg", "Raphael's painting The School of Athens: philosophers arguing and pointing.", "Me trying to explain why everyone suddenly wears the same shoes.", "Raphael, The School of Athens (1509–11)", "%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg"),
-  returning: meme("meme-prodigal.jpg", "Rembrandt's painting of a father hugging his returning son.", "Fashion trends returning after everyone said “never again”.", "Rembrandt, The Return of the Prodigal Son (c. 1669)", "Rembrandt_Harmensz_van_Rijn_-_Return_of_the_Prodigal_Son_-_Google_Art_Project.jpg"),
-  filter: meme("meme-narcissus.jpg", "Caravaggio's Narcissus staring at his reflection in water.", "Me checking how I look with the new beauty filter. For the 47th time.", "Caravaggio, Narcissus (c. 1597–99)", "Narcissus-Caravaggio_(1594-96)_edited.jpg"),
-  vocab: meme("meme-thinker.jpg", "Rodin's bronze statue The Thinker.", "My brain remembering the meme but forgetting the vocabulary.", "Photo: AndrewHorne; sculpture: Auguste Rodin, The Thinker", "The_Thinker,_Rodin.jpg"),
-  confident: meme("meme-napoleon.jpg", "Napoleon on a rearing horse, pointing dramatically forward.", "Me making a VERY confident prediction from one photo.", "Jacques-Louis David, Napoleon Crossing the Alps (1801)", "David_-_Napoleon_crossing_the_Alps_-_Malmaison1.jpg"),
-  watching: meme("meme-owl.jpg", "A little owl staring sideways with big yellow eyes.", "Me watching the video so I don't miss a single detail.", "Trebol-a (derivative: Stemo)", "Athene_noctua_(cropped).jpg", "CC BY-SA 3.0"),
-  wrong: meme("meme-courbet.jpg", "Courbet's self-portrait: a young man holding his head, eyes wide open in shock.", "When your prediction sounded convincing… until the video started.", "Gustave Courbet, The Desperate Man (1843–45)", "Gustave_Courbet_-_Le_D%C3%A9sesp%C3%A9r%C3%A9_(1843).jpg"),
-  quizTime: meme("meme-scream.jpg", "Munch's painting The Scream.", "When the teacher says “Quiz time. Get into teams.”", "Edvard Munch, The Scream (1893)", "Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg"),
-  suspicious: meme("meme-cardsharps.jpg", "Caravaggio's The Cardsharps: card players exchanging suspicious looks.", "When your team agrees on the answer immediately. Suspicious.", "Caravaggio, The Cardsharps (c. 1594)", "Caravaggio_(Michelangelo_Merisi)_-_The_Cardsharps_-_Google_Art_Project.jpg"),
-  decision: meme("meme-washington.jpg", "Washington standing heroically in a boat crossing an icy river.", "Our team going with answer B. No turning back.", "Emanuel Leutze, Washington Crossing the Delaware (1851)", "Washington_Crossing_the_Delaware_by_Emanuel_Leutze,_MMA-NYC,_1851.jpg"),
-  lost: meme("meme-grumpy.jpg", "Grumpy Cat, a cat with a famously unimpressed face.", "When the other team gets the point you were SURE was yours.", "Gage Skidmore", "Grumpy_Cat_by_Gage_Skidmore.jpg", "CC BY-SA 3.0"),
-  party: meme("meme-bruegel.jpg", "Bruegel's The Peasant Dance: villagers dancing happily.", "Every team after the final score. (Yes, even the last one.)", "Pieter Bruegel the Elder, The Peasant Dance (c. 1567)", "Pieter_Bruegel_the_Elder_-_The_Peasant_Dance_-_WGA3499.jpg"),
+  mirror: g("grumpy-cat", "8CFKqeK9vks3C", "", "Grumpy Cat stares at the camera with a famously unimpressed face.", "POV: the front camera opens before you’re ready."),
+  algorithm: g("side-eye-dog", "Wwn5NKv4At2CIc8XQa", "dani", "A dog on a sofa gives a slow, suspicious side-eye.", "Me: I have my own style. My algorithm: we have our own style."),
+  oldPhotos: g("cringe", "chGqqM3qJDwtzNMCt8", "Alivase", "Mordecai from Regular Show pulls a huge cringing face.", "Finding a photo of the haircut I begged my parents for."),
+  outfit: g("strut", "vw8SGKaY0NVBsdt3ci", "LittleTheMovie", "A girl in a bright pink suit and sunglasses struts confidently down a school corridor.", "Me wearing the outfit I like after everyone gives a different opinion."),
+  shoes: g("pepe-silvia", "9PaC2UWEsnIG6nXcsn", "", "A man in front of a wall of papers and red strings explains a theory, very excited (Pepe Silvia meme).", "Me trying to explain why everyone suddenly wears the same shoes."),
+  returning: g("im-back", "VbhG6l7WHk8LuX68EF", "tophermcgee3", "Woody from Toy Story leans out of a door. Text: I’m back.", "Fashion trends returning after everyone said “never again”."),
+  filter: g("mirror", "sWMvaJsOGVC2Tcykvt", "sakuranomochi", "SpongeBob admires himself in a hand mirror.", "Me checking how I look with the new beauty filter. For the 47th time."),
+  vocab: g("think", "mRh4cLIYhrs9G", "", "Winnie the Pooh taps his head. Text: think, think, think.", "My brain remembering the meme but forgetting the vocabulary."),
+  confident: g("deal-with-it", "ZIHPcum8vBonMjJSoM", "tophermcgee3", "The Doge Shiba Inu gets pixel sunglasses. Text: Deal with it.", "Me making a VERY confident prediction from one photo."),
+  watching: g("owl", "iwPB6ImOThBRSVTmDu", "sandiegozoo", "A small owl stares straight at the camera with big yellow eyes.", "Me watching the video so I don't miss a single detail."),
+  wrong: g("pikachu", "3kzJvEciJa94SMW3hN", "", "Pikachu with its mouth open in shock (Surprised Pikachu meme).", "When your prediction sounded convincing… until the video started."),
+  quizTime: g("panic", "QixT8vXzL0fcc", "", "Kermit the Frog flails his arms. Text: PANIC!!!", "When the teacher says “Quiz time. Get into teams.”"),
+  suspicious: g("fry", "PLFUhxdKbAAEM", "", "Fry from Futurama narrows his eyes suspiciously (Not sure if… meme).", "When your team agrees on the answer immediately. Suspicious."),
+  decision: g("lets-do-this", "VgSjnwSoqiPjRRIJ1F", "dreamworks", "Po from Kung Fu Panda jumps into a pose. Text: Let’s do this!", "Our team going with answer B. No turning back."),
+  lost: g("sad-sponge", "0T1tm4a0mrDXXJBO4g", "chuckdin", "SpongeBob sits with a very sad face, eyes full of tears.", "When the other team gets the point you were SURE was yours."),
+  party: g("carlton", "pa37AAGzKXoek", "", "Carlton from The Fresh Prince of Bel-Air does his famous happy dance.", "Every team after the final score. (Yes, even the last one.)"),
 };
 
 const opts = (...t: string[]) => t.map((text) => ({ text }));
@@ -209,7 +202,7 @@ const quiz: Question[] = [
 ];
 
 const beauty: Lesson = {
-  id: "beauty-around-the-world",
+  id: "beauty-around-the-world", subject: "english",
   icon: "🌍",
   kicker: "ENGLISH · VIDEO LESSON",
   title: "Beauty Around the World",

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Printer } from "lucide-react";
 import type { Lesson } from "./lesson";
 import { href, load, save, storageKey } from "./lesson";
+import { LessonBar } from "./LessonViews";
+import { COPY } from "./brand";
 import "./case-investigation.css";
 
 export default function CaseInvestigation({ lesson }: { lesson: Lesson }) {
@@ -23,7 +25,7 @@ export default function CaseInvestigation({ lesson }: { lesson: Lesson }) {
     setWork({ ...work, selected: next });
   }
   return <section className="oi-investigation">
-    <div className="oi-toolbar"><a href={href(lesson.id)}>← {lesson.title}</a><button onClick={() => print()}><Printer size={16} /> Print pair report</button></div>
+    <LessonBar lesson={lesson}><button className="lx-bar-link" onClick={() => print()}><Printer size={16} /> Print pair report</button></LessonBar>
     <span className="oi-kicker">PAIR INVESTIGATION / NO SINGLE CORRECT RANKING</span>
     <h1>When does it start<br />to feel like yours?</h1>
     <p className="oi-intro">{investigation.instructions}</p>
@@ -49,6 +51,6 @@ export default function CaseInvestigation({ lesson }: { lesson: Lesson }) {
     <section className="oi-ethics"><h2>Clever marketing or manipulation?</h2><ol><li>Which example feels most familiar to you?</li><li>Would it bother you if cancelling or returning it was difficult?</li><li>What would make it easier to say no?</li><li>Have you seen an offer like this before?</li></ol></section>
     <details className="oi-teacher"><summary>Teacher discussion notes · possible explanations</summary>{investigation.cases.map((c) => <p key={c.id}><b>{c.title}:</b> {c.teacherNote}</p>)}</details>
     <div className="oi-toolbar oi-bottom">{reset ? <><span>Clear only this pair investigation?</span><button onClick={() => { setWork({ selected: [], reasons: {}, mechanisms: {} }); setReset(false); }}>Yes, clear investigation</button><button onClick={() => setReset(false)}>Cancel</button></> : <button onClick={() => setReset(true)}>Reset investigation</button>}<a href={href(lesson.id, "activity")}>Open printable worksheet ↗</a></div>
-    {!stored && <p role="status">Storage is unavailable. Your work is usable for this visit but will not survive a refresh.</p>}
+    {!stored && <p role="status">{COPY.saveFailed}</p>}
   </section>;
 }

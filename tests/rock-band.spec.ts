@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const R = "/#/lessons/school-rock-band-2";
+const R = "/#/lessons/school-rock-band-2/lesson";
 const words = [" DISTRACTING ", "fabulous", "style", "wrote", "memorise", "lyrics"];
 const choices = [0, 1, 0, 2, 1, 1];
 async function fillWords(p: Page) {
@@ -14,17 +14,23 @@ test("one lesson, two tasks, conversation breaks and links to part one", async (
   const errors: string[] = [];
   p.on("pageerror", e => errors.push(e.message));
   await p.goto('/#/lessons');
-  await p.getByLabel('Find your next lesson').fill('School Rock');
+  await p.getByLabel("Search lessons").fill('School Rock');
   await expect(p.locator('.lx-card')).toHaveCount(1);
   await p.getByRole('link', {name:/School Rock Band 2 Finding Their Sound/}).click();
+  await expect(p).toHaveURL(/school-rock-band-2$/);
+  // The overview names its place in the series and offers no conversation view (the session has its own talk breaks).
+  await expect(p.getByRole('navigation', {name:'School of Rock series'})).toContainText('School of Rock 3');
+  await p.getByRole('link', {name:'Start lesson'}).click();
   await expect(p.locator('.rs-task')).toHaveCount(2);
   await expect(p.getByLabel('Conversation break')).toHaveCount(3);
   await expect(p.locator('.rs-gaps input')).toHaveCount(6);
   await expect(p.locator('.rs-questions fieldset')).toHaveCount(6);
   await expect(p.getByRole('link', {name:'Conversation',exact:true})).toHaveCount(0);
-  await p.getByRole('link',{name:/School of Rock 1/}).click();
+  await p.goto('/#/lessons/school-rock-band-2');
+  await p.getByRole('navigation', {name:'School of Rock series'}).getByRole('link',{name:/School of Rock$/}).click();
   await expect(p.getByRole('heading',{name:/School of Rock The Battle/})).toBeVisible();
-  await p.getByRole('link',{name:/Continue with School Rock Band 2/}).click();
+  await p.getByRole('navigation', {name:'School of Rock series'}).getByRole('link',{name:/Next in this series/}).click();
+  await p.getByRole('link', {name:'Start lesson'}).click();
   await expect(p.locator('.rs-session')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -90,11 +96,11 @@ test("muted reduced-motion finish, isolated reset and print resources", async ({
   await expect(p.locator('input[type=radio]:checked')).toHaveCount(0);
   expect(await p.evaluate(() => localStorage.getItem('faboolous-v1'))).toBe(mathBefore);
   await p.emulateMedia({media:'print'});
-  await p.goto(`${R}/worksheet`);
+  await p.goto('/#/lessons/school-rock-band-2/worksheet');
   await expect(p.locator('.lx-gap-list li')).toHaveCount(6);
   await expect(p.locator('.lx-gap-list .lx-why')).toHaveCount(0);
   await expect(p.getByRole('button',{name:'Print',exact:true})).toBeHidden();
-  await p.goto(`${R}/key`);
+  await p.goto('/#/lessons/school-rock-band-2/key');
   await expect(p.getByText('Task 1. Word bank · 6 points')).toBeVisible();
   await expect(p.getByText('Task 2. Pick an answer · 6 points')).toBeVisible();
 });

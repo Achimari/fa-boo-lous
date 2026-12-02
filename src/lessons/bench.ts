@@ -1,6 +1,7 @@
 import type { Lesson } from "../lesson";
 import type { Quiz } from "../quizzes";
 import { quizForm } from "../quizForm";
+import { kikorikiTheme } from "./teeth";
 import { memes } from "./beauty";
 
 const VIDEO = "LAisXiVwJqM";
@@ -52,7 +53,8 @@ const evidence = [
 export function createBenchLesson(adapt: (quiz: Quiz) => Lesson): Lesson {
   const lesson = adapt(quiz);
   lesson.meta = "A2–B1 · 25–35 min · 15 worksheet points / 10 team rounds";
-  lesson.related = [{ id: "kikoriki", label: "Meet the KikoRiki characters" }];
+  lesson.related = [{ id: "kikoriki-the-butterfly", label: "Next episode: The Butterfly" }, { id: "kikoriki", label: "Meet the KikoRiki characters" }];
+  lesson.theme = kikorikiTheme;
   lesson.form = quizForm(quiz, { title: "The Bench · KikoRiki quiz", reflection: "What do Krash’s final words tell you about friendship?" });
   lesson.sources = [
     { label: "KikoRiki: The Bench · episode and English captions", url: `https://www.youtube.com/watch?v=${VIDEO}`, supports: "Primary viewing source. English automatic captions retrieved 13 November 2026; teacher notes give approximate ranges from this upload. Auto-captions misspell Krash/Chiko; names follow the channel description. Paraphrased questions, not a copied script. Preview playback before teaching." },

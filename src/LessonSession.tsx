@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, ChevronDown, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { Check, ChevronDown, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { ConfigurableVideo } from "./LessonActivities";
 import type { Lesson } from "./lesson";
-import { href, load, save, storageKey } from "./lesson";
+import { load, save, storageKey } from "./lesson";
+import { LessonBar } from "./LessonViews";
+import { COPY } from "./brand";
 import { acceptsWord } from "./practice";
 import { gradeSession } from "./session";
 import MemeCelebration, { playMlgSound } from "./MemeCelebration";
@@ -50,12 +52,11 @@ export default function LessonSession({ lesson }: { lesson: Lesson }) {
   const talks = config.talks;
   const talk = (index: number) => talks[index] && <aside className="rs-talk" aria-label="Conversation break"><span>LET’S TALK <span>↗</span></span><h3>{talks[index].title}</h3><p>{talks[index].prompt}</p><small>Try: “{talks[index].starter}”</small></aside>;
   return <section className="rs-session">
-    <div className="rs-topline"><a href={href()}><ArrowLeft size={16} /> All lessons</a><div>
-      {lesson.related?.map((r) => <a key={r.id} href={href(r.id)}>{r.label} ↗</a>)}
-      <button onClick={() => setSound(!sound)} aria-pressed={sound} aria-label={sound ? "Mute celebration sound" : "Enable celebration sound"}>{sound ? <Volume2 size={17} /> : <VolumeX size={17} />}<span>Sound {sound ? "on" : "off"}</span></button>
-    </div></div>
+    <LessonBar lesson={lesson}>
+      <button className="lx-bar-link" onClick={() => setSound(!sound)} aria-pressed={sound} aria-label={sound ? "Mute celebration sound" : "Enable celebration sound"}>{sound ? <Volume2 size={17} /> : <VolumeX size={17} />}<span>Sound {sound ? "on" : "off"}</span></button>
+    </LessonBar>
     <div className="rs-heading"><div><span className="rs-label">ENGLISH / WATCH · TALK · PLAY</span><h1>{lesson.title}<span>{lesson.subtitle}</span></h1><p>Two quick tasks. A little conversation. A big finish.</p></div><div className="rs-hero-sticker" aria-label="Six-seven meme">6<span>7</span><small>THE BAND IS BACK.</small></div></div>
-    <nav className="rs-task-nav" aria-label="Lesson tasks"><a href="#word-bank" onClick={(e) => { e.preventDefault(); document.getElementById("word-bank")?.scrollIntoView({ behavior: "instant", block: "start" }); }}><b>01</b> Word bank <span>6 questions</span></a><a href="#pick-answer" onClick={(e) => { e.preventDefault(); document.getElementById("pick-answer")?.scrollIntoView({ behavior: "instant", block: "start" }); }}><b>02</b> Pick an answer <span>{questions.length} questions</span></a><span className="rs-time">A2–B1 · 20–25 min</span></nav>
+    <nav className="rs-task-nav" aria-label="Lesson tasks"><a href="#word-bank" onClick={(e) => { e.preventDefault(); document.getElementById("word-bank")?.scrollIntoView({ behavior: "instant", block: "start" }); }}><b>01</b> Word bank <span>{config.exercise.items.length} questions</span></a><a href="#pick-answer" onClick={(e) => { e.preventDefault(); document.getElementById("pick-answer")?.scrollIntoView({ behavior: "instant", block: "start" }); }}><b>02</b> Pick an answer <span>{questions.length} questions</span></a><span className="rs-time">A2–B1 · 20–25 min</span></nav>
     <div className="rs-layout"><div className="rs-content">
       {config.videoKey && <details className="rs-watch"><summary><span><b>Watch the scene</b><small>Optional · add the teacher’s clip</small></span><ChevronDown size={18} /></summary><ConfigurableVideo configKey={config.videoKey} title={lesson.subtitle} prompt="Watch the band find its sound. Then try the tasks below." /></details>}
       {talk(0)}
@@ -78,12 +79,12 @@ export default function LessonSession({ lesson }: { lesson: Lesson }) {
         {result.perfect && answers.celebrated && <button className="rs-replay" onClick={celebrate}>Replay the meme drop ✦</button>}
       </section>
       {talk(2)}
-      <div className="rs-resources"><details><summary>Teacher notes & resources <ChevronDown size={15} /></summary><div><a href={href(lesson.id, "key")}>Answer key ↗</a><a href={href(lesson.id, "worksheet")}>Print worksheet ↗</a><a href={href(lesson.id, "sources")}>Media credits ↗</a><a href={href(lesson.id, "presentation")}>Presentation view ↗</a></div></details>{confirm ? <div className="rs-reset-confirm"><span>Clear this lesson’s answers?</span><button onClick={() => { setAnswers(empty()); setChecks({ bank: false, choices: false }); setConfirm(false); }}>Yes, start again</button><button onClick={() => setConfirm(false)}>Cancel</button></div> : <button onClick={() => setConfirm(true)}><RotateCcw size={14} /> Start again</button>}</div>
+      <div className="rs-resources">{confirm ? <div className="rs-reset-confirm"><span>Clear this lesson’s answers?</span><button onClick={() => { setAnswers(empty()); setChecks({ bank: false, choices: false }); setConfirm(false); }}>Yes, start again</button><button onClick={() => setConfirm(false)}>Cancel</button></div> : <button onClick={() => setConfirm(true)}><RotateCcw size={14} /> Start again</button>}</div>
     </div><aside className="rs-sidebar">
       <div className="rs-progress"><span className="rs-label">YOUR SET LIST</span><h3>Small steps.<br />Big energy.</h3><div className="rs-progress-track"><span style={{ width: `${result.answered / result.total * 100}%` }} /></div><p>{result.answered} / {result.total} answered</p><ol><li><span>01</span> Fill the gaps {checks.bank && result.bankCorrect === config.exercise.items.length && <Check size={16} />}</li><li><span>02</span> Pick your answers {checks.choices && result.choiceCorrect === questions.length && <Check size={16} />}</li><li><span>✦</span> Unlock the meme drop</li></ol></div>
       <figure className="rs-meme"><div><img src={config.meme.src} alt={config.meme.alt} /><span>six<br /><em>seven.</em></span></div><figcaption>{config.meme.caption}</figcaption><small>Correct answers: +aura. Guessing: also allowed.</small></figure>
       <div className="rs-locked"><span>✦</span><b>{result.perfect && answers.celebrated ? "ABSOLUTE CINEMA" : "LOCKED IN."}</b><small>{result.perfect && answers.celebrated ? "Your encore is unlocked." : "One word at a time."}</small></div>
-      {!stored && <p role="status" className="rs-retry">Storage unavailable. Your answers work for this visit.</p>}
+      {!stored && <p role="status" className="rs-retry">{COPY.saveFailed}</p>}
     </aside></div>
     {celebrating && <MemeCelebration score={result.total} video={config.memeVideo} onClose={closeCelebration} />}
   </section>;

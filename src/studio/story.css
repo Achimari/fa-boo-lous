@@ -1,0 +1,125 @@
+.bs-quiz {
+  max-width: 920px;
+  margin: auto;
+}
+.bs-scene {
+  border-left: 4px solid var(--accent);
+  padding: 4px 0 4px 20px;
+  margin: 0 0 26px;
+}
+.bs-setting {
+  margin: 0 0 14px;
+  font-size: 17px;
+  color: var(--soft);
+  line-height: 1.5;
+}
+.bs-dialogue {
+  display: grid;
+  gap: 12px;
+}
+.bs-dialogue p {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.5;
+}
+.bs-dialogue b {
+  color: var(--accent);
+  font-size: 15px;
+  padding-top: 3px;
+}
+.bs-question.lx-sv {
+  --u: 19px;
+  font-size: 19px;
+}
+.bs-question.lx-sv h2.lx-q-text {
+  font-size: clamp(23px, 2.3vw, 31px);
+  margin: 0 0 18px;
+}
+.bs-question.lx-sv .lx-options {
+  gap: 10px;
+}
+.bs-question.lx-sv .lx-options button {
+  min-height: 54px;
+  padding: 12px 16px;
+  font-size: 19px;
+}
+.bs-actions {
+  margin-top: 20px;
+  gap: 10px;
+}
+.bs-meme {
+  display: grid;
+  grid-template-columns: minmax(150px, 240px) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  margin: 24px 0 0;
+}
+.bs-meme img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.bs-meme figcaption {
+  font-size: 20px;
+  line-height: 1.45;
+  font-weight: 700;
+}
+.bs-ending {
+  padding: 20px;
+  background: #e4f4e5;
+  color: #23452b;
+  border-radius: 12px;
+  margin-top: 24px;
+  font-size: 19px;
+}
+.bs-ending b {
+  font-size: 25px;
+}
+.bs-ending p {
+  margin-bottom: 0;
+}
+.st--beauty .bs-quiz .st-notes {
+  margin-top: 24px;
+}
+@media (max-width: 650px) {
+  .bs-dialogue p {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    font-size: 18px;
+  }
+  .bs-scene {
+    padding-left: 12px;
+  }
+  .bs-dialogue b {
+    padding: 0;
+  }
+  .bs-meme {
+    grid-template-columns: 1fr;
+  }
+  .bs-meme img {
+    max-width: 260px;
+  }
+  .bs-question.lx-sv .lx-options button {
+    font-size: 18px;
+  }
+  .bs-setting {
+    font-size: 16px;
+  }
+}
+@media print {
+  .bs-meme {
+    display: none;
+  }
+  .bs-scene {
+    break-inside: avoid;
+  }
+  .bs-dialogue p {
+    font-size: 12pt;
+  }
+}

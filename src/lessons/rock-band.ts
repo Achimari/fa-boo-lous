@@ -1,4 +1,4 @@
-import type { GapExercise, Lesson, Meme, Question, Step } from "../lesson";
+import type { GapExercise, Lesson, Media, Meme, Question, Step } from "../lesson";
 
 const choice = (id: string, q: string, options: string[], answer: number, why: string): Question => ({ id, type: "choice", q, options: options.map((text) => ({ text })), answer, why, note: "Vocabulary taught in this worksheet; no unverified scene inference." });
 const quiz: Question[] = [
@@ -22,19 +22,21 @@ const quickBank: GapExercise = {
     { text: "We have the music. Now let’s write the ______.", answers: ["lyrics"] },
   ],
 };
-const sixSeven: Meme = {
+export const sixSeven: Meme = {
   src: "lessons/rock-band/six-seven-kid.png", alt: "The six-seven meme personality at an outdoor fan meetup.", caption: "When you hear “six questions”… and your brain adds “seven”.",
   credit: "u/GamerMcNoober; cropped by JohnGold6000; classroom caption added", licence: "CC BY 4.0",
   source: 'https://commons.wikimedia.org/wiki/File:Maverick_Trevillian,_also_known_as_the_%2267_Kid%22_on_a_dirt_bike_-_October_2025_(cropped).png',
 };
 
+export const sixSevenVideo: Media = { src: "lessons/rock-band/six-seven.webm", alt: "A performer makes the alternating six-seven hand gesture.", credit: "Kpubkalanami", licence: "CC0 1.0", source: "https://commons.wikimedia.org/wiki/File:67_Meme_Performance_(6-7,_6_7).webm" };
+
 const lesson: Lesson = {
-  id: "school-rock-band-2", icon: "🎸", kicker: "ENGLISH · MUSIC & TEAMWORK", title: "School Rock Band 2", subtitle: "Finding Their Sound",
+  id: "school-rock-band-2", subject: "english", series: { name: "School of Rock", part: 2 }, icon: "🎸", kicker: "ENGLISH · MUSIC & TEAMWORK", title: "School Rock Band 2", subtitle: "Finding Their Sound",
   summary: "Six missing words, six quick choices and a few things to talk about. Get every answer right for the meme drop.",
   meta: "A2–B1 · 20–25 min · 2 tasks + conversation", theme: { "--accent": "#2856e8" }, steps: [], quiz, celebration: sixSeven,
   session: {
     exercise: quickBank, videoKey: "faboolous-lesson-v1:school-rock-band-2:video", meme: sixSeven,
-    memeVideo: { src: "lessons/rock-band/six-seven.webm", alt: "A performer makes the alternating six-seven hand gesture.", credit: "Kpubkalanami", licence: "CC0 1.0", source: "https://commons.wikimedia.org/wiki/File:67_Meme_Performance_(6-7,_6_7).webm" },
+    memeVideo: sixSevenVideo,
     talks: [
       { title: "Your band. Your rules.", prompt: "What’s your band called? What kind of music do you play?", starter: "Our band is called… We play…" },
       { title: "A little stage presence.", prompt: "Matching outfits or everyone’s own style? Choose one and tell your partner why.", starter: "I would choose… because…" },

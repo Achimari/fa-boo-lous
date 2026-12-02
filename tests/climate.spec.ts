@@ -9,7 +9,7 @@ test("library, direct links, navigation and the warm-up reveal", async ({ page: 
   await p.getByRole("link", { name: /Understanding Climate/ }).first().click();
   await expect(p).toHaveURL(/lessons\/understanding-climate$/);
   await expect(p.getByRole("heading", { name: /Understanding Climate/ })).toBeVisible();
-  for (const label of ["Present", "Conversation", "Team quiz", "Climate Experts worksheet", "Groups & research cards", "Teacher notes & key"])
+  for (const label of ["Presentation", "Conversation", "Team quiz", "Climate Experts worksheet", "Groups & research cards", "Teacher notes & answers"])
     await expect(p.getByRole("link", { name: label, exact: true })).toBeVisible();
   await p.goto(`${C}/presentation/warmup`);
   await p.reload();

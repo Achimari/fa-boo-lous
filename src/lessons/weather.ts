@@ -1,5 +1,7 @@
 import type { Form, Lesson, Media, Meme, Question, Step } from "../lesson";
 import { memes as shared } from "./beauty";
+import { weatherDesk } from "./weather-desk";
+import { memeSources } from "../studio/sources";
 
 // Every forecast, temperature and warning here is invented classroom practice data.
 const choices = (...text: string[]) => text.map((text) => ({ text }));
@@ -149,10 +151,10 @@ const form: Form = {
 };
 
 const weather: Lesson = {
-  id: "final-weather-report", icon: "🌦️", kicker: "English · Final project", title: "Final Project: Weather Report",
-  subtitle: "Your region. Your forecast. Your weather channel.",
-  summary: "Read a forecast map, explore a model report, then create and present your own 1–2 minute weather broadcast in pairs or threes.",
-  meta: "B1–B2 · 55–65 min · pairs / threes", steps, quiz, form,
+  id: "final-weather-report", subject: "english", icon: "🌦️", kicker: "English · Final project", title: "Final Project: Weather Report",
+  subtitle: "Live in 60: Weather Desk",
+  summary: "Catch a bluffing reporter, build your own forecast map, pack for a changing forecast, combine three secret newsroom cards, survive breaking weather and go live for 1–2 minutes.",
+  meta: "B1–B2 · 55–60 min · pairs / threes", steps, quiz, form, studio: weatherDesk,
   related: [{ id: "understanding-climate", label: "Previous lesson: Understanding Climate" }],
   celebration: memes.done, theme: { "--accent": "#287c9a", "--accent-light": "#e4f1f6" },
   credits: ["Teacher-supplied outline and model report; supplied Twinkl worksheet used as a reference. Forecast figures and warnings are invented classroom examples."],
@@ -164,6 +166,8 @@ const weather: Lesson = {
     { label: "Supplied My Weather Report worksheet (Twinkl)", url: "lessons/weather/original-weather-report.pdf", supports: "Original one-page word bank and writing space; added project planner is an original supplement." },
     { label: "Teacher's Google Drive worksheet link", url: "https://drive.google.com/file/d/1ahXJg1L8lrA0nLan4TV-oFlwkEkbMM4A/view?usp=sharing", supports: "Downloaded and checked: same worksheet text as the attachment." },
     { label: "Teacher's Pinterest reference", url: "https://uk.pinterest.com/pin/380554237246605988/", supports: "Image could not be retrieved; lesson uses an original local practice diagram instead." },
+    { label: "Northbay Isle map and forecast data", url: "#/lessons/final-weather-report/lesson/desk", supports: "Original drawing; every place, temperature, warning and scenario is invented classroom data, not a live forecast." },
+    ...memeSources(weatherDesk),
   ],
 };
 export default weather;

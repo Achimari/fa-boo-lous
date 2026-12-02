@@ -1,0 +1,45 @@
+import { useState } from "react";
+import { VAULT_CODE } from "./math";
+import { Feedback, Hint, NumberAnswer, Talk, whole } from "./ui";
+type Solve = (index: number) => void;
+const TITLES = ["Concert venue", "Missing digits", "Gamer's setup", "Factor riddle"];
+
+function Concert({ solve, done }: { solve: Solve; done: boolean }) {
+  const [rows, setRows] = useState(0), [message, setMessage] = useState("");
+  return <><h3>24 rows. 38 seats in every row.</h3><p>Tickets cost $15. <b>How many seats are there?</b> Use the <b>hundreds digit</b> of your seat total for lock 1. Decide which information you need.</p>
+    <svg viewBox="0 0 610 290" className="mh-seats" role="img" aria-label={`24 rows of 38 seats; ${rows} highlighted rows.`}>{Array.from({ length: 24 }, (_, r) => Array.from({ length: 38 }, (_, c) => <rect key={`${r}-${c}`} x={12 + c * 15.5} y={8 + r * 11.5} width="11" height="7" rx="1" fill={r < rows ? "#b74726" : "#cbd8dc"} />))}</svg>
+    <button className="mh-secondary" onClick={() => setRows((rows + 1) % 25)}>Highlight next row</button><p>{rows} highlighted rows × 38 = {rows * 38} seats.</p>
+    <NumberAnswer label="Number of seats" onCheck={s => { if (whole(s) === 912) { solve(0); setMessage("Correct: 24 × 38 = 912. Lock 1 uses the hundreds digit: 9."); } else setMessage("Try the area model. Ticket price is not needed to count seats."); }} /><Feedback>{message || (done ? "Lock 1 already solved. Digit 9 is saved." : "Find the number of seats, not ticket revenue.")}</Feedback>
+    <Hint>24 × 38 = 20 × 38 + 4 × 38. Extra challenge after solving: what is the revenue if all seats sell? It is not needed for the code.</Hint>
+  </>;
+}
+function Missing({ solve, done }: { solve: Solve; done: boolean }) {
+  const [digits, setDigits] = useState(["", "", "", "", ""]), [message, setMessage] = useState("");
+  const labels = ["Missing tens digit of first factor", "Missing ones digit of second factor", "Missing tens digit of units partial product", "Missing hundreds digit of tens partial product", "Missing tens digit of total"];
+  const box = (i: number) => <input aria-label={labels[i]} inputMode="numeric" autoComplete="off" maxLength={1} value={digits[i]} onChange={e => setDigits(old => old.map((v, j) => j === i ? e.target.value.replace(/\D/g, "") : v))} />;
+  return <><h3>Repair the long multiplication.</h3><p>Every box is one digit. Both partial-product rows must work. For lock 2, use the <b>tens digit of the first factor</b>.</p><div className="mh-two"><div className="mh-long" aria-label="Missing-digit long multiplication"><div>{box(0)}<span>4</span></div><div><span>×</span><span>3</span>{box(1)}</div><hr /><div><span>4</span>{box(2)}<span>6</span></div><div><span>1</span>{box(3)}<span>2</span><span>0</span></div><hr /><div><span>2</span><span>1</span>{box(4)}<span>6</span></div></div><div><p>First partial row: first factor × ones digit.</p><p>Second partial row: first factor × 30.</p><p>Add the two rows. Check carries and place value.</p></div></div>
+    <button onClick={() => { if (digits.join("") === "59860") { solve(1); setMessage("All five boxes work: 54 × 39 = 486 + 1620 = 2106. Lock 2 digit: 5."); } else setMessage("Not yet. Check every row: the units partial product, the ×30 row, and their sum must all fit."); }}>Check all five boxes</button><Feedback>{message || (done ? "Lock 2 already solved. Digit 5 is saved." : "Work backward from the ×30 row. There is exactly one solution.")}</Feedback><Hint>The second row ends in 20 and lies between 1,020 and 1,920. Divide a possible row by 30 to test a factor ending in 4. Then check the row beginning with 4.</Hint></>;
+}
+function Gamer({ solve, done }: { solve: Solve; done: boolean }) {
+  const [answer, setAnswer] = useState(""), [beats, setBeats] = useState(""), [message, setMessage] = useState("");
+  const proposed = whole(answer), width = Math.min(100, Math.max(0, (proposed ?? 0) / 21000 * 100));
+  return <><h3>145 points per minute. 45 minutes per day. 3 days.</h3><p>Does Leo beat <b>19,500 points</b>? Find his total and choose your verdict. Lock 3 uses the <b>ones digit of the total</b>.</p><div className="mh-days">{[1, 2, 3].map(day => <div key={day}><b>Day {day}</b><span>145 × 45</span><small>points</small></div>)}</div>
+    <div className="mh-gauge" aria-label={`Proposed total ${proposed ?? 0}; high score 19500`}><div style={{ width: `${width}%` }} /><i style={{ left: `${19500 / 21000 * 100}%` }} /><span>High score: 19,500</span></div>
+    <form className="mh-controls" onSubmit={e => { e.preventDefault(); if (proposed === 19575 && beats === "yes") { solve(2); setMessage("Yes: 145 × 45 × 3 = 19,575, beating the high score by 75. Lock 3 digit: 5."); } else setMessage("Check points for one day, then multiply by three days. Compare your total with 19,500."); }}><label>Leo's total points<input inputMode="numeric" value={answer} onChange={e => setAnswer(e.target.value)} /></label><label>Does he beat the high score?<select value={beats} onChange={e => setBeats(e.target.value)}><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option></select></label><button>Check gamer clue</button></form><Feedback>{message || (done ? "Lock 3 already solved. Digit 5 is saved." : "The bar shows your proposed total; it does not calculate the answer for you.")}</Feedback><Hint>145 × 45 = 145 × 40 + 145 × 5. That gives one day, not three. Extension: what is the minimum whole number of minutes per day needed to beat 19,500 over three days?</Hint></>;
+}
+function Riddle({ solve, done }: { solve: Solve; done: boolean }) {
+  const [probe, setProbe] = useState<number | null>(null), [message, setMessage] = useState("");
+  return <><h3>Three constraints. One number.</h3><ul><li>I am a two-digit multiple of 9.</li><li>My digits multiply to 18.</li><li>My tens digit is smaller than my ones digit.</li></ul><p>Lock 4 uses the <b>ones digit</b> of this number.</p><div className="mh-candidate-grid">{Array.from({ length: 10 }, (_, i) => (i + 1) * 9).filter(n => n >= 10).map(n => <button key={n} className="mh-secondary" aria-pressed={probe === n} onClick={() => setProbe(n)}>{n}</button>)}</div>
+    {probe !== null && <p className="mh-callout">Testing {probe}: {Math.floor(probe / 10)} × {probe % 10} = {Math.floor(probe / 10) * (probe % 10)}. Tens smaller than ones? {Math.floor(probe / 10) < probe % 10 ? "Yes" : "No"}.</p>}
+    <NumberAnswer label="Riddle number" onCheck={s => { if (whole(s) === 36) { solve(3); setMessage("36 fits all three constraints. 63 has the same digit product but fails the order condition. Lock 4 digit: 6."); } else setMessage("Test all three constraints, not just the digit product. In particular, compare the tens and ones digits."); }} /><Feedback>{message || (done ? "Lock 4 already solved. Digit 6 is saved." : "The extra digit-order condition removes the ambiguity in the original riddle.")}</Feedback><Talk>Explain why 63 is a tempting wrong answer. Which single clue rejects it?</Talk></>;
+}
+
+export default function Vault({ solved, unlocked, onSolve, onUnlock }: { solved: number[]; unlocked: boolean; onSolve: Solve; onUnlock: () => void }) {
+  const [clue, setClue] = useState(0), [code, setCode] = useState(""), [message, setMessage] = useState("");
+  return <><p className="mh-eyebrow">04 / escape room · 18 min</p><h2>Four locks. One vault.</h2><p>Teams of 3–4: rotate calculator, modeller, checker and code keeper. Solve each clue before entering the four-digit code. Hints help you reason; they do not silently complete a lock.</p>
+    <div className="mh-locks" aria-label="Vault lock progress">{[9, 5, 5, 6].map((digit, i) => <div key={i} className={solved.includes(i) ? "is-open" : ""}><small>LOCK {i + 1}</small><strong>{solved.includes(i) ? digit : "·"}</strong><span>{solved.includes(i) ? "Solved" : "Locked"}</span></div>)}</div>
+    <nav className="mh-controls" aria-label="Vault clues">{TITLES.map((title, i) => <button key={title} className="mh-secondary" aria-pressed={clue === i} onClick={() => setClue(i)}>{i + 1}. {title}{solved.includes(i) ? " ✓" : ""}</button>)}</nav>
+    {[Concert, Missing, Gamer, Riddle].map((Clue, i) => <section key={i} hidden={clue !== i} className="mh-clue"><Clue solve={onSolve} done={solved.includes(i)} /></section>)}
+    <form className="mh-unlock" onSubmit={e => { e.preventDefault(); if (solved.length !== 4) setMessage("All four clues must be solved first. The vault needs your working, not only a code."); else if (code === VAULT_CODE) { onUnlock(); setMessage("VAULT OPEN. Your multiplication, logic and checking unlocked it."); } else setMessage("Check the extraction rule on each clue. Keep the digits in lock order."); }}><label>Four-digit vault code<input aria-label="Four-digit vault code" value={code} inputMode="numeric" autoComplete="off" maxLength={4} onChange={e => setCode(e.target.value.replace(/\D/g, ""))} /></label><button>{unlocked ? "Check code again" : "Unlock vault"}</button></form><Feedback>{message || (unlocked ? "Vault open. Your successful unlock is saved." : `${solved.length} of 4 clues solved.`)}</Feedback>
+  </>;
+}

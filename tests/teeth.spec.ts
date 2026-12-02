@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test";
+
+test("Krash’s New Teeth: all 15 answers correct, links, conversation, team score and print views", async ({ page: p }) => {
+  const errors: string[] = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ body: "Video frame for offline UI check" }));
+  await p.goto("/#/lessons/kikoriki-the-butterfly");
+  await p.getByRole("link", { name: /Next episode: Krash’s New Teeth/ }).click();
+  await expect(p.getByRole("heading", { name: /Krash’s New Teeth · KikoRiki/ })).toBeVisible();
+  await p.getByRole("link", { name: "Worksheet", exact: true }).click();
+  await expect(p.locator("iframe")).toHaveAttribute("src", /3lRRrsLjeQA/);
+  const answers = [0, 1, 1, 0, 2, 0, 0, 1, 0];
+  for (let i = 0; i < answers.length; i++) await p.locator("fieldset").nth(i).getByRole("radio").nth(answers[i]).check();
+  const pairs = ["C", "B", "E", "A", "F", "D"];
+  for (let i = 0; i < pairs.length; i++) await p.locator(".eq-match select").nth(i).selectOption(pairs[i]);
+  await p.getByRole("button", { name: "Check my answers" }).click();
+  await expect(p.getByRole("status")).toContainText("Everything is correct");
+  await p.goto("/#/lessons/kikoriki-krashs-new-teeth/conversation");
+  await expect(p.locator(".lx-big")).toContainText("loose tooth");
+  await p.goto("/#/lessons/kikoriki-krashs-new-teeth/quiz/s2q0");
+  await p.locator(".lx-award").getByRole("button", { name: "Team A" }).click();
+  await expect(p.locator(".lx-total").first()).toHaveText("1");
+  await p.goto("/#/lessons/kikoriki-the-bench/quiz/s2q0");
+  await expect(p.locator(".lx-total").first()).toHaveText("0");
+  await p.goto("/#/lessons/kikoriki-krashs-new-teeth/presentation/intro");
+  await expect.poll(() => p.locator(".lx-meme img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await p.goto("/#/lessons/kikoriki-krashs-new-teeth/sources");
+  await expect(p.locator("body")).toContainText("Rosa");
+  await p.emulateMedia({ media: "print" });
+  await p.goto("/#/lessons/kikoriki-krashs-new-teeth/activity");
+  await expect(p.locator(".lx-form-page")).toHaveCount(2);
+  await p.goto("/#/lessons/kikoriki-krashs-new-teeth/key");
+  await expect(p.locator(".lx-key").first().locator("li")).toHaveCount(10);
+  expect(errors).toEqual([]);
+});

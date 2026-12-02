@@ -1,29 +1,118 @@
-# Fa-Boo-Lous Food Adventure
+# Curioport
 
-A complete, browser-local Halloween maths game built with React, TypeScript, Tailwind CSS, Framer Motion and Lucide React.
+**Open a lesson. Open a world.** Interactive lessons for curious classrooms.
+
+Curioport brings interactive English and maths lessons together in one library: presentations, conversations, team quizzes, worksheets, workshops and teacher resources. It is a static React site. There are no accounts, no backend and no analytics, and progress stays in the browser that made it.
+
+## What a teacher can do
+
+- **Find a lesson.** `#/lessons` is the library: every lesson in one list, with All / English / Maths filters and search. The filter lives in the URL (`#/lessons?subject=maths&q=pizza`) and comes back when you press "All lessons".
+- **Open a lesson.** Every lesson has the same overview at `#/lessons/<id>`. It shows the subject and series, a summary, **Start lesson** (or **Continue lesson** when the Food Adventure has saved progress), learning tools, teacher resources, "Next in this series" and "Keep exploring".
+- **Teach it your way.** Each lesson offers only the tools its content supports: Presentation (arrow keys to move, N for notes, F for full screen), Conversation, Team quiz and Worksheet, plus lesson-specific workshops, studios and games.
+- **Prepare.** **For teachers** (`#/teachers`) explains how a lesson is organised and what is saved, and lists every lesson's teacher notes & answers, printable packs, handouts, sources & credits and PDFs. Student printouts never include answers.
 
 ## Run
 
 ```sh
 npm install
-npm run dev
+npm run dev            # Vite on http://localhost:5173
+npm run build          # TypeScript check + static site in dist/
 ```
-
-Open the Vite URL (normally http://localhost:5173). `npm run build` checks TypeScript and creates the static `dist/` site.
 
 ## Verify
 
 ```sh
-npm test
+npm test                                  # unit tests (vitest)
 npx playwright install chromium
-npm run dev -- --port 5173
-# In a separate terminal:
-npm run test:e2e
+npx vite --host 127.0.0.1 --port 5173     # the browser tests expect this server; they do not start it
+npm run test:e2e                          # in a second terminal
 ```
 
-The browser tests exercise all eight missions, the four pizza scenarios, incorrect attempts, hints, hard-mode leftovers, practice, persistence, reset, mobile layout and the budget finale.
+`tests/library.spec.ts` opens every registered lesson from its card: overview, Start lesson and every advertised tool. It also covers filters, search and the empty state, School of Rock 1 through refresh and Back/Forward, saved-progress survival and reset isolation, and horizontal overflow at 1366×768, 768×1024 and 390×844. `tests/brand.spec.ts` covers titles, metadata, the teacher area, Continue lesson, rendered contrast and print headers. The other specs cover each lesson's own behaviour.
 
-## Learning design
+## Routes
+
+| Route | What it shows |
+| --- | --- |
+| `#/lessons` | The library (`?subject=english\|maths&q=…` optional) |
+| `#/teachers` | For teachers: how lessons work, saving and privacy, every lesson's teacher resources |
+| `#/lessons/<id>` | The shared lesson overview |
+| `#/lessons/<id>/lesson[/<item>]` | The lesson's own experience (adventure, studio, workshop, shop, session). Lessons without one open their presentation at the first (or named) slide |
+| `#/lessons/<id>/<mode>[/<item>]` | `presentation`, `conversation`, `quiz`, `worksheet`, `activity`, `research`, `investigation`, `pack`, `key`, `handout`, `sources`, only where the lesson has that content. Otherwise the page says "This lesson has no …" |
+
+Any other address (including a clean visit to `/`) opens the library. Every learning view has the same lesson bar: All lessons · Lesson overview · title · current view · the lesson's own controls · Resources.
+
+The Food Adventure's screens can be addressed directly: `…/food-adventure/lesson` (missions), `…/lesson/level-1` to `level-8`, `…/lesson/practice-1` to `practice-8`, `…/lesson/budget`, `…/lesson/finale`. Its Teacher's corner is at `…/food-adventure/key`. Locked parts say what unlocks them.
+
+## Add a lesson
+
+1. Write the lesson in `src/lessons/<name>.ts` as a `Lesson` (`src/lesson.ts`). Give it a unique `id`, a `subject` (`"english"` or `"maths"`), a title, subtitle, summary, icon and content. Add `series: { name, part }` only for a real numbered sequence. List PDFs in `downloads`.
+2. Add it to the `lessons` array in `src/lesson.ts`. The library, overview, lesson bar, Resources menu and For teachers page all read that array.
+3. The available tools come from `viewsOf()` in `src/LessonViews.tsx`, which derives them from the content (slides → Presentation, Worksheet, Slide handout; `quiz` → Team quiz; and so on). Nothing is configured by hand.
+4. Add the ID to `BASELINE` in `src/lesson.test.ts` and run the checks above. The parameterized browser test picks up the new lesson automatically.
+
+## Saving and storage boundaries
+
+Everything is saved in this browser's `localStorage`, one key per lesson or activity:
+
+- `faboolous-v1`: Food Adventure progress and teacher settings
+- `faboolous-lesson-v1:<id>`: team quiz scores; suffixes such as `:form`, `:groups`, `:session-v2`, `:shop`, `:workshop`, `:lab-v1` and `:studio-v1` hold each lesson's own work
+- `faboolous-studio-prefs-v1` and `faboolous-split-v1`: display preferences
+
+The library remembers its filter in `sessionStorage` (`faboolous-library-v1`). Keys keep their original `faboolous` names so existing progress carries over. Each reset asks first and clears only its own lesson or activity. If storage is unavailable, lessons keep working and show: "You can keep learning. Your progress could not be saved on this device." Microphone features stay off until a teacher switches them on. Another browser or device starts fresh.
+
+## Brand and code map
+
+Brand strings: `src/brand.ts`. Mark: `src/Logo.tsx` and `public/favicon.svg`. Shell styles and tokens: `src/curioport.css`. Guidance: [`docs/brand.md`](docs/brand.md). The library, overviews, lesson bar and teacher area are in `src/LessonViews.tsx`; routing and the registry are in `src/lesson.ts`; the header is in `src/App.tsx`.
+
+---
+
+## The Multiplication Heist
+
+Open `/#/lessons/multiplication-heist` or a direct station such as `/#/lessons/multiplication-heist/lesson/equations`. Confident upper-primary/secondary learners; 75-minute core, with 15–25 additional minutes to complete every expert proof. Six live stations preserve the supplied circle, card battle, vault and Heads Up sequence, with an area engine and substantial algebra added.
+
+- **Whizz-Bang:** configurable triggers, circle elimination/restart or practice, a labelled multiples grid that grows enough to include the least common multiple.
+- **Card battle:** a real shuffled 36-card deck (four each of 1–9), six-card rounds without replacement, indexed card selection, checked products, tie pots and six-arrangement product bars. A final unresolved pot stays shared/unclaimed.
+- **Area engine:** proportional SVG rectangles, two factor sliders, independently revealed partial products and checked totals.
+- **Vault:** 912 seats; repaired missing multiplication `54×39=2106`; 19,575 gaming points; unique riddle answer 36. Explicit extraction gives **9556**. All four clues must be solved before the vault opens. The ticket price is extra information for seat count; revenue extension is $13,680.
+- **Equation lab:** balanced operations/undo for three linear problems, including a fractional solution 29/4; two quadratic tasks with sum/product coefficient checks and overlaid graphs, including roots 1/2 and 3; elimination plus graph/substitution for the system with solution (5,4). Station completion requires a linear proof and a quadratic or simultaneous proof. Graphs include value tables; arithmetic uses exact rational pairs, never `eval`.
+- **Heads Up:** hidden cards, product clues, inverse operations and optional algebra clues. Eight vocabulary memes and manual reaction breaks use existing credited stills.
+
+Working remains while switching stations. Only badges, solved locks and vault opening persist across refresh under `faboolous-lesson-v1:multiplication-heist:workshop`; reset is confirmed and does not clear other lessons. Card-round inputs restart on refresh. All maths models and tap-triggered memes run locally; automatic voice recognition depends on browser support, permission and sometimes an online speech provider.
+
+Files: `src/multiplication/` (pure maths, tests, visual models and six station components); `src/lessons/multiplication.ts` (slides, worksheets, notes and quiz). Shared integration adds `Lesson.multiplicationLab`. Print exports and a teacher guide are in `../multiplication-heist/`; downloadable pack is `../multiplication-heist-pack.zip`. Verification: `npm run build`, `npm test`, and `npx playwright test tests/multiplication.spec.ts tests/lessons.spec.ts` with the dev server on port 5173.
+
+## Weird American Laws · Animals & Food
+
+Open `/#/lessons/weird-american-laws` or `/#/lessons/weird-american-laws/presentation/intro`. Assumed teenagers 13+, B1–B2, 55 minutes plus an optional ten-round quiz (+6–8 minutes). The 42 presentation frames connect to the beauty lessons, invite fictional laws, teach eight words, show ten large photo predictions with a single deliberate reveal, play fifteen short video checkpoints, compare three official sources and finish with discussion, a hypothetical council and an exit ticket. No story mode or student accounts.
+
+The supplied video is **The World Made Local, “30 Weird Laws Still on the Books in America”**, ID `NQ2Zvd4Qn1U`. English automatic captions were retrieved 27 November 2026. The requested 0:00–5:17 includes **15 claims**, not ten: eight animal/wildlife items and seven food/drink items. All are covered in order. Integer-second clip boundaries overlap slightly to preserve sentence endings; no excerpt goes past 317 seconds. The following Public Behavior content is excluded. No need to add `authuser=0` to public links. Videos use the existing YouTube embed and original-link fallback.
+
+The lesson consistently distinguishes **video claim**, **narrator's explanation** and **independent evidence**. Kentucky's dyeing-baby-animals restriction is supported by its statute; Arizona's native-plant rule needs qualification; Connecticut's State Library contradicts the bounce-law claim. The other twelve specific stories remain unverified in this research, which does not mean disproved. Related general rules do not validate exact anecdotes. Source links and scope are in `/sources`; full notes are in `/key`. No student opinion or prediction is automatically scored.
+
+`/activity` is the three-page case-notes worksheet: ten photo predictions, all fifteen listening items, evidence and council/exit work. `/worksheet` is extra language/quiz practice. **Voice memes** supports illegal, ban, permit, fine, enforce, repeal, claim and evidence. Speech is opt-in and browser-dependent; tapping the words shows the same local captioned stills. Stop listening during the video. The app does not save audio/transcripts; browser speech services may process audio online.
+
+Ten Wikimedia photographs were downloaded and inspected. Documentary photos illustrate objects/animals; the camel image is from India and is not an Idaho incident photograph. Eight existing credited reaction images are reused with thirteen original captions. Licences and authors: `public/lessons/weird-laws/asset-manifest.json`. Exported PDFs, a teacher guide, media and a portable pack are in `../weird-american-laws/` and `../weird-laws-lesson-pack.zip`.
+
+Content: `src/lessons/weird-laws.ts`; media/captions: `src/lessons/weird-laws-media.ts`. The shared photo-investigation step now accepts an optional `reveal` and `revealLabel`; prior photo/checkpoint lessons keep their original flow. Verification: `npm run build`, `npm test`, `npx playwright test tests/weird-laws.spec.ts tests/lessons.spec.ts tests/inventors.spec.ts tests/voice-memes.spec.ts` (development server on port 5173). Video-parameter tests stub playback and do not claim to test YouTube availability.
+
+## Amazing People · Inventors & Inventions
+
+Open `/#/lessons/inventors-and-inventions` or start at `/#/lessons/inventors-and-inventions/presentation/intro`. Assumed ages 7–10, A1, 45 minutes, with an optional eight-round quiz (+6–8 minutes). The 27 slides include a four-picture memory game, six individual meme vocabulary slides, gestures/mime, three inventor portraits, optional one-minute viewing, now/past voting, grammar repair, inventor matching/interviews, a drawing project and an exit ticket. Existing lessons and maths progress are preserved.
+
+Use **Voice memes** to turn listening on deliberately or tap any of eight words. “Invented” triggers **invent**; phone, lightbulb, aeroplane and plane are aliases. Each trigger shows a saved, captioned reaction image and the word. The microphone depends on browser speech support, permission and usually internet; manual buttons work locally. Stop listening during videos. Browser speech services may process audio; this app does not save recordings/transcripts. Existing GIF vocabulary lessons keep their original behaviour.
+
+The **project sheet** (`/activity`) has a blank drawing space, two core sentence frames and an optional second page for listening/retrieval. `/worksheet` supplies language practice; `/key` has quiz answers and teacher notes; `/sources` links factual sources, three web-found video choices, the supplied URLs, Baamboozle and media credits. Teacher guide and exported PDFs are in `../inventors-and-inventions/`.
+
+Seven Wikimedia photographs were downloaded; six credited local reaction images are reused with eleven original captions. Full media records and licence URLs: `public/lessons/inventors/asset-manifest.json`. The core lesson works without external video services after the local app loads. This is not an offline-installable PWA. Web-found video titles/topics were checked, but full playback/transcripts were unavailable; preview before class. The supplied video and Twinkl page remain unverified optional references. Assessment uses independently sourced lesson content.
+
+Content: `src/lessons/inventors.ts`; photos/captions: `src/lessons/inventors-media.ts`; shared memory activity: `src/PictureGame.tsx`. New shared content variants: `Step.kind = "picture-game"` and `FormBlock.layout = "drawing"`. Checks: `npm test`, `npm run build`, `npx playwright test tests/inventors.spec.ts tests/voice-memes.spec.ts tests/lessons.spec.ts` (with the development server on port 5173).
+
+## Maths Part 1: Fa-Boo-Lous Food Adventure
+
+The original browser-local Halloween maths game (`food-adventure`). Its browser tests (`tests/adventure.spec.ts`) cover all eight missions, the four pizza scenarios, incorrect attempts, hints, hard-mode leftovers, practice, persistence, reset, mobile layout and the budget finale.
+
+### Learning design
 
 `src/spec.json` preserves the supplied specification. The adventure uses its original questions and answers. Easy supplies a visible initial strategy; Medium requires independent planning; Hard adds explicit leftover calculations. No mode has a countdown. Practice generates different, mathematically valid quantities and does not change saved adventure scores. Every activity supports keyboard/touch; the cake basket also accepts drag-and-drop.
 
@@ -31,13 +120,13 @@ Stars: three for an independent first attempt, two after hints, one after retryi
 
 The final challenge requires cakes, crisp servings and two pizza slices for each guest, using minimum whole packs. Prices are explicitly fictional and teacher-editable. Its budget is the minimum plan cost plus five coins, so edited prices always leave a feasible challenge. Easy/Medium/Hard use 12/20/28 guests respectively.
 
-## Privacy and storage
+### Privacy and storage
 
 No accounts, backend, analytics or personal information. Progress and teacher settings use `faboolous-v1` in localStorage on this browser. Teacher results show the best completed run per mission, not cross-device or class-wide tracking. Reset clears progress and restores settings. If browser storage is unavailable, play continues with a visible notice. Fonts fall back locally if the Google Fonts stylesheet cannot load.
 
-## Project structure
+### Project structure
 
-- `src/App.tsx`: screens, navigation, progress, teacher controls and budget finale
+- `src/Adventure.tsx`: screens, routes, progress, teacher controls and budget finale
 - `src/Activity.tsx`: eight interactive activities and accessible controls
 - `src/game.ts`: content, maths, scoring, practice and persistence
 - `src/Scene.tsx`: original vector monster and progressive party scene
@@ -47,7 +136,7 @@ No accounts, backend, analytics or personal information. Progress and teacher se
 
 # English lessons
 
-The site also hosts teacher-led English lessons. Click **Lessons** in the top navigation, or open a lesson directly.
+Teacher-led English lessons. Open them from the library (filter **English**), or open a lesson directly.
 
 ## Start
 
@@ -75,7 +164,7 @@ npm run dev          # http://localhost:5173
 
 If another project's dev server is also on port 5173, `localhost` may open that one instead. Use `http://127.0.0.1:5173/…` in that case.
 
-Every slide has its own URL (e.g. `…/presentation/check-3`), so links can be copied and refresh, Back and Forward all work. Unknown lessons, views or slides show a clear message. The same views exist for all five older lessons, e.g. `#/lessons/airbnb/presentation`. Their original interactive worksheets are at `#/lessons/<id>/worksheet`, and the **English quiz** tab still works as before.
+Every slide has its own URL (e.g. `…/presentation/check-3`), so links can be copied and refresh, Back and Forward all work. Unknown lessons, views or slides show a clear message. The same views exist for all five older lessons, e.g. `#/lessons/airbnb/presentation`. Their original interactive worksheets are at `#/lessons/<id>/worksheet`; the separate English quiz picker has been replaced by the library's English filter.
 
 ## Teaching controls
 
@@ -120,20 +209,8 @@ All images were downloaded from Wikimedia Commons into `public/lessons/beauty/`.
 | bodi.jpg | Photo 3 (Ka'el ceremony) | Omobesa | CC BY-SA 4.0 |
 | dayak.jpg | Photo 4 | Safriekalilucharles | CC BY-SA 4.0 |
 | himba.jpg | Photo 5 | Lele0804 | CC BY-SA 4.0 |
-| meme-athens.jpg | "…everyone suddenly wears the same shoes" | Raphael | Public domain |
-| meme-prodigal.jpg | "Fashion trends returning…" | Rembrandt | Public domain |
-| meme-narcissus.jpg | Beauty-filter joke | Caravaggio | Public domain |
-| meme-thinker.jpg | "…remembering the meme but forgetting the vocabulary" | AndrewHorne / Rodin | Public domain |
-| meme-napoleon.jpg | Confident prediction | J.-L. David | Public domain |
-| meme-owl.jpg | Watching the video | Trebol-a (derivative: Stemo) | CC BY-SA 3.0 |
-| meme-courbet.jpg | "When your prediction sounded convincing…" | Courbet | Public domain |
-| meme-scream.jpg | "Quiz time" | Munch | Public domain |
-| meme-cardsharps.jpg | "Team agrees immediately. Suspicious." | Caravaggio | Public domain |
-| meme-washington.jpg | "Going with answer B" | Leutze | Public domain |
-| meme-grumpy.jpg | Lost point | Gage Skidmore | CC BY-SA 3.0 |
-| meme-bruegel.jpg | Final-score celebration | Bruegel | Public domain |
 
-The 12 meme moments are real reaction images with our own captions: classical-art memes plus Grumpy Cat. Branded meme templates (Drake, Distracted Boyfriend, etc.) are copyrighted with no reuse licence, so they were not used. Memes appear only in their own frame and never on documentary photos. Documentary photos showing nudity were excluded. Photo alt text is neutral so it doesn't reveal the community before the checkpoint. The recall slide reuses `public/quiz/rainforest.jpg` from the Amazon lesson.
+The 16 meme moments are real internet memes from GIPHY (all G-rated), with our own captions: Grumpy Cat, Side-eye dog, Surprised Pikachu, Kermit's panic, Suspicious Fry, Doge “Deal with it”, Pepe Silvia, Woody “I'm back”, Pooh “Think, think”, Carlton's dance and more. Files are in `public/lessons/memes/` and are shared by many lessons through `memes` in `src/lessons/beauty.ts`. Memes appear only in their own frame and never on documentary photos. Documentary photos showing nudity were excluded. Photo alt text is neutral so it doesn't reveal the community before the checkpoint. The recall slide reuses `public/quiz/rainforest.jpg` from the Amazon lesson.
 
 ### Known gaps
 
@@ -161,16 +238,12 @@ B1–B2, about 60 minutes plus group presentations (usually at the start of the 
 | temperate.jpg | Table Mountain, Cape Town | South African Tourism | CC BY 2.0 |
 | continental.jpg | Riga in winter | Lee Vilenski | CC BY-SA 4.0 |
 | polar.jpg | Paradise Harbour, Antarctica | Liam Quinn | CC BY-SA 2.0 |
-| meme-caillebotte.jpg | "The weather forecast: bring options." | Caillebotte | Public domain |
-| meme-suitcase.jpg | "Me packing for every possible season." | Familydestinationsguide.com Images | CC BY 2.0 |
-| meme-monet.jpg | "Sunglasses AND an umbrella" | Monet (NGA) | CC0 |
-| meme-wanderer.jpg | "…after finding ONE reliable source." | C. D. Friedrich | Public domain |
 
-The other 6 of the 10 memes reuse the Beauty lesson's files with new captions: The Thinker (one cold day ≠ climate), owl, Scream, Napoleon (third-person "s"), Washington and Bruegel.
+All 10 memes are G-rated GIPHY GIFs in `public/lessons/memes/`: a chaotic TV forecast, Mickey packing, “Why not both?” and a jumping high-five, plus 6 shared reactions from the Beauty set with new captions.
 
 ## Supermarket Challenge (second maths lesson)
 
-Direct link: `#/lessons/supermarket-challenge` (steps: `…/lesson/prices`, `scan`, `stories`, `shops`, `budget`, `explain`, `bonus`).
+Direct link: `#/lessons/supermarket-challenge` (overview), `…/lesson` (journey; steps: `…/lesson/prices`, `scan`, `stories`, `shops`, `budget`, `explain`, `bonus`).
 Printables: `…/worksheet` (student worksheet) and `…/key` (answer key with working, pacing and mission examples).
 
 - **Prices live once**, in `src/shop.ts` → `PRODUCTS`, in integer cents (€1.50 = `150`). The two-shop table is `SHOPS` and the offers are `OFFERS`, both kept apart from the standard list. All money maths uses cents; only `euro()` formats.
@@ -314,10 +387,141 @@ Files: `src/lessons/weather.ts`, the registry entry in `src/lesson.ts`, and `pub
 
 ## Beauty, Part 2: Beyond Appearances
 
-`/#/lessons/beauty-beyond-appearances` continues Beauty Around the World, with automatic links in both directions. B1–B2, 60–65 minutes when selecting 2–3 of the six discussion dilemmas. Includes an original reflective teacher opening, five short video excerpts, observation notes, a source check, everyday dilemmas, an ungraded philosophical vote, a 60–90 second speech task, peer feedback, a two-page saved/printable planner and an optional six-round argument/vocabulary quiz. Opinions are never automatically graded.
+`/#/lessons/beauty-beyond-appearances` is now **The Photo Day Mystery**, a complete fictional story for A2–B1 (approximately 30–40 minutes). Maya and Noah receive a Photo Day invitation, try MirrorMix, follow a shoe trend, visit a gallery, learn why a cup matters, discover an edited photo, check a mystery message, make a new plan and reach Photo Day. Each of the nine chapters contains two short dialogue quizzes with three choices. The former budgeting, debate, courtroom and abstract-speech activities have been replaced.
 
-The English auto-captions of EBKT8MegMus were retrieved and checked for Part 2: Kayan 4:45–5:19; Mundari 6:04–6:22; Mursi 6:46–6:56; Mwila 7:31–8:03; Yanomami 8:44–9:17. The excerpts deliberately avoid unsupported origin stories, graphic procedure descriptions and the disparaging Yanomami generalisation after 9:17. Narrator claims are separated from observations; no exact ingredients, neck-coil weights or medical effects are assessed. Mursi Online supplies an explicit challenge to the slave-trade origin story. No new PowerPoint was supplied: paused video frames support predictions instead of a claimed photo deck.
+The 18 questions check story details and simple vocabulary such as trend, edited and comfortable. Wrong answers can be retried; an explicit answer reveal does not complete a quiz. Both answers must be checked correctly to complete a chapter. Eleven captioned meme reactions unlock after correct answers, respect the global meme preference and reuse credited local images. Every opinion/partner question is optional and ungraded. The ending resolves the app mystery and shows friends respecting different tastes.
 
-Discussion scenarios cover filters, school appearance rules, conformity, meaningful objects, an audience-free world and compliments beyond appearance. Abstract questions cover beauty and memory, perfection, authenticity and the difference between personal preference and a social standard. The speech asks for a claim, one cultural example, one everyday/imagined example, a counterargument and a closing question. Students can use fictional people rather than share personal appearance concerns. Four paragraphs of the original teacher opening are stored in `openingSpeech`; full text is also in the opening slide's teacher notes. Two captioned reaction images reuse credited Part 1 assets.
+The same question objects supply the presentation, 18-round team quiz, three-page story worksheet, printable story pack and teacher key. Story block answers and chapter completion persist in the existing separate Studio storage. New chapter and question IDs keep previous Beauty Lab completions from marking the new story finished. The Block World map is now Photo Day Studio with nine corresponding stops; turning it off preserves story answers. A presentation question can open its corresponding story block in Block World.
 
-Implementation: one content file `src/lessons/beauty-2.ts` and one registry entry. Existing presentation, conversation, print and scoring tools are reused. `tests/beauty-2.spec.ts` verifies links, opening notes, the final excerpt boundary, source-check slide, all images, discussion scenarios, saved work, mobile width and print separation.
+Five optional gallery clips preserve the previously verified boundaries: Kayan 4:45–5:19, Mundari 6:04–6:22, Mursi 6:46–6:56, Mwila 7:31–8:03 and Yanomami 8:44–9:17. Only visible adornment is checked; no medical or origin claims are assessed. Captions and source context remain teacher resources. Memes target the fictional app and the learners' reactions, never the communities shown.
+
+Content: `src/lessons/beauty-story.ts`, with lesson views generated in `beauty-2.ts`. `src/studio/StoryQuiz.tsx` renders the dialogue, checks answers and reveals the meme reward. `tests/studio-beauty.spec.ts` covers every answer, retries, deliberate reveals, state persistence, all chapter rewards, ending, media, gallery clips, print and phone layouts. `tests/beauty-2.spec.ts` checks presentation continuity, images, the team key, links and handout.
+
+## Maths Part 3: Number Explorers
+
+Open `/#/lessons/addition-adventure/lesson` for the six-station workshop. The Supermarket Challenge links forward to it; the workshop links back. Presentation, conversation, four-round teacher-led review, the two-page project worksheet, teacher key, sources and handout remain available through the shared lesson tools. Core number work stays within 20, with explicit optional two-step story challenges up to 100.
+
+- `.../lesson/count`: tap the next number in forwards/backwards/twos sequences; all three complete the counting badge. Partner extension: one more using 0–19 cards.
+- `.../lesson/counters`: place/remove blue and orange counters in two ten frames; both group counts must match. Includes 15+3, 8+5, 7+7, 10+9, optional first-group scaffold and two-dice models. The make-ten prompt splits 8+5 into 2 and 3.
+- `.../lesson/line`: select one landing number at a time for 8+5, 15+3 or 14−6. Starting positions are not counted as jumps. A narrow screen scrolls the 0–20 line inside its own container.
+- `.../lesson/stories`: support to 10, core to 20 and stretch to 100. Selected stories adapt the linked Twinkl sheets; missing-acorn and robot-error tasks are original additions. Each two-step challenge checks both answers. Hints show a strategy; correct feedback shows working. Tens/ones on paper replace the within-20 line for stretch.
+- `.../lesson/maze`: original 3×3 autumn route, with eight mixed-operation clearings and a picnic finish. Wrong branches retain position and allow a retry. The user-supplied Education.com sheet is **addition-only**, so it is preserved as the original paper alternative, not described as the mixed maze.
+- `.../lesson/finish`: the four requested exit questions, automatically checked without a timer, followed by a spoken explanation.
+
+Station badges persist under `faboolous-lesson-v1:addition-adventure:lab-v1`; models, jumps and typed exercise answers reset on leaving their station. Badge reset requires confirmation and affects only this workshop. Original maths progress, quiz points and other lessons are separate. Each station gives one completion badge, except counting which requires all three patterns; repeated correct checks never duplicate badges. One successful counter model, one number-line task and one complete story earn their corresponding badges. Additional models and stories are optional.
+
+The three original supplied PDFs were downloaded and inspected: middle cards (7 pages, within 20), higher cards (6 pages, questions to 100), and the Education.com addition-to-20 maze (1 page, visually checked). Unmodified copies are under `public/lessons/addition/` and linked under teacher resources because the original packs may include keys. All new automatic answers, hints and teacher working derive from the data in `src/numberLab.ts`. `src/lessons/addition.ts` holds slides, vocabulary, pacing, partner tasks, printable form and teacher notes. The interactive renderer is `src/NumberWorkshop.tsx`, with scoped `src/number-lab.css`; `Lesson.numberLab` enables it without another App screen. Native buttons allow tap and keyboard play; colour groups have accessible text labels, feedback is announced, motion is restrained and no sound/autoplay is required.
+
+Suggested pacing: 6 min warm-up, 5 vocabulary with gestures, 10 counters, 8 visual strategies, 10 differentiated stories, 10 maze and 6 exit/reflection (55 min plus transitions). Choose tasks rather than require all extensions. `src/numberLab.test.ts` checks integer answers, number-line direction/bounds, make-ten splits, maze progression and story answers. `tests/number-lab.spec.ts` exercises all six stations, two-colour model validation, jump counting, two-step stories, wrong/correct maze branches, persistence/reset isolation, responsive widths, keyboard controls, original PDFs, lesson links and print output.
+
+
+## Focused blocks and story worlds
+
+Studio lessons now show one block at a time. Evidence checks use one question per block; sorting, writing fields and vocabulary gaps are split into groups of three. Previous/Next and the block overview keep navigation explicit. Direct activity links still work; a selected block uses `activity~block~part` in the hash. Stored block IDs stay unchanged, so previous answers, role cards, project notes and completion records survive the layout change. Supplemental talk, reactions and help expand separately. Navigation stays below the task without covering answers.
+
+Block World also supports `peppa-pancakes` (Pancake Kitchen), `peppa-mister-skinnylegs` (Spider Garden), and `kikoriki-the-butterfly` (Butterfly Meadow). These reuse the existing verified episode steps and answer keys. Discussion prompts become individual blocks, each choice question has its own screen, and vocabulary matching keeps native selects. Story answers, checked status and deliberate reveals persist in the Studio's existing separate storage namespace. Discussion completion is self-reported, never an opinion grade. Original worksheets, team quizzes, presentations and teacher keys remain accessible; the presentation toolbar can open its current story step in Block World. The Pancakes embed stops at 4:45 before the next story in the supplied upload.
+
+The mission board offers the full map. During an activity, the avatar/progress bar stays visible and the map opens on request, giving the task the full width. Game preference, local work and completed objectives survive mode changes. All world artwork is original SVG block geometry; no Roblox account or external game service is required. `src/studio/frames.ts` owns pagination, `episodes.ts` adapts story data, and `EpisodeStep.tsx` saves/checks story answers. `tests/studio-episodes.spec.ts` verifies all original story answers, matching, mode changes, refresh, direct links, packs and phone layouts. Existing Studio browser tests use the visible block overview to reach each task.
+
+## The Science of Thinking (video discussion lesson)
+
+Open `/#/lessons/science-of-thinking` → **Present**. B1 (A2 sentence starters on every talk slide), 45–55 min, teacher-led with pair talk. No story: 29 slides of watch → talk → quick check, with a GIF meme on most slides.
+
+- **Flow:** title → pen-and-eraser warm-up (reveal) → "your first answer" talk → six words → five clips, each followed by a *Talk about clip N* slide (2–3 questions, ungraded) and 2–3 quick checks → ribbon-and-badge transfer puzzle → last word → ending.
+- **Clips** of [Veritasium, *The Science of Thinking*](https://www.youtube.com/watch?v=UBVV8pch1dM) (2017): 1:29–2:59, 3:36–4:16, 4:22–5:28, 7:29–8:16, 10:34–11:49 (5 min 18 s). Checked against the auto-captions in `../science-of-thinking-prep/`; three ends moved 1–2 s so no word is cut. Preview playback before class. Each video slide has an *Open it on YouTube* fallback; no autoplay. The hard-font section (8:44–9:17) is skipped.
+- **13 quick checks** (also the team quiz, worksheet and key): what the video says, with caption timestamps in the key, plus the two price puzzles.
+- **Memes:** 16 G-rated GIPHY GIFs (Roll Safe, Math Lady, Kramer, Obama "It's called practice", Nosferatu at the light switch…), picked by hand and saved in `public/lessons/thinking/` (≈8 MB) so slides work offline. Captions are ours; Sources links each GIF to its GIPHY page. Rights stay with the owners (classroom use, like `public/voice-memes/`). With *reduce motion* on, a still frame is shown (new optional `Media.still`).
+- Also fixed for every lesson: on phones, question slides with a meme now stack instead of squeezing the answers.
+
+Content: `src/lessons/science-of-thinking.ts`. Tests: `src/thinking.test.ts`, `tests/science-of-thinking.spec.ts`.
+
+## New episodes: Muddy Puddles, Daddy Loses His Glasses, Krash's New Teeth
+
+Same format as the other episode quizzes (6 choices + 3 true/false + 6 word matches = 15 worksheet points, 10 team rounds, printable quiz, teacher key with caption timestamps). Single-episode uploads were found by YouTube search; English captions were retrieved and checked against every answer on 27 November 2026, with speakers cross-checked against the community transcripts / episode guide.
+
+| Lesson | Video | Language focus |
+| --- | --- | --- |
+| `/#/lessons/peppa-muddy-puddles` | [WdvGYRaRHUs](https://www.youtube.com/watch?v=WdvGYRaRHUs) · Peppa Pig's Pretend Play · 5:00 | weather, clothes, rules with *must* |
+| `/#/lessons/peppa-daddy-loses-his-glasses` | [Izul_xs5dWo](https://www.youtube.com/watch?v=Izul_xs5dWo) · Peppa Pig's Pretend Play · 5:00 | *in / on / under*, looking for lost things |
+| `/#/lessons/kikoriki-krashs-new-teeth` | [3lRRrsLjeQA](https://www.youtube.com/watch?v=3lRRrsLjeQA) · official KikoRiki channel · 6:30 | teeth, the dentist, being brave, *should / shouldn't* |
+
+Episode chain: Pancakes → Muddy Puddles → Daddy Loses His Glasses → Whistling; The Butterfly → Krash's New Teeth. Not assessed: the garbled Muddy Puddles caption line ("it's only bad" = "it's only mud") and the KikoRiki night scene (captions say Olga, the episode guide says Rosa). Content: `src/lessons/peppa.ts`, `src/lessons/teeth.ts`. Tests: `tests/peppa.spec.ts`, `tests/teeth.spec.ts`.
+
+## The Christmas Chronicles (first 20 minutes)
+
+`/#/lessons/christmas-chronicles` · [src/lessons/christmas.ts](src/lessons/christmas.ts). The teacher plays the film; the lesson holds only the talk and the quiz, with no video slides. Pause after 0:00–8:15, 8:15–14:30 and 14:30–20:35 (“Maybe Santa has a blanket?”) for each part’s four questions: 12 questions plus 6 vocabulary pairs make 18 worksheet points and 13 team rounds. The answers were checked against the film’s English subtitles; each one is in the key with its time. The warm-up uses the teacher’s four questions word for word. Memes are G-rated GIPHY GIFs in `public/lessons/christmas/`, with still frames for reduced motion. The teacher notes flag the car theft, the mild swearing and the dad who has died.
+
+## UI pass on the new lessons (28 November 2026)
+
+- **Series colours:** Peppa Pig is pink (`#c2185b`), KikoRiki is teal (`#0b7285`, via `kikorikiTheme` in [src/lessons/teeth.ts](src/lessons/teeth.ts)) and The Christmas Chronicles is red (`#b8322a`). The slide background takes a 5% wash of the lesson colour.
+- **Picture tiles:** choice questions with two to four emoji answers show as picture tiles. On phones, three or more answers become compact rows.
+- **New memes:** the new episodes use themed GIPHY memes stored in `public/lessons/episodes/`, created with the shared `giphy()` helper in [src/lessons/giphy.ts](src/lessons/giphy.ts). Memes smaller than 300px are scaled up.
+- **Fixes:** on phones, the Split screen button is now a round icon, so it no longer covers Next. In the interactive worksheet, the pale headings and the dark-on-dark buttons are fixed. For quiz-based lessons, the second worksheet link is now called "Printable worksheet".
+
+## Real memes everywhere (28 November 2026)
+
+All museum paintings and stock photos used as memes were replaced with real, well-known G-rated GIPHY memes, using the shared `giphy()` helper. Each one has a still frame for reduced motion and a link to the original GIF.
+
+- **Shared set (16)**, used by Beauty, Peppa, KikoRiki, Climate, Weather, Supermarket, Inventors, Weird Laws, Ownership and Multiplication: Grumpy Cat, Side-eye dog, Mordecai cringe, pink-suit strut, Pepe Silvia, Woody “I'm back”, SpongeBob mirror, Pooh “Think”, Doge “Deal with it”, staring owl, Surprised Pikachu, Kermit panic, Suspicious Fry, Kung Fu Panda “Let's do this”, sad SpongeBob, Carlton dance.
+- **Climate (4):** chaotic forecast, Mickey packing, “Why not both?”, “We did it” high-five.
+- **Ownership (4):** Gollum “My precious”, Finding Nemo seagulls “Mine!”, Wile E. Coyote searching, Buzz Lightyears everywhere.
+- Documentary photos (communities, climates, inventions, laws) are not memes and were not changed. The old painting files are still in `public/lessons/beauty/`, `climate/` and `ownership/`, but nothing uses them now.
+- **Voice memes (words):** in Inventors, Weird Laws and Multiplication, every one of the 24 lesson words now has its own matching GIPHY meme, stored in `public/lessons/words/`. Examples: *ban* is Gandalf's “You shall not pass”, *distribute* is Oprah's “You get a car!”, *quadratic* is Team Rocket's “make it double”. The same GIFs also appear on those lessons' slides. The other lessons' voice words already used GIPHY GIFs in `public/voice-memes/`.
+
+## Luck, Effort & the Success Myth (simple video discussion lesson)
+
+**Route:** `#/lessons/luck-and-success` (start: `npm run dev`, then http://localhost:5173/#/lessons/luck-and-success). The lesson home links to Present, Conversation, Team quiz, the 2-page student sheet (“Luck & Success worksheet”), Teacher notes & key, Slide handout and Sources & credits.
+
+- **Easy to present:** 23 slides, B1–B2, about 60 minutes. Every part follows the same pattern: a picture, then a short clip, then pair talk with 2–3 sentence starters. Each picture has at most one or two buttons, and there are no quiz checks on the slides. The optional team quiz has 6 rounds with no calculations.
+- **Video:** Veritasium, video ID `3LopI4YeC4I`. Six clips, 391 s (6:31): 0:09–1:18, 1:18–2:26, 2:55–5:09, 7:24–8:15, 9:30–9:49, 10:08–10:58. The cuts were checked against the English captions. The players use `youtube-nocookie` with no autoplay and have an “Open it on YouTube” link. The advert at the end is never shown.
+- **Pictures** (`src/LuckLab.tsx`, numbers in `src/luck.ts`, all invented):
+  - Group project: bars adding up to 140%, with an “Add them up” button.
+  - Success iceberg: “Reveal one more” card at a time.
+  - Eight words with memes: tap a word.
+  - A head start that grows: “Next season”, plus a “Coach rotates” switch.
+  - Close race: one button, “Add 5% luck”. A and B win on skill; with luck, B and D win.
+  - Highlight feed: “Show everyone who tried”.
+  - Stand on the line: 3 statements.
+- **Simplified after feedback:** removed the polls, the birthday calendar, the slider/prediction/reroll Selection Lab, the influence sort, the 3-part pair talk and the group proposal. The proposal is now one line on the exit ticket.
+- **Saved state:** quiz scores are saved under `faboolous-lesson-v1:luck-and-success` and the student sheet under `…:form`. Maths progress (`faboolous-v1`) is never touched. The quiz reset and the sheet's “Clear” both ask for confirmation.
+- **Voice memes:** the eight words show their own captioned GIF when said or tapped. Listening is opt-in, and tapping works without a microphone. **For all lessons:** listening pauses while a YouTube player is on screen, and on phones the button is now a round icon that no longer covers the Previous button.
+- **Sources (checked 28 Nov 2026):**
+  - NASA release 17-054: 12 chosen from more than 18,300 applicants.
+  - NASA / Anne McClain (2020): 11 graduated.
+  - Ross & Sicoly (1979).
+  - Parent-Harvey et al. (2014).
+  - The cautions are in the teacher key under “Be careful”.
+
+**Asset manifest** (all files are in `public/lessons/luck/` as WebP plus a `-still.jpg` for reduced motion; source `https://giphy.com/gifs/<id>`; G-rated on GIPHY, rights stay with the owner, used for classroom purposes with a link. Change: none, apart from the caption, which is ours. Status: in use.)
+
+| File | GIPHY id | Creator | Used for |
+| --- | --- | --- | --- |
+| lucky | yaYV8i5n1OjZe | @ben-l | Title slide |
+| i-did | yDcE7KU8ZIaBVm0im5 | @brittanybroski | “When everyone did 60% of the group project.” |
+| all-about-me | DFKT0TolbqpWv7lxZ6 | @PBSSoCal | BIAS (word + talk slide) |
+| dice | 3ohjUMQWKmu9GbjP4A | @heyarnold | LUCK |
+| cat-working | pOKrXLf9N5g76 | — | EFFORT |
+| come-in | 9ombSPmG6i3AryZ4lI | @jennrobbins | OPPORTUNITY |
+| head-start | 3oKHWgwdJKTpRFHtpC | @spongebob | ADVANTAGE |
+| results | 2MGiqFczMpJGFFS6gw | @LegendSeeds | OUTCOME |
+| try-again | xUNd9SyTTuCQrWj7y0 | @nickrewind | PERSEVERANCE |
+| thank-you | PNwuDV9ut4h55AshNB | @cbc | GRATEFUL |
+| where-everybody | Quzzsh5jKnJQI | @superdeluxe | “Winner stories: the missing rows…” |
+| each-others-backs | QdX7XIkBjw6zk63rZZ | @TheBearFX | “Acknowledging help did not delete my effort.” |
+| rain-plans | hTAXL8ZLaE101i61mN | @foilarmsandhog | “The weather had other plans.” |
+| level-up | mB0DmKFQdvFUMhpV1H | @Opportuni | “Better opportunities unlocked…” |
+| teamwork | dSetNZo2AJfptAk9hp | @abi-bock | Ending + quiz celebration |
+| *(reused)* `lessons/words/product.webp` | gsNJquWNIJ8mKbipk3 | @thenopecat | “Five percent just rearranged the leaderboard.” |
+
+The pictures are original HTML/CSS drawn from invented lesson data; no video frames are copied.
+
+**Verification (28 Nov 2026):**
+- `tsc` is clean, `npm run build` passes, unit tests pass 87/87 and Playwright passes 110/110 (`tests/luck.spec.ts` adds 4).
+- The browser tests cover:
+  - all 23 slides at 1366×768 and 390×844, with no page errors, no horizontal overflow, and every meme loaded;
+  - embed IDs and ranges, with no autoplay;
+  - every picture button;
+  - word taps;
+  - print views without answers;
+  - quiz-reset isolation.
+- Speech recognition is **mocked** in tests; the physical microphone was not tested. The YouTube embeds were checked by URL and the clip times against the captions, not by playing them. Preview the clips once before class.

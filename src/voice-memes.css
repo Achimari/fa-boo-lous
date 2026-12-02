@@ -1,0 +1,32 @@
+/* Voice memes: mic panel bottom-left, meme pop-up centred over the lesson (not over the split-screen video). */
+.vm-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 31; display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border: 0; border-radius: 999px; background: #ff2d55; color: white; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 20px #0003; }
+.vm-toggle:hover { background: #e0123f; }
+.vm-panel { position: fixed; left: 16px; bottom: 16px; z-index: 31; width: min(340px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: #111827; color: #f3f4f6; font: 13px/1.4 system-ui, sans-serif; box-shadow: 0 12px 40px #0005; }
+.vm-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+.vm-icon { border: 0; background: #1f2937; color: #d1d5db; border-radius: 8px; padding: 6px; cursor: pointer; font: inherit; }
+.vm-mic { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border: 0; border-radius: 12px; background: #374151; color: white; font: 600 14px/1 system-ui, sans-serif; cursor: pointer; }
+.vm-mic.is-on { background: #ff2d55; animation: vm-pulse 1.4s ease-in-out infinite; }
+@keyframes vm-pulse { 50% { box-shadow: 0 0 0 8px #ff2d5533; } }
+.vm-status, .vm-heard, .vm-count, .vm-note { margin: 0; }
+.vm-status:empty { display: none; }
+.vm-heard { color: #9ca3af; font-style: italic; overflow-wrap: anywhere; }
+.vm-note { color: #9ca3af; font-size: 11px; }
+.vm-count { color: #d1d5db; font-size: 12px; }
+.vm-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.vm-words button { border: 1px solid #374151; background: #1f2937; color: #e5e7eb; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+.vm-words button.is-caught { background: #fde68a; color: #422006; border-color: #fde68a; }
+.vm-panel :is(button, input):focus-visible, .vm-toggle:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.vm-pop { position: fixed; top: 90px; left: 0; right: 0; margin: 0 auto; z-index: 50; width: min(440px, 86vw); padding: 10px; border-radius: 20px; background: white; box-shadow: 0 20px 60px #0006; cursor: pointer; animation: vm-in 280ms cubic-bezier(.2, 1.4, .4, 1); }
+html.split-on .vm-pop { right: var(--split-w); }
+.vm-pop img { display: block; width: 100%; max-height: 52dvh; object-fit: contain; border-radius: 12px; background: #f3f4f6; }
+.vm-emoji { display: grid; place-items: center; height: 220px; font-size: 150px; border-radius: 12px; background: #fff7ed; }
+.vm-caption { margin: 12px 6px 4px; color: #111827; font: 750 clamp(17px, 2vw, 25px)/1.25 system-ui, sans-serif; }
+.vm-pop figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 6px 2px; color: #111827; }
+.vm-pop figcaption b { font: 800 26px/1.1 system-ui, sans-serif; }
+.vm-pop figcaption a { color: #6b7280; font-size: 11px; white-space: nowrap; }
+@keyframes vm-in { from { transform: scale(.6) rotate(-4deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vm-pop, .vm-mic.is-on { animation: none; } }
+@media (max-width: 800px) { html.split-on :is(.vm-toggle, .vm-panel) { bottom: calc(42dvh + 12px); } html.split-on .vm-pop { right: 0; } .vm-pop { top: 70px; } }
+/* On phones the pill covered the Previous-slide button: it becomes a round icon, like Split screen. */
+@media (max-width: 760px) { .vm-toggle { left: 10px; bottom: 11px; width: 44px; height: 44px; padding: 0; justify-content: center; } .vm-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media print { .vm-toggle, .vm-panel, .vm-pop { display: none !important; } }

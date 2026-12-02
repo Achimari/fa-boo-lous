@@ -1,6 +1,7 @@
 import type { Form, Lesson, Meme, Question, Step } from "../lesson";
 
 import { memes as templates } from "./beauty";
+import { giphy } from "./giphy";
 
 const VIDEO = "LEiLOvXoo28";
 const choice = (id: string, q: string, options: string[], answer: number, why: string, note: string): Question => ({ id, type: "choice", q, options: options.map((text) => ({ text })), answer, why, note });
@@ -36,10 +37,7 @@ cases.push(
   { id: "book-pile", icon: "📚", title: "The books you haven’t read", scenario: "Your shelf is full of books you haven’t opened. You decide to sell some, but every time you pick one up you think, ‘I might read this one day.’", teacherNote: "Possible attachment and anticipated loss, but future plans, collecting preferences and indecision can also explain it. Ask whether the person would choose to buy the same book now." },
 );
 
-const meme = (file: string, alt: string, caption: string, credit: string, sourceFile: string, licence: string): Meme => ({
-  src: `lessons/ownership/${file}`, alt, caption, credit: `${credit}; classroom caption added`, licence,
-  source: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(sourceFile)}`,
-});
+const g = (file: string, id: string, user: string, alt: string, caption: string) => giphy("memes", file, id, user, alt, caption);
 const memes = {
   trial: { ...templates.wrong, caption: "Me remembering the free trial ends in three minutes." },
   game: { ...templates.lost, caption: "I don’t play anymore. Nobody is touching my inventory though." },
@@ -47,10 +45,10 @@ const memes = {
   trainers: { ...templates.shoes, caption: "Thirty minutes choosing colours. Suddenly I’m the creative director." },
   points: { ...templates.decision, caption: "Walking past three cafés to earn my one free coffee." },
   ethics: { ...templates.suspicious, caption: "One click to subscribe. A whole side quest to cancel." },
-  book: meme("cat-book.jpg", "A cat sitting beside an open book.", "Me explaining why the book I bought for €5 is now priceless.", "BibBornem / Pixabay", "Cat reading book 498103.jpg", "CC0 1.0"),
-  shelf: meme("book-pile.jpg", "A pile of open and closed books.", "Me: I’ll sell the books I don’t read. Also me: not that one.", "Pixabay via Pexels", "Pexels-pixabay-159866.jpg", "CC0 1.0"),
-  microscope: meme("microscope.jpg", "A laboratory microscope with a culture dish mounted for viewing.", "Me searching for the last time I actually used that app.", "Linda Bartlett / National Cancer Institute", "Looking through a microscope.jpg", "Public domain (US government)"),
-  cells: meme("cell.svg", "A labelled diagram of a cell in metaphase, showing chromosomes lined up before separation.", "My unread book pile multiplying like cells.", "LadyofHats", "Metaphase eukaryotic mitosis.svg", "Public domain"),
+  book: g("precious", "os5Bz1IRmXaik", "", "Gollum from The Hobbit stares with huge eyes (My precious meme).", "Me explaining why the book I bought for €5 is now priceless."),
+  shelf: g("mine", "DB2oahQFa0qeQ", "", "A flock of seagulls from Finding Nemo shouting “Mine!”.", "Me: I’ll sell the books I don’t read. Also me: not that one."),
+  searching: g("searching", "26n6WywJyh39n1pBu", "looneytunes", "Wile E. Coyote searches the desert through binoculars.", "Me searching for the last time I actually used that app."),
+  copies: g("buzz", "d81n9rX8stxbRbqrbG", "Promytox", "A toy-shop shelf full of identical Buzz Lightyear boxes (X, X everywhere meme).", "Unread books. Unread books everywhere."),
 };
 
 const form: Form = {
@@ -87,10 +85,10 @@ const steps: Step[] = [
   { id: "case-game", phase: "Everyday cases", kind: "discuss", title: "You’ve stopped enjoying the game", prompts: ["You don’t enjoy a game anymore, but you’ve spent months building your character. Would you leave the account behind?"], followUps: ["Is it the character, your friends or all that time that matters most?"], starters: ["I’d find it hard to…", "What matters to me is…"], meme: memes.game, notes: cases.find((c) => c.id === "game")!.teacherNote },
   { id: "case-plant", phase: "Everyday cases", kind: "discuss", title: "The plant you grew yourself", prompts: ["You grew a plant from a tiny cutting. Would you swap it for an identical plant from a shop?"], followUps: ["What if the shop also gave you €4?", "What makes your plant different to you?"], starters: ["Mine feels different because…"], meme: memes.plant, notes: cases.find((c) => c.id === "plant")!.teacherNote },
   { id: "case-trainers", phase: "Everyday cases", kind: "discuss", title: "You’ve already designed your trainers", prompts: ["You’ve spent half an hour choosing colours for your trainers. Then you spot a cheaper ready-made pair. Would you switch?"], followUps: ["How much cheaper would the other pair need to be?"], starters: ["I’d still choose… because…"], meme: memes.trainers, notes: "Personalisation can create attachment; design effort and a better fit to personal tastes also matter." },
-  { id: "case-app", phase: "Everyday cases", kind: "discuss", title: "The app you never open", prompts: ["There’s an app on your phone that you never use. Why might you still hesitate to delete it?"], followUps: ["Would it be easier if your saved information moved with you?"], starters: ["I might keep it in case…", "I’d delete it if…"], meme: memes.microscope, notes: "The microscope image is a visual joke, not evidence of a biological mechanism. Saved data and switching effort can be real costs." },
+  { id: "case-app", phase: "Everyday cases", kind: "discuss", title: "The app you never open", prompts: ["There’s an app on your phone that you never use. Why might you still hesitate to delete it?"], followUps: ["Would it be easier if your saved information moved with you?"], starters: ["I might keep it in case…", "I’d delete it if…"], meme: memes.searching, notes: "The GIF is a visual joke, not evidence. Saved data and switching effort can be real costs." },
   { id: "case-points", phase: "Everyday cases", kind: "discuss", title: "One stamp away", prompts: ["You’re one stamp away from a free drink. Would you walk past a cheaper café to finish your loyalty card?"], followUps: ["How much extra would you be willing to spend?", "When does the reward stop being worth it?"], starters: ["I would… as long as…"], meme: memes.points, notes: "Progress towards a reward is a related explanation. Do not label every loyalty choice an endowment effect." },
   { id: "case-unread", phase: "Everyday cases", kind: "discuss", title: "The unread-book pile", prompts: ["You need shelf space, but you haven’t read half your books. Which ones would you actually let go?"], followUps: ["If you saw the same books in a shop today, would you buy them?"], starters: ["I’d keep… but I’d give away…"], meme: memes.shelf, notes: cases.find((c) => c.id === "book-pile")!.teacherNote },
-  { id: "biology-break", phase: "Meme break", kind: "meme", title: "A very scientific bookshelf problem", meme: memes.cells, notes: "A biology/book joke only. The cell diagram shows metaphase; it does not explain ownership, buying behaviour or why someone collects books. Optional quick break." },
+  { id: "biology-break", phase: "Meme break", kind: "meme", title: "A very real bookshelf problem", meme: memes.copies, notes: "A joke only. It does not explain ownership, buying behaviour or why someone collects books. Optional quick break." },
   { id: "pair-mission", phase: "Investigate", kind: "big", title: "Which three would work on you?", text: "Pick three cases and compare your choices with a partner.", list: ["Say what would make it hard to walk away.", "See where you agree or disagree."], link: { label: `Open all ${cases.length} cases`, href: "#/lessons/psychology-of-ownership/investigation" }, notes: "Pairs choose and rank three from all thirteen. Give reasons in ordinary language first; introduce mechanism labels only when useful. No single correct ranking." },
   { id: "ethics", phase: "Discuss", kind: "discuss", title: "A good offer—or a bit of pressure?", prompts: ["When does a good offer start to feel like pressure?"], followUps: ["Does it matter how easy it is to cancel?", "What would make the offer feel fair?"], starters: ["For me, it crosses the line when…"], meme: memes.ethics, notes: "Accept different views. Ask for a familiar example rather than a formal definition of manipulation." },
   { id: "new-example", phase: "Discuss", kind: "discuss", title: "Does this sound familiar?", prompts: ["Have you ever kept something you didn’t really use? What made it hard to let go?"], followUps: ["You can use an imaginary example instead."], starters: ["I kept… because…"], notes: "Personal sharing is optional. Do not require students to reveal spending, finances or private possessions." },
@@ -99,7 +97,7 @@ const steps: Step[] = [
 ];
 
 const lesson: Lesson = {
-  id: "psychology-of-ownership", icon: "☕", kicker: "ENGLISH · BUSINESS & PSYCHOLOGY", title: "The Psychology of Ownership", subtitle: "The Endowment Effect", summary: "Books, games, plants and free trials: explore why everyday things can feel worth more once they’re yours.", meta: "B1–B2 · 50–60 min · pair investigation", steps, quiz, form,
+  id: "psychology-of-ownership", subject: "english", icon: "☕", kicker: "ENGLISH · BUSINESS & PSYCHOLOGY", title: "The Psychology of Ownership", subtitle: "The Endowment Effect", summary: "Books, games, plants and free trials: explore why everyday things can feel worth more once they’re yours.", meta: "B1–B2 · 50–60 min · pair investigation", steps, quiz, form,
   related: [{ id: "airbnb", label: "Previous lesson: Airbnb" }],
   investigation: { instructions: "Look through the cases with a partner. Which three would work best on you? Pick them, put them in order and explain your choices. It’s fine to disagree—tell each other why.", cases },
   sources: [

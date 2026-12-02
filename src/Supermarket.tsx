@@ -3,7 +3,8 @@ import { ArrowLeft, ArrowRight, Check, Lightbulb, Minus, Plus, RotateCcw, Shoppi
 import { href, load, save, storageKey, type Lesson, type Meme } from "./lesson";
 import { reward } from "./game";
 import { playMlgSound } from "./MemeCelebration";
-import { PrintShell } from "./LessonViews";
+import { LessonBar, PrintShell } from "./LessonViews";
+import { COPY } from "./brand";
 import ProductArt from "./ProductArt";
 import {
   BUDGET,
@@ -126,17 +127,19 @@ export default function Supermarket({ lesson, item }: { lesson: Lesson; item?: s
   }
   const update = (patch: Partial<Saved>) => setSaved((s) => ({ ...s, ...patch }));
   const note = (k: string) => ({ value: saved.notes[k] ?? "", set: (v: string) => setSaved((s) => ({ ...s, notes: { ...s.notes, [k]: v } })) });
-  const ctx: Ctx = { lesson, saved, finish, update, note, still };
+  const ctx: Ctx = { lesson, saved, finish, update, note, still, stored };
   const stage = STAGES.find((s) => s.id === item);
   const nextStage = stage && STAGES[STAGES.indexOf(stage) + 1];
 
   return (
     <section className={`sm${still ? " sm-still" : ""}`} style={lesson.theme as CSSProperties}>
-      <div className="sm-bar">
-        <a href={stage ? href(lesson.id) : href()}>
-          <ArrowLeft size={17} /> {stage ? "Journey" : "All lessons"}
-        </a>
-        <div className="sm-bar-tools">
+      <LessonBar lesson={lesson}>
+        {item && (
+          <a className="lx-bar-link" href={href(lesson.id, "lesson")}>
+            <ArrowLeft size={16} aria-hidden="true" /> Journey
+          </a>
+        )}
+        <span className="sm-bar-tools">
           <button onClick={() => setSettings({ ...settings, sound: !settings.sound })} aria-pressed={settings.sound} aria-label={settings.sound ? "Mute celebration sound" : "Turn celebration sound on"}>
             {settings.sound ? <Volume2 size={17} /> : <VolumeX size={17} />}
             <span>Sound {settings.sound ? "on" : "off"}</span>
@@ -145,16 +148,16 @@ export default function Supermarket({ lesson, item }: { lesson: Lesson; item?: s
             <Sparkles size={17} />
             <span>Reduce motion</span>
           </button>
-        </div>
-      </div>
-      {!stored && <p className="sm-msg warn" role="status">Browser storage is unavailable: progress works for this visit but won't survive a refresh.</p>}
+        </span>
+      </LessonBar>
+      {!stored && <p className="sm-msg warn" role="status">{COPY.saveFailed}</p>}
       {!item ? (
         <Intro ctx={ctx} onReplay={celebrate} onReset={() => { clearLesson(lesson.id); setSaved(fresh()); }} />
       ) : !stage ? (
         <div className="sm-empty">
           <h1>That step doesn't exist</h1>
           <p>“{item}” isn't part of this lesson.</p>
-          <a className="sm-primary" href={href(lesson.id)}>See the whole journey</a>
+          <a className="sm-primary" href={href(lesson.id, "lesson")}>See the whole journey</a>
         </div>
       ) : (
         <>
@@ -177,7 +180,7 @@ export default function Supermarket({ lesson, item }: { lesson: Lesson; item?: s
                 Next step: {nextStage.title} <ArrowRight size={17} />
               </a>
             ) : (
-              <a href={href(lesson.id)}>
+              <a href={href(lesson.id, "lesson")}>
                 Back to the journey <ArrowRight size={17} />
               </a>
             )}
@@ -196,6 +199,7 @@ type Ctx = {
   update: (patch: Partial<Saved>) => void;
   note: (k: string) => { value: string; set: (v: string) => void };
   still: boolean;
+  stored: boolean;
 };
 const stageItems = (id: StageId, l: Lesson): string[] =>
   id === "prices" ? hunts.map((h) => h.id)
@@ -292,7 +296,7 @@ function Intro({ ctx, onReplay, onReset }: { ctx: Ctx; onReplay: () => void; onR
           Date <small>(optional)</small>
           <input type="date" value={saved.date} onChange={(e) => update({ date: e.target.value })} />
         </label>
-        <p>Saved only in this browser. No accounts.</p>
+        <p>{ctx.stored ? COPY.saved : COPY.saveFailed} No accounts.</p>
       </div>
       {working.length > 0 && (
         <details className="sm-teacher">
@@ -309,14 +313,7 @@ function Intro({ ctx, onReplay, onReset }: { ctx: Ctx; onReplay: () => void; onR
       )}
       <details className="sm-teacher">
         <summary>Teacher tools</summary>
-        <div className="sm-teacher-links">
-          <a href={href(lesson.id, "presentation")}>Present slides</a>
-          <a href={href(lesson.id, "conversation")}>Conversation prompts</a>
-          <a href={href(lesson.id, "worksheet")}>Printable student worksheet</a>
-          <a href={href(lesson.id, "key")}>Teacher answer key and pacing</a>
-          <a href={href(lesson.id, "handout")}>Slide handout</a>
-          <a href={href(lesson.id, "sources")}>Sources and credits</a>
-        </div>
+        <p>Slides, worksheet, answer key and credits are in Resources at the top of the page.</p>
         <p>
           Direct link: <code>{location.origin + location.pathname + href(lesson.id)}</code>
         </p>

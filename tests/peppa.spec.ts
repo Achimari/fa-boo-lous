@@ -3,7 +3,12 @@ import { expect, test } from "@playwright/test";
 const episodes = [
   { id: "peppa-whistling", title: "Whistling", answers: [0, 1, 2, 0, 1, 2, 1, 0, 1], pairs: ["D", "C", "F", "B", "E", "A"], video: "unYgayV27N4" },
   { id: "peppa-potato-city", title: "Potato City", answers: [1, 0, 2, 1, 0, 2, 1, 0, 1], pairs: ["C", "A", "E", "B", "F", "D"], video: "glWtqpaRFkQ" },
+  { id: "peppa-mister-skinnylegs", title: "Mister Skinnylegs", answers: [1, 0, 2, 1, 0, 2, 1, 0, 1], pairs: ["F", "A", "E", "B", "D", "C"], video: "2aKqBrtlWLY" },
+  { id: "peppa-pancakes", title: "Pancakes", answers: [1, 0, 2, 1, 0, 2, 0, 1, 0], pairs: ["E", "F", "A", "D", "C", "B"], video: "Q6dd3EyuJsM" },
+  { id: "peppa-muddy-puddles", title: "Muddy Puddles", answers: [0, 2, 1, 0, 1, 2, 0, 1, 0], pairs: ["D", "A", "F", "B", "E", "C"], video: "WdvGYRaRHUs" },
+  { id: "peppa-daddy-loses-his-glasses", title: "Daddy Loses His Glasses", answers: [0, 2, 0, 1, 0, 1, 0, 1, 1], pairs: ["B", "C", "F", "A", "D", "E"], video: "Izul_xs5dWo" },
 ];
+const warmUp: Record<string, string> = { "peppa-whistling": "Can you whistle?", "peppa-potato-city": "Do you like theme parks?", "peppa-mister-skinnylegs": "Do you like spiders?", "peppa-pancakes": "Do you like pancakes?", "peppa-muddy-puddles": "What’s the weather like today?", "peppa-daddy-loses-his-glasses": "Who wears glasses in your family?" };
 
 for (const episode of episodes) {
   test(`${episode.title}: student quiz, answers, presentation, conversation and print`, async ({ page: p }) => {
@@ -15,7 +20,7 @@ for (const episode of episodes) {
     await p.getByRole("link", { name: new RegExp(`Peppa Pig: ${episode.title}`) }).first().click();
     await expect(p).toHaveURL(new RegExp(`${episode.id}$`));
     await expect(p.getByRole("heading", { name: new RegExp(`^Peppa Pig: ${episode.title}`) })).toBeVisible();
-    await p.getByRole("link", { name: "Interactive worksheet", exact: true }).click();
+    await p.getByRole("link", { name: "Worksheet", exact: true }).click();
     await expect(p.locator("iframe.eq-video")).toHaveAttribute("src", new RegExp(episode.video));
     await expect(p.locator("fieldset")).toHaveCount(9);
     for (let i = 0; i < episode.answers.length; i++) await p.locator("fieldset").nth(i).getByRole("radio").nth(episode.answers[i]).check();
@@ -32,7 +37,7 @@ for (const episode of episodes) {
     await expect(p.locator("iframe.lx-video")).toHaveAttribute("src", new RegExp(episode.video));
     await expect(p.locator(".lx-fallback")).not.toContainText("pause at 0:00");
     await p.goto(`${root}/conversation`);
-    await expect(p.locator(".lx-big")).toContainText(episode.id === "peppa-whistling" ? "Can you whistle?" : "Do you like theme parks?");
+    await expect(p.locator(".lx-big")).toContainText(warmUp[episode.id]);
     await p.goto(`${root}/presentation/intro`);
     await expect(p.locator(".lx-meme img")).toHaveJSProperty("complete", true);
     expect(await p.locator(".lx-meme img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
@@ -57,4 +62,8 @@ test("episode team scores and lesson links stay separate", async ({ page: p }) =
   await p.goto("/#/lessons/peppa-whistling");
   await p.getByRole("link", { name: "Next episode: Potato City" }).click();
   await expect(p).toHaveURL(/peppa-potato-city$/);
+  await p.goto("/#/lessons/peppa-pancakes");
+  await p.getByRole("link", { name: "Next episode: Muddy Puddles" }).click();
+  await p.getByRole("link", { name: "Next episode: Daddy Loses His Glasses" }).click();
+  await expect(p).toHaveURL(/peppa-daddy-loses-his-glasses$/);
 });

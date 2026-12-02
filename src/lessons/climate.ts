@@ -1,5 +1,6 @@
 import type { Fact, Form, Lesson, Media, Meme, Question, ResearchCard, Step } from "../lesson";
 import { memes as shared } from "./beauty";
+import { giphy } from "./giphy";
 
 /*
  * Understanding Climate: weather vs climate, five climate groups, Present Simple for typical conditions.
@@ -69,48 +70,15 @@ const map: Media = {
   source: commons("Koppen-Geiger_Map_v2_World_1991–2020.svg"),
 };
 
-// Reaction images: public-domain art and openly licensed photos, captioned by us. Never on documentary slides.
-const art = (file: string, alt: string, caption: string, credit: string, source: string, licence = "Public domain"): Meme => ({
-  src: DIR + file,
-  alt,
-  caption,
-  credit,
-  licence,
-  source: commons(source),
-});
+// Reaction memes: G-rated GIPHY GIFs in public/lessons/memes/, captioned by us. Never on documentary slides.
+const gif = (file: string, id: string, user: string, alt: string, caption: string) => giphy("memes", file, id, user, alt, caption);
 const memes = {
-  forecast: art(
-    "meme-caillebotte.jpg",
-    "Caillebotte's painting of people with umbrellas on a rainy Paris street.",
-    "The weather forecast: bring options.",
-    "Gustave Caillebotte, Paris Street; Rainy Day (1877)",
-    "Gustave_Caillebotte_-_Paris_Street;_Rainy_Day_-_Google_Art_Project.jpg",
-  ),
+  forecast: gif("forecast", "7KjpOqOqgnR5OS1AB6", "Roku", "A TV weather presenter points at a map with sun, storms, rain and a fire all at once.", "The weather forecast: bring options."),
   oneDay: { ...shared.vocab, caption: "One cold day: “Is this the climate now?” Thirty years of data: “No. That's the weather.”" },
-  packing: art(
-    "meme-suitcase.jpg",
-    "An overflowing suitcase stuffed with clothes, shoes and toys.",
-    "Me packing for every possible season.",
-    "Familydestinationsguide.com Images",
-    "Suitcase_Overflowing_When_Packing.jpg",
-    "CC BY 2.0",
-  ),
+  packing: gif("packing", "YhlZFaFx04fYY", "", "Mickey Mouse struggles to close a suitcase overflowing with clothes.", "Me packing for every possible season."),
   continental: { ...shared.watching, caption: "Me waiting for the video to say “continental”. (Spoiler: it's only on the map.)" },
-  parasol: art(
-    "meme-monet.jpg",
-    "Monet's painting of a woman holding a parasol in a windy, sunny field.",
-    "Me bringing sunglasses AND an umbrella. Just in case.",
-    "Claude Monet, Woman with a Parasol (1875), National Gallery of Art",
-    "Claude_Monet,_Woman_with_a_Parasol_-_Madame_Monet_and_Her_Son,_1875,_NGA_61379.jpg",
-    "CC0",
-  ),
-  source: art(
-    "meme-wanderer.jpg",
-    "Friedrich's painting of a man standing proudly on a rock above a sea of fog.",
-    "Our group after finding ONE reliable source.",
-    "Caspar David Friedrich, Wanderer above the Sea of Fog (c. 1818)",
-    "Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg",
-  ),
+  parasol: gif("both", "3ohfFhG5VDtDTzQv2o", "", "A little girl shrugs and asks: Why don’t we have both? (Why not both meme).", "Me bringing sunglasses AND an umbrella. Just in case."),
+  source: gif("we-did-it", "r2BtghAUTmpP2", "", "Two people jump and high-five in a park.", "Our group after finding ONE reliable source."),
   nerves: { ...shared.quizTime, caption: "When it's our group's turn to present." },
   thirdS: { ...shared.confident, caption: "When you remember the third-person “s” before submitting." },
   decision: { ...shared.decision, caption: "Our team choosing an answer. No turning back." },
@@ -501,7 +469,7 @@ const groupFacts = (temp: string, rain: string, seasons: string, examples: strin
 ];
 
 const climate: Lesson = {
-  id: "understanding-climate",
+  id: "understanding-climate", subject: "english",
   icon: "🌦️",
   kicker: "ENGLISH · SCIENCE · VIDEO LESSON",
   title: "Understanding Climate",

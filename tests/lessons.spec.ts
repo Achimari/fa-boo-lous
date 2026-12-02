@@ -21,12 +21,22 @@ test("direct links, refresh, Back/Forward and unknown routes", async ({ page: p 
   await expect(p.getByRole("heading", { name: "Not found" })).toBeVisible();
   await p.goto(`${B}/banana`);
   await expect(p.getByText("“banana” is not a lesson view.")).toBeVisible();
-  // Leaving lessons via the main nav clears the lesson URL; the maths game still opens.
-  await p.goto("/#/lessons");
-  await expect(p.getByRole("heading", { name: /Lesson library/ })).toBeVisible();
-  await p.getByRole("button", { name: "My adventure" }).click();
-  await expect(p).toHaveURL(/\/$/);
+  // Unsupported view for this lesson: a clear message, not an unrelated screen.
+  await p.goto("/#/lessons/supermarket-challenge/quiz");
+  await expect(p.getByText("This lesson has no team quiz.")).toBeVisible();
+  // A clean visit opens the library; the maths game is a lesson in it.
+  await p.goto("/");
+  await expect(p).toHaveURL(/#\/lessons$/);
+  await expect(p.getByRole("heading", { name: "Open a lesson. Open a world.", level: 1 })).toBeVisible();
+  await p.getByRole("group", { name: "Subject" }).getByRole("button", { name: /^Maths/ }).click();
+  await expect(p).toHaveURL(/#\/lessons\?subject=maths$/);
+  await p.getByRole("link", { name: /Fa-Boo-Lous Food Adventure/ }).first().click();
+  await p.getByRole("link", { name: "Start lesson" }).click();
   await expect(p.getByRole("button", { name: "Let’s get this party started" })).toBeVisible();
+  // Brand returns to the library with the teacher's filter still applied.
+  await p.getByRole("link", { name: "Curioport: lesson library" }).click();
+  await expect(p).toHaveURL(/subject=maths$/);
+  await expect(p.getByRole("button", { name: /^Maths/ })).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });
 

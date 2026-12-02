@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { ArrowRight, BookOpen, Check, RotateCcw, Sparkles, X } from "lucide-react";
-import { quizzes, Quiz, Section } from "./quizzes";
+import { BookOpen, Check, RotateCcw, Sparkles, X } from "lucide-react";
+import type { Quiz, Section } from "./quizzes";
 
 const letters = "ABCDEFGH";
 const norm = (s: string) =>
@@ -25,37 +25,7 @@ export function answerKey(quiz: Quiz) {
   );
 }
 
-export default function EnglishQuizzes({ onBack, onWin }: { onBack: () => void; onWin: () => void }) {
-  const [open, setOpen] = useState<Quiz | null>(null);
-  if (open) return <QuizPage key={open.id} quiz={open} onBack={() => setOpen(null)} onWin={onWin} />;
-  return (
-    <section className="english-quiz">
-      <button className="back-link" onClick={onBack}>
-        ← Back to adventure
-      </button>
-      <div className="eyebrow">ENGLISH QUIZZES</div>
-      <h1>
-        Watch, listen <span>and answer.</span>
-      </h1>
-      <p>Pick a quiz. Watch the video first, then check your answers.</p>
-      <div className="eq-list">
-        {quizzes.map((q) => (
-          <button key={q.id} className="eq-card eq-pick" onClick={() => setOpen(q)}>
-            <span className="eq-pick-icon">{q.icon}</span>
-            <span>
-              <small>{q.kicker}</small>
-              <b>{q.title}</b>
-              <span>{q.subtitle}</span>
-            </span>
-            <ArrowRight size={18} />
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export function QuizPage({ quiz, onBack, onWin }: { quiz: Quiz; onBack: () => void; onWin: () => void }) {
+export function QuizPage({ quiz, onWin }: { quiz: Quiz; onWin: () => void }) {
   const [answers, setAnswers] = useState<Record<string, string>>({}),
     [texts, setTexts] = useState<Record<number, string>>({}),
     [checked, setChecked] = useState(false),
@@ -219,10 +189,7 @@ export function QuizPage({ quiz, onBack, onWin }: { quiz: Quiz; onBack: () => vo
     );
   }
   return (
-    <section className="english-quiz">
-      <button className="back-link" onClick={onBack}>
-        ← All English quizzes
-      </button>
+    <div className="lx-legacy">
       <div className="eyebrow">{quiz.kicker}</div>
       <h1>
         {quiz.title} <span>{quiz.subtitle}</span>
@@ -252,6 +219,6 @@ export function QuizPage({ quiz, onBack, onWin }: { quiz: Quiz; onBack: () => vo
           Check my answers <Sparkles size={18} />
         </button>
       </div>
-    </section>
+    </div>
   );
 }

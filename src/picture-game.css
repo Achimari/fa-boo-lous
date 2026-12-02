@@ -1,0 +1,13 @@
+.pg-game { width: 100%; }
+.pg-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
+.pg-card { margin: 0; min-width: 0; background: #fff; border: 2px solid #d6ded5; border-radius: 12px; overflow: hidden; }
+.pg-card img, .pg-missing { display: block; width: 100%; height: clamp(110px, 23dvh, 240px); object-fit: contain; }
+.pg-missing { display: grid; place-items: center; background: #fff3bd; color: #254a3b; font: 900 80px/1 system-ui, sans-serif; }
+.pg-card figcaption { padding: 10px; text-align: center; font-size: clamp(14px, 1.5vw, 23px); font-weight: 750; color: #254a3b; }
+.pg-controls, .pg-guesses { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.pg-guesses button { background: #254a3b; color: white; border: 0; border-radius: 8px; padding: 12px 20px; font: 700 20px/1.2 system-ui, sans-serif; cursor: pointer; }
+.pg-game button:focus-visible { outline: 3px solid #b95010; outline-offset: 3px; }
+.pg-feedback { min-height: 1.5em; font-size: clamp(16px, 1.8vw, 25px); font-weight: 650; }
+.lx-drawing-box { min-height: 230px; border: 2px dashed #8a9b8c; border-radius: 8px; margin: 12px 0 20px; }
+@media (max-width: 700px) { .pg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .pg-guesses button { font-size: 16px; } }
+@media print { .pg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pg-card img { height: 100px; } }

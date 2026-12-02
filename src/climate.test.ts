@@ -60,7 +60,7 @@ test("group work: two-page worksheet, offline cards with two sources, separate s
 });
 
 test("media: files exist, 10 distinct memes, never on photo or map slides", () => {
-  const files = Object.keys(import.meta.glob("../public/**/*.{jpg,png}")).map((f) => f.replace("../public/", ""));
+  const files = Object.keys(import.meta.glob("../public/**/*.{jpg,png,webp}")).map((f) => f.replace("../public/", ""));
   const memes = new Set<string>();
   const all: Media[] = [];
   for (const s of c.steps) {

@@ -17,16 +17,23 @@ test("library entry, direct links, journey and unknown step", async ({ page: p }
   const errors: string[] = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("/#/lessons");
-  await p.getByLabel("Find your next lesson").fill("supermarket");
+  await p.getByLabel("Search lessons").fill("supermarket");
   await expect(p.locator(".lx-card")).toHaveCount(1);
-  await p.getByRole("link", { name: "Start lesson" }).click();
+  await expect(p.locator(".lx-card")).toContainText("Maths");
+  await p.getByRole("link", { name: "Open lesson" }).click();
   await expect(p).toHaveURL(/lessons\/supermarket-challenge$/);
+  // Shared overview: series place, real tools only (no team quiz: this lesson has no quiz questions).
+  await expect(p.getByRole("navigation", { name: "Maths series" })).toContainText("Maths Part 1: Fa-Boo-Lous Food Adventure");
+  await expect(p.getByRole("link", { name: "Team quiz" })).toHaveCount(0);
+  await expect(p.getByRole("link", { name: "Worksheet", exact: true })).toBeVisible();
+  await p.getByRole("link", { name: "Start lesson" }).click();
+  await expect(p).toHaveURL(/supermarket-challenge\/lesson$/);
   await expect(p.getByRole("heading", { name: "Supermarket Challenge" })).toBeVisible();
   await p.getByRole("link", { name: /Start shopping/ }).click();
   await expect(p).toHaveURL(/lesson\/prices$/);
   await p.reload();
   await expect(p.getByRole("heading", { name: "Learn the prices" })).toBeVisible();
-  for (const img of await p.locator("img").all()) expect(await img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+  for (const img of await p.locator("img").all()) await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0), {message: "Product image finishes loading"}).toBe(true);
   await p.getByRole("link", { name: /Next step: Scan and calculate/ }).click();
   await p.goBack();
   await expect(p).toHaveURL(/lesson\/prices$/);
@@ -228,7 +235,7 @@ test("€20 challenge: empty, over and exact baskets; missions award once; progr
   // Only this lesson's keys; the maths game and other lessons are untouched.
   const keys = await p.evaluate(() => Object.keys(localStorage).sort());
   expect(keys).toEqual(["faboolous-lesson-v1:supermarket-challenge:shop", "faboolous-lesson-v1:supermarket-challenge:shop:settings", "faboolous-lesson-v1:understanding-climate", "faboolous-v1"]);
-  await p.goto(S);
+  await p.goto(`${S}/lesson`);
   await p.getByText("Teacher tools").click();
   await p.getByRole("button", { name: "Reset this lesson" }).click();
   await p.getByRole("button", { name: "Yes, reset this lesson" }).click();
@@ -260,7 +267,7 @@ test("perfect finish: one celebration with one airhorn, replay, mute, reduced mo
   await p.reload(); // a new page: the horn counter restarts at 0
   await expect(dialog).toBeHidden();
   await expect(p.getByText("Thinking shared.")).toBeVisible();
-  await p.goto(S);
+  await p.goto(`${S}/lesson`);
   await p.getByRole("button", { name: "Replay the celebration" }).click();
   await expect(dialog).toBeVisible();
   await p.keyboard.press("Escape");

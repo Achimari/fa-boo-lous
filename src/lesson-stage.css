@@ -19,8 +19,10 @@ html.lx-presenting .app > main > div {
 }
 
 .lx-stage,
-.lx-sv {
-  --s-bg: #f6f6f3;
+.lx-sv,
+.lx-bar {
+  /* A faint wash of the lesson colour gives each series its own identity. */
+  --s-bg: color-mix(in srgb, var(--s-accent) 5%, #f7f7f4);
   --s-surface: #ffffff;
   --s-ink: #16191d;
   --s-muted: #59616c;
@@ -1371,6 +1373,7 @@ html.lx-presenting .app > main > div {
     background: var(--s-bg);
   }
   .lx-sv .lx-slide.lx-with-meme,
+  .lx-sv .lx-slide.lx-kind-question.lx-with-meme,
   .lx-sv .lx-slide.lx-with-side,
   .lx-sv .lx-kind-title.lx-with-meme,
   .lx-sv .lx-kind-meme.lx-with-meme,
@@ -1483,5 +1486,122 @@ html.lx-presenting .app > main > div {
   .lx-stage .lx-notes,
   .lx-stage .lx-overview {
     display: none !important;
+  }
+}
+
+
+/* ───────── Picture tiles: 2–4 emoji answers read like cards, not a form ───────── */
+@media screen {
+  .lx-sv .lx-options-tiles {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5em), 1fr));
+    gap: 0.75em;
+    max-width: 56em;
+  }
+  .lx-sv .lx-options-tiles button {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.45em;
+    min-height: 7.2em;
+    padding: 1.1em 0.9em 1em;
+    text-align: center;
+    touch-action: manipulation;
+    transition:
+      border-color 0.15s,
+      background 0.15s,
+      transform 0.12s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .lx-sv .lx-options-tiles button b {
+    position: absolute;
+    top: 0.55em;
+    left: 0.55em;
+  }
+  .lx-sv .lx-options-tiles .lx-option-text {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .lx-sv .lx-options-tiles .lx-option-emoji {
+    font-size: 2.2em;
+    line-height: 1.05;
+  }
+  .lx-sv .lx-options-tiles .lx-state {
+    margin-left: 0;
+  }
+  .lx-sv .lx-options-tiles button:active {
+    transform: scale(0.97);
+  }
+}
+/* Phones: compact rows (emoji left) so three answers fit on one screen; true/false stays side by side. */
+@media screen and (max-width: 560px) {
+  .lx-sv .lx-options-tiles:not(:has(> button:nth-child(3))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lx-sv .lx-options-tiles:has(> button:nth-child(3)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lx-sv .lx-options-tiles:has(> button:nth-child(3)) button {
+    flex-direction: row;
+    justify-content: flex-start;
+    min-height: 3.4em;
+    padding: 0.6em 0.9em;
+    text-align: left;
+  }
+  .lx-sv .lx-options-tiles:has(> button:nth-child(3)) button b {
+    position: static;
+  }
+  .lx-sv .lx-options-tiles:has(> button:nth-child(3)) .lx-option-text {
+    flex: 1;
+    flex-direction: row;
+    gap: 0.6em;
+  }
+  .lx-sv .lx-options-tiles:has(> button:nth-child(3)) .lx-option-emoji {
+    font-size: 1.5em;
+  }
+  .lx-sv .lx-options-tiles button {
+    min-height: 5.6em;
+  }
+}
+@media screen and (hover: hover) and (pointer: fine) {
+  .lx-sv .lx-options-tiles button:hover:not(.ok, .bad, .dim, .picked) {
+    border-color: color-mix(in srgb, var(--s-accent) 45%, var(--s-line));
+    transform: translateY(-2px);
+  }
+}
+
+/* Small GIFs (200–300px originals) are scaled up to a readable size instead of a postage stamp. */
+.lx-sv .lx-meme img {
+  min-width: min(100%, 300px);
+}
+
+/* Balanced headings: no single orphaned word on the last line. */
+.lx-sv :is(.lx-title, .lx-q-text, .lx-big, .lx-prompt) {
+  text-wrap: balance;
+}
+.lx-sv .lx-lede {
+  text-wrap: pretty;
+}
+
+/* On phones the floating Split screen pill covered the Next button and page content: it becomes a round icon button. */
+@media (max-width: 760px) {
+  .split-toggle {
+    right: 10px;
+    bottom: 11px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .split-toggle .split-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
